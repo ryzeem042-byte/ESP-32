@@ -1,5 +1,3 @@
-
-// backend.js
 const express = require('express');
 const http = require('http');
 const mongoose = require('mongoose');
@@ -12,25 +10,25 @@ require('dotenv').config();
 
 const app = express();
 const server = http.createServer(app);
+// Base64 ইমেজ/অডিও পাঠানোর জন্য সকেট সাইজ বাড়ানো হলো
 const io = new Server(server, {
-    cors: { origin: "*", methods: ["GET", "POST"] }
+    cors: { origin: "*", methods: ["GET", "POST"] },
+    maxHttpBufferSize: 1e8 // 100MB
 });
 
 app.use(cors());
-app.use(express.json());
-app.use(express.static(__dirname)); // index.html সার্ভ করার জন্য
+app.use(express.json({ limit: '50mb' }));
+app.use(express.static(__dirname));
 
-// === MongoDB কানেকশন ===
-// এখানে আপনার Render-এর MongoDB URI ব্যবহার করুন
-const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/chatDB?retryWrites=true&w=majority';
+const MONGO_URI = process.env.MONGO_URI || 'mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/funkotDB?retryWrites=true&w=majority';
 
 mongoose.connect(MONGO_URI)
     .then(() => console.log('✅ MongoDB Connected'))
     .catch(err => console.log('❌ DB Error: ', err));
 
-const JWT_SECRET = 'super_secret_neon_key_123';
+const JWT_SECRET = 'super_secret_funkot_key_123';
 
-// === ডাটাবেস মডেল ===
+// === Schema ===
 const User = mongoose.model('User', new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true }
@@ -39,82 +37,98 @@ const User = mongoose.model('User', new mongoose.Schema({
 const Message = mongoose.model('Message', new mongoose.Schema({
     sender: { type: String, required: true },
     receiver: { type: String, required: true },
-    text: { type: String, required: true }
+    text: { type: String, default: '' },
+    type: { type: String, enum: ['text', 'image', 'audio'], default: 'text' },
+    reactions: { type: Array, default: [] } // [{ user: 'user1', emoji: '❤️' }]
 }, { timestamps: true }));
 
-// === Auth API ===
+// === Auth & API ===
 app.post('/api/register', async (req, res) => {
     try {
         const { username, password } = req.body;
         const existing = await User.findOne({ username });
-        if (existing) return res.status(400).json({ error: 'Username already exists' });
+        if (existing) return res.status(400).json({ error: 'Username taken' });
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const user = new User({ username, password: hashedPassword });
-        await user.save();
-        res.status(201).json({ message: 'Account created successfully!' });
-    } catch (err) {
-        res.status(500).json({ error: 'Server error' });
-    }
+        await new User({ username, password: hashedPassword }).save();
+        res.status(201).json({ message: 'Account created' });
+    } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
 app.post('/api/login', async (req, res) => {
     try {
         const { username, password } = req.body;
         const user = await User.findOne({ username });
-        if (!user) return res.status(400).json({ error: 'Invalid credentials' });
-
-        const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) return res.status(400).json({ error: 'Invalid credentials' });
-
-        const token = jwt.sign({ id: user._id, username: user.username }, JWT_SECRET, { expiresIn: '1d' });
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(400).json({ error: 'Invalid credentials' });
+        }
+        const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '1d' });
         res.json({ token, username: user.username });
-    } catch (err) {
-        res.status(500).json({ error: 'Server error' });
-    }
+    } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-// === Socket.io রিয়েলটাইম লজিক ===
-let onlineUsers = {}; // { username: socketId }
+app.post('/api/change-password', async (req, res) => {
+    try {
+        const { username, oldPassword, newPassword } = req.body;
+        const user = await User.findOne({ username });
+        if (!user || !(await bcrypt.compare(oldPassword, user.password))) {
+            return res.status(400).json({ error: 'Incorrect old password' });
+        }
+        user.password = await bcrypt.hash(newPassword, 10);
+        await user.save();
+        res.json({ message: 'Password updated successfully' });
+    } catch (err) { res.status(500).json({ error: 'Server error' }); }
+});
+
+// ইউজার সার্চ API
+app.get('/api/search-users', async (req, res) => {
+    try {
+        const query = req.query.q;
+        if (!query) return res.json([]);
+        // Regex দিয়ে কেস-ইনসেনসিটিভ সার্চ
+        const users = await User.find({ username: { $regex: query, $options: 'i' } }).select('username -_id').limit(10);
+        res.json(users);
+    } catch (err) { res.status(500).json({ error: 'Server error' }); }
+});
+
+// === Socket.io Realtime Logic ===
+let onlineUsers = {}; 
 
 io.on('connection', (socket) => {
-    console.log('🔌 Connected:', socket.id);
-
-    // ইউজার কানেক্ট হলে
     socket.on('userConnected', (username) => {
         onlineUsers[username] = socket.id;
         io.emit('updateUserList', Object.keys(onlineUsers));
     });
 
-    // মেসেজ পাঠালে
     socket.on('sendMessage', async (data) => {
-        const { sender, receiver, text } = data;
-        
-        // ডাটাবেসে সেভ
-        const newMsg = new Message({ sender, receiver, text });
+        const newMsg = new Message(data);
         await newMsg.save();
-
-        // রিসিভার অনলাইনে থাকলে তার কাছে পাঠানো
-        const receiverSocketId = onlineUsers[receiver];
-        if (receiverSocketId) {
-            io.to(receiverSocketId).emit('receiveMessage', newMsg);
-        }
         
-        // নিজের স্ক্রিনেও মেসেজটি দেখানোর জন্য
+        const receiverSocketId = onlineUsers[data.receiver];
+        if (receiverSocketId) io.to(receiverSocketId).emit('receiveMessage', newMsg);
         socket.emit('messageSent', newMsg);
     });
 
-    // ডিসকানেক্ট হলে
+    socket.on('addReaction', async (data) => {
+        // { messageId, username, emoji }
+        const msg = await Message.findById(data.messageId);
+        if (msg) {
+            msg.reactions = msg.reactions.filter(r => r.user !== data.username); // remove old
+            if (data.emoji) msg.reactions.push({ user: data.username, emoji: data.emoji });
+            await msg.save();
+            
+            // সেন্ডার এবং রিসিভার দু'জনের কাছেই আপডেট পাঠানো
+            io.emit('reactionUpdated', { messageId: msg._id, reactions: msg.reactions });
+        }
+    });
+
     socket.on('disconnect', () => {
         for (let user in onlineUsers) {
-            if (onlineUsers[user] === socket.id) {
-                delete onlineUsers[user];
-                break;
-            }
+            if (onlineUsers[user] === socket.id) delete onlineUsers[user];
         }
         io.emit('updateUserList', Object.keys(onlineUsers));
     });
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+server.listen(PORT, () => console.log(`🚀 FUNKOT SERVER running on port ${PORT}`));
