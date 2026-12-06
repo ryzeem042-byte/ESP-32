@@ -2,25 +2,26 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>FUNKOT SYSTEM</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     
     <style>
         :root {
             --theme: #8045FF;
             --theme-glow: rgba(128, 69, 255, 0.6);
             --theme-dark: #050508;
-            --theme-panel: rgba(10, 10, 15, 0.95);
+            --panel-bg: rgba(12, 12, 18, 0.95);
         }
 
-        body {
-            font-family: 'Chakra Petch', sans-serif;
-            background-color: var(--theme-dark);
-            color: #fff; margin: 0; height: 100vh; overflow: hidden;
+        /* Prevent Scrolling Shake */
+        html, body {
+            height: 100dvh; width: 100vw; overflow: hidden; margin: 0; padding: 0;
+            font-family: 'Chakra Petch', sans-serif; background-color: var(--theme-dark); color: #fff;
+            -webkit-tap-highlight-color: transparent;
         }
 
         /* Background */
@@ -32,48 +33,44 @@
         }
         @keyframes gridMove { 0% { transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); } 100% { transform: perspective(600px) rotateX(60deg) translateY(60px) translateZ(-200px); } }
         
-        .glow-orb { position: fixed; width: 400px; height: 400px; background: radial-gradient(circle, rgba(128,69,255,0.3) 0%, transparent 70%); border-radius: 50%; z-index: -2; pointer-events: none; }
+        .glow-orb { position: fixed; width: 400px; height: 400px; background: radial-gradient(circle, rgba(128,69,255,0.25) 0%, transparent 70%); border-radius: 50%; z-index: -2; pointer-events: none; }
         .orb-1 { top: -100px; left: -100px; animation: float1 15s ease-in-out infinite alternate; }
         .orb-2 { bottom: -150px; right: -100px; animation: float2 12s ease-in-out infinite alternate; }
-        @keyframes float1 { 100% { transform: translate(150px, 150px); } }
-        @keyframes float2 { 100% { transform: translate(-150px, -150px); } }
+        @keyframes float1 { 100% { transform: translate(100px, 100px); } }
+        @keyframes float2 { 100% { transform: translate(-100px, -100px); } }
 
         /* Animated Text */
         @keyframes textPulse { 0%, 100% { color: #fff; text-shadow: 0 0 5px rgba(255,255,255,0.2); } 50% { color: var(--theme); text-shadow: 0 0 15px var(--theme-glow); } }
         .animated-text { animation: textPulse 3s ease-in-out infinite; }
 
-        /* UI Elements */
-        .cyber-card { background: var(--theme-panel); border: 1px solid rgba(128, 69, 255, 0.3); backdrop-filter: blur(12px); clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px)); box-shadow: 0 0 40px rgba(0,0,0,0.9); position: relative; z-index: 10; }
-        .cyber-input { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(128, 69, 255, 0.3); color: #fff; transition: all 0.3s; font-family: 'Share Tech Mono', monospace; }
+        /* Cyber UI Elements */
+        .cyber-card { background: var(--panel-bg); border: 1px solid rgba(128, 69, 255, 0.4); backdrop-filter: blur(20px); clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px)); box-shadow: 0 0 50px rgba(0,0,0,0.9); }
+        .cyber-input { background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(128, 69, 255, 0.4); color: #fff; transition: all 0.3s; }
         .cyber-input:focus { outline: none; border-color: var(--theme); box-shadow: 0 0 15px rgba(128, 69, 255, 0.5); }
-        .cyber-btn { background: linear-gradient(90deg, #6020e0, var(--theme)); color: white; font-weight: 700; text-transform: uppercase; position: relative; overflow: hidden; border: none; transition: all 0.3s; cursor: pointer; z-index: 1; }
-        .cyber-btn:hover { box-shadow: 0 0 25px rgba(128, 69, 255, 0.8); transform: scale(1.02); }
+        .cyber-btn { background: linear-gradient(90deg, #6020e0, var(--theme)); color: white; font-weight: 700; text-transform: uppercase; position: relative; overflow: hidden; border: none; transition: all 0.3s; cursor: pointer; }
+        .cyber-btn:hover { box-shadow: 0 0 25px rgba(128, 69, 255, 0.8); }
 
         /* Chat Bubbles */
-        .chat-sent { background: linear-gradient(135deg, var(--theme), #6020e0); border-radius: 12px 12px 0 12px; }
-        .chat-rec { background: rgba(30, 30, 45, 0.9); border: 1px solid rgba(128, 69, 255, 0.2); border-radius: 12px 12px 12px 0; }
-        .chat-img { max-width: 200px; border-radius: 8px; margin-bottom: 5px; cursor: pointer; }
+        .chat-sent { background: linear-gradient(135deg, var(--theme), #6020e0); border-radius: 12px 12px 0 12px; box-shadow: 0 4px 15px rgba(128, 69, 255, 0.3); }
+        .chat-rec { background: rgba(30, 30, 45, 0.95); border: 1px solid rgba(128, 69, 255, 0.2); border-radius: 12px 12px 12px 0; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); }
+        .chat-img { max-width: 220px; border-radius: 8px; cursor: pointer; }
         
         /* Reaction Popup */
-        .reaction-popup { position: absolute; top: -35px; background: #1a1a24; border: 1px solid var(--theme); border-radius: 20px; padding: 4px 8px; display: none; gap: 5px; z-index: 50; box-shadow: 0 0 15px var(--theme-glow); }
+        .reaction-popup { position: absolute; top: -35px; background: #1a1a24; border: 1px solid var(--theme); border-radius: 20px; padding: 4px 8px; display: none; gap: 8px; z-index: 50; box-shadow: 0 0 15px var(--theme-glow); }
         .msg-container:hover .reaction-popup { display: flex; }
-        .reaction-popup span { cursor: pointer; font-size: 16px; transition: transform 0.2s; }
+        .reaction-popup span { cursor: pointer; font-size: 18px; transition: transform 0.2s; }
         .reaction-popup span:hover { transform: scale(1.3); }
 
-        /* Sidebar Menu (Jibon Modz Style) */
-        #side-menu { position: fixed; top: 0; right: -100%; width: 320px; height: 100vh; background: rgba(10,10,15,0.98); border-left: 1px solid var(--theme); z-index: 100; transition: right 0.4s ease; display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.8); }
-        #side-menu.open { right: 0; }
-        .menu-header { padding: 20px; border-bottom: 1px solid rgba(128, 69, 255, 0.2); display: flex; justify-content: space-between; align-items: center; }
-        .menu-item { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: background 0.3s; }
-        .menu-item:hover { background: rgba(128, 69, 255, 0.1); border-left: 3px solid var(--theme); }
-        .menu-icon { width: 30px; color: var(--theme); font-size: 18px; }
+        /* Settings Sidebar/Modal */
+        #settings-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 100; display: none; align-items: center; justify-content: center; }
+        #settings-modal.open { display: flex; }
         
-        /* Audio Player */
-        audio { height: 30px; width: 200px; outline: none; }
-
         /* Scrollbar */
         ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: var(--theme); }
+        ::-webkit-scrollbar-thumb { background: var(--theme); border-radius: 4px; }
+
+        /* Custom Audio */
+        audio { height: 35px; width: 220px; outline: none; }
     </style>
 </head>
 <body>
@@ -82,169 +79,173 @@
     <div class="glow-orb orb-1"></div>
     <div class="glow-orb orb-2"></div>
 
-    <!-- ==================== SIDE MENU ==================== -->
-    <div id="side-menu">
-        <div class="menu-header">
-            <div>
-                <h2 class="text-xl font-bold animated-text">FUNKOT</h2>
-                <p class="text-[10px] text-gray-500 font-mono tracking-widest">CLIENT CONSOLE</p>
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div id="settings-modal" onclick="closeSettings(event)">
+        <div class="cyber-card w-full max-w-md p-6 m-4 relative" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-800 pb-3">
+                <h2 class="text-xl font-bold animated-text">FUNKOT SETTINGS</h2>
+                <button onclick="closeSettings(event)" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <button onclick="toggleMenu()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
-        </div>
-        
-        <div class="p-5 border-b border-gray-800 bg-black/40">
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-full bg-[var(--theme)] flex items-center justify-center font-bold text-xl shadow-[0_0_15px_var(--theme-glow)]" id="menu-avatar">U</div>
-                <div>
-                    <h3 class="font-bold text-lg" id="menu-username">Loading...</h3>
-                    <p class="text-[10px] text-green-400 font-mono"><i class="fa-solid fa-circle text-[8px] mr-1"></i>CONNECTED</p>
+            
+            <!-- Menu Items -->
+            <div class="space-y-2">
+                <div onclick="showSettingsTab('account')" class="p-3 bg-[#1a1a24] hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition flex items-center gap-3">
+                    <i class="fa-solid fa-user-gear text-[var(--theme)]"></i> Account Settings
+                </div>
+                <div onclick="showSettingsTab('password')" class="p-3 bg-[#1a1a24] hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition flex items-center gap-3">
+                    <i class="fa-solid fa-key text-[var(--theme)]"></i> Change Password
+                </div>
+                <div onclick="showSettingsTab('status')" class="p-3 bg-[#1a1a24] hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition flex items-center gap-3">
+                    <i class="fa-solid fa-server text-[var(--theme)]"></i> Server Status
+                </div>
+                <div onclick="logout()" class="p-3 bg-red-900/20 hover:bg-red-600/40 cursor-pointer border border-red-500/30 transition flex items-center gap-3 text-red-400 mt-4">
+                    <i class="fa-solid fa-power-off"></i> Logout
                 </div>
             </div>
-        </div>
 
-        <div class="flex-1 overflow-y-auto py-2">
-            <div class="menu-item" onclick="alert('Account settings coming soon!')">
-                <i class="fa-solid fa-user-gear menu-icon"></i>
-                <span class="font-bold tracking-wide">Account Settings</span>
+            <!-- Tab Contents -->
+            <div id="tab-account" class="mt-4 hidden">
+                <label class="text-xs text-gray-400">New Username</label>
+                <input type="text" id="set-new-username" class="cyber-input w-full p-2 mb-3 mt-1 rounded text-sm">
+                <label class="text-xs text-gray-400">Bio / Status</label>
+                <input type="text" id="set-bio" class="cyber-input w-full p-2 mb-3 mt-1 rounded text-sm">
+                <button onclick="updateProfile()" class="cyber-btn w-full py-2 rounded text-sm">Update Profile</button>
+                <p id="acc-msg" class="text-green-400 text-xs mt-2 text-center"></p>
             </div>
-            <div class="menu-item" onclick="promptPasswordChange()">
-                <i class="fa-solid fa-key menu-icon"></i>
-                <span class="font-bold tracking-wide">Change Password</span>
-            </div>
-            <div class="menu-item" onclick="alert('Server is running smoothly.\nUptime: 99.9%')">
-                <i class="fa-solid fa-server menu-icon"></i>
-                <span class="font-bold tracking-wide">Server Status</span>
-            </div>
-            <div class="menu-item" onclick="alert('Realtime connection active. Ping: 24ms')">
-                <i class="fa-solid fa-tower-broadcast menu-icon"></i>
-                <span class="font-bold tracking-wide">Realtime Data</span>
-            </div>
-        </div>
 
-        <div class="p-4 border-t border-gray-800 bg-black/40">
-            <button onclick="logout()" class="w-full py-3 bg-red-600/20 text-red-500 font-bold border border-red-500/50 hover:bg-red-600 hover:text-white transition">
-                LOGOUT SYSTEM
-            </button>
+            <div id="tab-password" class="mt-4 hidden">
+                <label class="text-xs text-gray-400">Current Password</label>
+                <input type="password" id="set-old-pass" class="cyber-input w-full p-2 mb-3 mt-1 rounded text-sm">
+                <label class="text-xs text-gray-400">New Password</label>
+                <input type="password" id="set-new-pass" class="cyber-input w-full p-2 mb-3 mt-1 rounded text-sm">
+                <button onclick="changePassword()" class="cyber-btn w-full py-2 rounded text-sm">Update Password</button>
+                <p id="pass-msg" class="text-green-400 text-xs mt-2 text-center"></p>
+            </div>
+
+            <div id="tab-status" class="mt-4 hidden text-sm font-mono">
+                <div class="flex justify-between py-2 border-b border-gray-800"><span>Status:</span> <span class="text-green-400">Online</span></div>
+                <div class="flex justify-between py-2 border-b border-gray-800"><span>Ping:</span> <span id="stat-ping">--</span></div>
+                <div class="flex justify-between py-2 border-b border-gray-800"><span>Memory:</span> <span id="stat-mem">--</span></div>
+                <div class="flex justify-between py-2"><span>Online Users:</span> <span id="stat-users">--</span></div>
+                <button onclick="fetchStatus()" class="cyber-btn w-full py-2 rounded text-xs mt-3">Refresh Status</button>
+            </div>
         </div>
     </div>
 
     <!-- ==================== AUTH SCREEN ==================== -->
-    <div id="auth-screen" class="flex items-center justify-center h-full px-4 relative z-10">
-        <div class="cyber-card w-full max-w-sm p-6 md:p-8">
-            <div class="flex justify-between items-start mb-4">
-                <div class="w-10 h-10 border border-[var(--theme)] bg-black/50 flex items-center justify-center">
-                    <i class="fa-solid fa-crosshairs text-lg text-[var(--theme)] animate-pulse"></i>
-                </div>
-            </div>
-            <div class="mb-6">
-                <h1 class="text-3xl font-bold tracking-wider mb-1 animated-text">FUNKOT <br> SYSTEM</h1>
-                <p class="text-gray-400 text-xs font-mono">Log in to access your network.</p>
+    <div id="auth-screen" class="flex items-center justify-center h-full w-full px-4 relative z-10">
+        <!-- Larger Card -->
+        <div class="cyber-card w-full max-w-md p-8 relative">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold tracking-wider mb-2 animated-text">FUNKOT SYSTEM</h1>
+                <p class="text-gray-400 text-sm font-mono tracking-widest">PREMIUM SECURE MESSAGING</p>
             </div>
 
-            <div class="flex border-b border-gray-800 mb-5">
-                <button id="tab-login" class="tab-active flex-1 py-2 font-bold uppercase tracking-widest text-xs border-b-2 border-[var(--theme)] text-[var(--theme)]" onclick="switchTab('login')">Login</button>
-                <button id="tab-register" class="text-gray-500 flex-1 py-2 font-bold uppercase tracking-widest text-xs border-b-2 border-transparent" onclick="switchTab('register')">Register</button>
+            <div class="flex border-b border-gray-800 mb-6">
+                <button id="tab-login" class="text-[var(--theme)] flex-1 py-3 font-bold uppercase text-sm border-b-2 border-[var(--theme)]" onclick="switchTab('login')">Login</button>
+                <button id="tab-register" class="text-gray-500 flex-1 py-3 font-bold uppercase text-sm border-b-2 border-transparent" onclick="switchTab('register')">Register</button>
             </div>
 
-            <form id="form-login" class="space-y-4" onsubmit="handleLogin(event)">
+            <form id="form-login" class="space-y-5" onsubmit="handleLogin(event)">
                 <div>
-                    <label class="text-[10px] font-mono text-gray-400 mb-1 block">USERNAME</label>
-                    <input type="text" id="login-username" required class="cyber-input w-full px-3 py-2 text-sm">
+                    <label class="text-xs font-mono text-gray-400 mb-1 block">USERNAME</label>
+                    <input type="text" id="login-username" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm">
                 </div>
                 <div>
-                    <label class="text-[10px] font-mono text-gray-400 mb-1 block">PASSWORD</label>
-                    <input type="password" id="login-password" required class="cyber-input w-full px-3 py-2 text-sm">
+                    <label class="text-xs font-mono text-gray-400 mb-1 block">PASSWORD</label>
+                    <input type="password" id="login-password" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm">
                 </div>
-                <button type="submit" class="cyber-btn w-full py-3 mt-2 text-sm">LOGIN</button>
+                <button type="submit" class="cyber-btn w-full py-4 mt-2 text-base rounded-lg">ENTER SYSTEM</button>
             </form>
 
-            <form id="form-register" class="space-y-4 hidden" onsubmit="handleRegister(event)">
+            <form id="form-register" class="space-y-5 hidden" onsubmit="handleRegister(event)">
                 <div>
-                    <label class="text-[10px] font-mono text-gray-400 mb-1 block">NEW USERNAME</label>
-                    <input type="text" id="reg-username" required class="cyber-input w-full px-3 py-2 text-sm">
+                    <label class="text-xs font-mono text-gray-400 mb-1 block">NEW USERNAME</label>
+                    <input type="text" id="reg-username" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm">
                 </div>
                 <div>
-                    <label class="text-[10px] font-mono text-gray-400 mb-1 block">NEW PASSWORD</label>
-                    <input type="password" id="reg-password" required class="cyber-input w-full px-3 py-2 text-sm">
+                    <label class="text-xs font-mono text-gray-400 mb-1 block">NEW PASSWORD</label>
+                    <input type="password" id="reg-password" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm">
                 </div>
-                <button type="submit" class="cyber-btn w-full py-3 mt-2 text-sm">CREATE ID</button>
+                <button type="submit" class="cyber-btn w-full py-4 mt-2 text-base rounded-lg">CREATE IDENTITY</button>
             </form>
-            <div id="auth-error" class="text-red-500 font-mono text-[10px] mt-3 h-3 text-center"></div>
+            <div id="auth-error" class="text-red-500 font-mono text-xs mt-4 h-4 text-center"></div>
         </div>
     </div>
 
-    <!-- ==================== MAIN CHAT APP ==================== -->
-    <div id="app-screen" class="hidden flex h-full relative z-10">
+    <!-- ==================== MAIN APP SCREEN ==================== -->
+    <div id="app-screen" class="hidden flex h-full w-full relative z-10">
         
-        <!-- Sidebar (Chat List & Search) -->
-        <div class="w-full md:w-80 bg-black/60 backdrop-blur-md border-r border-gray-800 flex flex-col h-full absolute md:relative transition-transform duration-300 z-20" id="chat-sidebar">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-full md:w-80 bg-black/70 backdrop-blur-xl border-r border-gray-800 flex flex-col h-full absolute md:relative transition-transform duration-300 z-30">
+            
             <!-- Header -->
-            <div class="p-4 border-b border-gray-800 flex justify-between items-center bg-black/80">
+            <div class="p-4 border-b border-gray-800 flex justify-between items-center bg-black/50">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-[var(--theme)] flex items-center justify-center font-bold" id="my-avatar">U</div>
-                    <h2 class="font-bold text-sm" id="my-username">User</h2>
+                    <div class="w-10 h-10 rounded-full bg-[var(--theme)] flex items-center justify-center font-bold text-lg shadow-[0_0_10px_var(--theme-glow)]" id="my-avatar">U</div>
+                    <div>
+                        <h2 class="font-bold text-sm tracking-wider" id="my-username">User</h2>
+                        <p class="text-[10px] text-green-400 font-mono"><i class="fa-solid fa-circle text-[6px] mr-1"></i>ONLINE</p>
+                    </div>
                 </div>
-                <button onclick="toggleMenu()" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white border border-gray-700 hover:border-[var(--theme)] transition">
+                <button onclick="openSettings()" class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-white border border-gray-700 hover:border-[var(--theme)] transition rounded-lg">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
 
-            <!-- Search Bar -->
-            <div class="p-3 border-b border-gray-800 bg-black/40">
+            <!-- Search -->
+            <div class="p-3 border-b border-gray-800">
                 <div class="relative">
-                    <i class="fa-solid fa-search absolute left-3 top-2.5 text-gray-500 text-xs"></i>
-                    <input type="text" id="search-input" placeholder="Search username..." oninput="searchUsers(this.value)" class="w-full bg-[#111] border border-gray-700 rounded-lg pl-8 pr-3 py-2 text-xs font-mono focus:border-[var(--theme)] outline-none">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-500 text-xs"></i>
+                    <input type="text" id="search-input" placeholder="Search users..." oninput="searchUsers(this.value)" class="w-full bg-[#111] border border-gray-700 rounded-lg pl-9 pr-3 py-2 text-sm font-mono focus:border-[var(--theme)] outline-none transition">
                 </div>
             </div>
 
-            <!-- User List -->
-            <div class="flex-1 overflow-y-auto p-2" id="user-list-container">
+            <!-- Chat List -->
+            <div class="flex-1 overflow-y-auto p-2">
                 <h3 class="text-[10px] font-mono text-gray-500 uppercase tracking-widest px-2 mb-2 mt-2">Active Nodes</h3>
-                <div id="user-list" class="space-y-1">
-                    <!-- Users render here -->
-                </div>
+                <div id="user-list" class="space-y-1"></div>
+                
                 <h3 class="text-[10px] font-mono text-gray-500 uppercase tracking-widest px-2 mb-2 mt-4 hidden" id="search-title">Search Results</h3>
                 <div id="search-results" class="space-y-1"></div>
             </div>
         </div>
 
         <!-- Chat Area -->
-        <div class="flex-1 flex flex-col h-full bg-black/30 relative">
-            <!-- Chat Header (Mobile only) -->
-            <div class="md:hidden h-14 border-b border-gray-800 flex items-center px-4 bg-black/80 z-10">
-                <button onclick="closeChatMobile()" class="mr-3 text-gray-400"><i class="fa-solid fa-arrow-left"></i></button>
-                <h2 class="font-bold text-sm" id="chat-with-mobile">Select Chat</h2>
-            </div>
-
-            <!-- Desktop Chat Header -->
-            <div class="hidden md:flex h-16 border-b border-gray-800 items-center px-6 bg-black/80 z-10">
+        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-black/20 relative">
+            
+            <!-- Header (Mobile Back Button) -->
+            <div class="h-16 border-b border-gray-800 flex items-center px-4 bg-black/60 backdrop-blur-md z-10 w-full justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 border border-[var(--theme)] flex items-center justify-center font-bold" id="chat-avatar" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);">?</div>
+                    <button onclick="closeChatMobile()" class="md:hidden text-gray-400 mr-2"><i class="fa-solid fa-arrow-left text-lg"></i></button>
+                    <div class="w-10 h-10 border border-[var(--theme)] flex items-center justify-center font-bold text-[var(--theme)]" id="chat-avatar" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);">?</div>
                     <div>
-                        <h2 class="font-bold tracking-wider" id="chat-with">Select a target</h2>
-                        <p class="text-[10px] text-green-400 font-mono hidden" id="chat-online-status">Online</p>
+                        <h2 class="font-bold tracking-wider" id="chat-with">Select a user</h2>
+                        <p class="text-[10px] text-green-400 font-mono" id="chat-status">Tap to chat</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Messages Area -->
-            <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3">
-                <div class="text-center font-mono text-gray-500 text-xs mt-10" id="no-chat-msg">
-                    <i class="fa-solid fa-satellite-dish text-4xl mb-3 opacity-30 animate-pulse"></i>
-                    <p>Select a node to establish secure connection.</p>
+            <!-- Messages Container -->
+            <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-4">
+                <!-- Fancy Empty State -->
+                <div id="empty-chat" class="flex flex-col items-center justify-center h-full opacity-30">
+                    <div class="text-[var(--theme)] text-6xl mb-4"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h2 class="text-2xl font-bold tracking-widest text-white">FUNKOT SECURE</h2>
+                    <p class="text-sm font-mono mt-2">Select a user from the sidebar to start messaging</p>
                 </div>
             </div>
 
             <!-- Input Area -->
             <div id="input-area" class="p-3 bg-black/80 border-t border-gray-800 hidden">
                 <!-- Recording UI -->
-                <div id="recording-ui" class="hidden flex items-center justify-between bg-red-500/20 border border-red-500 p-3 rounded-lg mb-2">
-                    <div class="flex items-center gap-2 text-red-500 animate-pulse"><i class="fa-solid fa-circle"></i> Recording...</div>
-                    <button onclick="stopRecording()" class="text-white bg-red-600 px-3 py-1 text-xs rounded">STOP</button>
+                <div id="recording-ui" class="hidden items-center justify-between bg-red-500/10 border border-red-500 p-3 rounded-lg mb-2">
+                    <div class="flex items-center gap-2 text-red-500 animate-pulse font-bold"><i class="fa-solid fa-circle"></i> Recording Voice...</div>
+                    <button onclick="stopRecording()" class="text-white bg-red-600 hover:bg-red-700 px-4 py-1 text-xs rounded font-bold transition">STOP & SEND</button>
                 </div>
 
                 <form onsubmit="sendMessage(event)" class="flex gap-2 items-center">
-                    <!-- Emoji Button -->
+                    <!-- Emoji -->
                     <button type="button" onclick="toggleEmoji()" class="w-10 h-10 text-gray-400 hover:text-yellow-400 transition"><i class="fa-regular fa-face-smile text-xl"></i></button>
                     
                     <!-- Image Upload -->
@@ -254,24 +255,24 @@
                     </label>
 
                     <!-- Text Input -->
-                    <input type="text" id="message-input" placeholder="Type a message..." class="flex-1 cyber-input px-4 py-2 text-sm rounded-lg">
+                    <input type="text" id="message-input" placeholder="Type a secure message..." class="flex-1 cyber-input px-4 py-3 text-sm rounded-xl">
                     
-                    <!-- Voice Record Button -->
+                    <!-- Voice -->
                     <button type="button" id="mic-btn" onclick="startRecording()" class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-microphone text-xl"></i></button>
                     
-                    <!-- Send Button -->
-                    <button type="submit" class="w-10 h-10 flex items-center justify-center bg-[var(--theme)] text-white rounded-lg hover:bg-purple-600 transition"><i class="fa-solid fa-paper-plane"></i></button>
+                    <!-- Send -->
+                    <button type="submit" class="w-11 h-11 flex items-center justify-center bg-[var(--theme)] text-white rounded-xl hover:bg-purple-600 transition shadow-[0_0_15px_var(--theme-glow)]"><i class="fa-solid fa-paper-plane"></i></button>
                 </form>
                 
-                <!-- Simple Emoji Picker -->
-                <div id="emoji-picker" class="hidden absolute bottom-20 left-4 bg-[#1a1a24] border border-[var(--theme)] p-2 rounded-lg flex gap-2 flex-wrap max-w-xs z-50">
-                    <span onclick="addEmoji('😀')" class="cursor-pointer hover:scale-125 transition">😀</span>
-                    <span onclick="addEmoji('😂')" class="cursor-pointer hover:scale-125 transition">😂</span>
-                    <span onclick="addEmoji('❤️')" class="cursor-pointer hover:scale-125 transition">❤️</span>
-                    <span onclick="addEmoji('🔥')" class="cursor-pointer hover:scale-125 transition">🔥</span>
-                    <span onclick="addEmoji('👍')" class="cursor-pointer hover:scale-125 transition">👍</span>
-                    <span onclick="addEmoji('😢')" class="cursor-pointer hover:scale-125 transition">😢</span>
-                    <span onclick="addEmoji('😡')" class="cursor-pointer hover:scale-125 transition">😡</span>
+                <!-- Emoji Picker -->
+                <div id="emoji-picker" class="hidden absolute bottom-20 left-4 bg-[#1a1a24] border border-[var(--theme)] p-3 rounded-xl flex gap-3 flex-wrap max-w-xs z-50 shadow-2xl">
+                    <span onclick="addEmoji('😀')" class="cursor-pointer text-2xl hover:scale-125 transition">😀</span>
+                    <span onclick="addEmoji('😂')" class="cursor-pointer text-2xl hover:scale-125 transition">😂</span>
+                    <span onclick="addEmoji('❤️')" class="cursor-pointer text-2xl hover:scale-125 transition">❤️</span>
+                    <span onclick="addEmoji('🔥')" class="cursor-pointer text-2xl hover:scale-125 transition">🔥</span>
+                    <span onclick="addEmoji('👍')" class="cursor-pointer text-2xl hover:scale-125 transition">👍</span>
+                    <span onclick="addEmoji('😢')" class="cursor-pointer text-2xl hover:scale-125 transition">😢</span>
+                    <span onclick="addEmoji('😡')" class="cursor-pointer text-2xl hover:scale-125 transition">😡</span>
                 </div>
             </div>
         </div>
@@ -284,20 +285,19 @@
         let mediaRecorder;
         let audioChunks = [];
 
-        // === Auth & Navigation ===
-        function toggleMenu() { document.getElementById('side-menu').classList.toggle('open'); }
+        // === Tab Switching ===
         function switchTab(tab) {
             document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
             document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
-            document.getElementById('tab-login').className = tab === 'login' ? 'tab-active flex-1 py-2 font-bold uppercase text-xs border-b-2 border-[var(--theme)] text-[var(--theme)]' : 'text-gray-500 flex-1 py-2 font-bold uppercase text-xs border-b-2 border-transparent';
-            document.getElementById('tab-register').className = tab === 'register' ? 'tab-active flex-1 py-2 font-bold uppercase text-xs border-b-2 border-[var(--theme)] text-[var(--theme)]' : 'text-gray-500 flex-1 py-2 font-bold uppercase text-xs border-b-2 border-transparent';
+            document.getElementById('tab-login').className = tab === 'login' ? 'text-[var(--theme)] flex-1 py-3 font-bold uppercase text-sm border-b-2 border-[var(--theme)]' : 'text-gray-500 flex-1 py-3 font-bold uppercase text-sm border-b-2 border-transparent';
+            document.getElementById('tab-register').className = tab === 'register' ? 'text-[var(--theme)] flex-1 py-3 font-bold uppercase text-sm border-b-2 border-[var(--theme)]' : 'text-gray-500 flex-1 py-3 font-bold uppercase text-sm border-b-2 border-transparent';
         }
 
         async function handleRegister(e) {
             e.preventDefault();
             const res = await fetch('/api/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: document.getElementById('reg-username').value, password: document.getElementById('reg-password').value })});
             const data = await res.json();
-            if(res.ok) { alert('ID Created!'); switchTab('login'); } else alert(data.error);
+            if(res.ok) { alert('Account Created! Please Login.'); switchTab('login'); } else alert(data.error);
         }
 
         async function handleLogin(e) {
@@ -312,20 +312,6 @@
 
         function logout() { localStorage.clear(); location.reload(); }
 
-        async function promptPasswordChange() {
-            const oldPass = prompt("Enter current password:");
-            if(!oldPass) return;
-            const newPass = prompt("Enter new password:");
-            if(!newPass) return;
-
-            const res = await fetch('/api/change-password', {
-                method: 'POST', headers: {'Content-Type':'application/json'},
-                body: JSON.stringify({ username: currentUser, oldPassword: oldPass, newPassword: newPass })
-            });
-            const data = await res.json();
-            alert(data.message || data.error);
-        }
-
         // === App Init ===
         function initApp(username) {
             currentUser = username;
@@ -333,31 +319,72 @@
             document.getElementById('app-screen').classList.remove('hidden');
             document.getElementById('app-screen').classList.add('flex');
             
-            document.getElementById('menu-username').innerText = username;
             document.getElementById('my-username').innerText = username;
-            document.getElementById('menu-avatar').innerText = username.charAt(0).toUpperCase();
             document.getElementById('my-avatar').innerText = username.charAt(0).toUpperCase();
 
             socket.emit('userConnected', username);
         }
 
-        // === User Search & List ===
+        // === Settings Modal ===
+        function openSettings() { document.getElementById('settings-modal').classList.add('open'); }
+        function closeSettings(e) { if(e) e.stopPropagation(); document.getElementById('settings-modal').classList.remove('open'); }
+        
+        function showSettingsTab(tab) {
+            ['account', 'password', 'status'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+            });
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            if(tab === 'status') fetchStatus();
+        }
+
+        async function fetchStatus() {
+            const res = await fetch('/api/server-status');
+            const data = await res.json();
+            document.getElementById('stat-ping').innerText = data.ping;
+            document.getElementById('stat-mem').innerText = data.memory;
+            document.getElementById('stat-users').innerText = data.onlineUsers;
+        }
+
+        async function updateProfile() {
+            const newUsername = document.getElementById('set-new-username').value;
+            const bio = document.getElementById('set-bio').value;
+            const res = await fetch('/api/update-profile', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, newUsername, bio }) });
+            const data = await res.json();
+            if(res.ok) {
+                document.getElementById('acc-msg').innerText = data.message;
+                if(data.newUsername !== currentUser) {
+                    localStorage.setItem('username', data.newUsername);
+                    setTimeout(() => location.reload(), 1500); // রিলোড দিলে নতুন নামে লগইন থাকবে
+                }
+            } else document.getElementById('acc-msg').innerText = data.error;
+        }
+
+        async function changePassword() {
+            const oldPass = document.getElementById('set-old-pass').value;
+            const newPass = document.getElementById('set-new-pass').value;
+            const res = await fetch('/api/change-password', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, oldPassword: oldPass, newPassword: newPass }) });
+            const data = await res.json();
+            document.getElementById('pass-msg').innerText = data.message || data.error;
+        }
+
+        // === Search & Users ===
         async function searchUsers(query) {
             const searchContainer = document.getElementById('search-results');
             const searchTitle = document.getElementById('search-title');
             
-            if(query.length < 1) {
-                searchContainer.innerHTML = ''; searchTitle.classList.add('hidden'); return;
-            }
+            if(query.length < 1) { searchContainer.innerHTML = ''; searchTitle.classList.add('hidden'); return; }
             
             searchTitle.classList.remove('hidden');
             const res = await fetch(`/api/search-users?q=${query}`);
             const users = await res.json();
             
             searchContainer.innerHTML = users.filter(u => u.username !== currentUser).map(user => `
-                <div onclick="selectUser('${user.username}')" class="flex items-center gap-3 p-2 hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition">
+                <div onclick="selectUser('${user.username}')" class="flex items-center gap-3 p-3 bg-[#1a1a24]/50 hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition rounded">
                     <div class="w-8 h-8 bg-gray-800 rounded flex items-center justify-center font-bold text-[var(--theme)]">${user.username.charAt(0).toUpperCase()}</div>
-                    <h3 class="text-sm font-bold">${user.username}</h3>
+                    <div>
+                        <h3 class="text-sm font-bold">${user.username}</h3>
+                        <p class="text-[10px] text-gray-500 truncate w-40">${user.bio}</p>
+                    </div>
                 </div>
             `).join('');
         }
@@ -366,13 +393,13 @@
             const list = document.getElementById('user-list');
             const others = users.filter(u => u !== currentUser);
             
-            if(others.length === 0) { list.innerHTML = '<p class="text-xs text-gray-600 px-2 font-mono">No active nodes.</p>'; return; }
+            if(others.length === 0) { list.innerHTML = '<p class="text-xs text-gray-600 px-3 font-mono py-2">No active nodes.</p>'; return; }
             
             list.innerHTML = others.map(user => `
-                <div onclick="selectUser('${user}')" class="flex items-center gap-3 p-2 hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition">
-                    <div class="w-8 h-8 bg-[var(--theme)]/20 border border-[var(--theme)] rounded flex items-center justify-center font-bold text-white relative">
+                <div onclick="selectUser('${user}')" class="flex items-center gap-3 p-3 hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition rounded ${selectedUser === user ? 'bg-[var(--theme)]/20 border-[var(--theme)]' : ''}">
+                    <div class="w-9 h-9 bg-[var(--theme)]/20 border border-[var(--theme)] rounded-lg flex items-center justify-center font-bold text-white relative">
                         ${user.charAt(0).toUpperCase()}
-                        <span class="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border border-black rounded-full"></span>
+                        <span class="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border-2 border-black rounded-full"></span>
                     </div>
                     <h3 class="text-sm font-bold">${user}</h3>
                 </div>
@@ -383,53 +410,50 @@
         function selectUser(user) {
             selectedUser = user;
             document.getElementById('chat-with').innerText = user;
-            document.getElementById('chat-with-mobile').innerText = user;
             document.getElementById('chat-avatar').innerText = user.charAt(0).toUpperCase();
-            document.getElementById('chat-online-status').classList.remove('hidden');
+            document.getElementById('chat-status').innerText = 'Encrypted Connection Established';
             
-            document.getElementById('no-chat-msg').classList.add('hidden');
+            document.getElementById('empty-chat').classList.add('hidden');
             document.getElementById('input-area').classList.remove('hidden');
             
-            // মোবাইলে চ্যাট ওপেন হলে সাইডবার লুকাবে
-            if(window.innerWidth < 768) document.getElementById('chat-sidebar').classList.add('-translate-x-full');
+            // Mobile transition
+            if(window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('chat-area').classList.remove('hidden');
+            }
             
             document.getElementById('messages-container').innerHTML = `
                 <div class="text-center font-mono text-gray-600 text-[10px] my-4">
-                    <span class="bg-gray-800/50 px-3 py-1 border border-gray-700">SECURE CHANNEL OPENED</span>
+                    <span class="bg-gray-800/50 px-3 py-1 border border-gray-700 rounded-full">SECURE CHANNEL OPENED</span>
                 </div>`;
         }
 
         function closeChatMobile() {
-            document.getElementById('chat-sidebar').classList.remove('-translate-x-full');
+            if(window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.remove('-translate-x-full');
+                document.getElementById('chat-area').classList.add('hidden');
+            }
         }
 
-        function toggleEmoji() {
-            document.getElementById('emoji-picker').classList.toggle('hidden');
-        }
-        function addEmoji(emoji) {
-            document.getElementById('message-input').value += emoji;
-            toggleEmoji();
-        }
+        function toggleEmoji() { document.getElementById('emoji-picker').classList.toggle('hidden'); }
+        function addEmoji(emoji) { document.getElementById('message-input').value += emoji; toggleEmoji(); }
 
-        // === Send Text Message ===
+        // === Send Messages ===
         function sendMessage(e) {
             e.preventDefault();
             const input = document.getElementById('message-input');
             const text = input.value.trim();
             if (!text || !selectedUser) return;
-
             socket.emit('sendMessage', { sender: currentUser, receiver: selectedUser, text: text, type: 'text' });
             input.value = '';
         }
 
-        // === Image Upload ===
         function handleImageUpload(e) {
             const file = e.target.files[0];
             if(!file) return;
             const reader = new FileReader();
             reader.onload = function(event) {
-                const base64Image = event.target.result;
-                socket.emit('sendMessage', { sender: currentUser, receiver: selectedUser, text: '', type: 'image', mediaUrl: base64Image });
+                socket.emit('sendMessage', { sender: currentUser, receiver: selectedUser, text: '', type: 'image', mediaUrl: event.target.result });
             };
             reader.readAsDataURL(file);
         }
@@ -440,7 +464,6 @@
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 mediaRecorder = new MediaRecorder(stream);
                 audioChunks = [];
-
                 mediaRecorder.ondataavailable = event => audioChunks.push(event.data);
                 mediaRecorder.onstop = () => {
                     const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
@@ -450,14 +473,11 @@
                     };
                     reader.readAsDataURL(audioBlob);
                 };
-
                 mediaRecorder.start();
                 document.getElementById('recording-ui').classList.remove('hidden');
                 document.getElementById('recording-ui').classList.add('flex');
                 document.getElementById('mic-btn').classList.add('text-red-500', 'animate-pulse');
-            } catch (err) {
-                alert("Microphone access denied or not supported.");
-            }
+            } catch (err) { alert("Microphone access denied."); }
         }
 
         function stopRecording() {
@@ -472,9 +492,7 @@
 
         // === Receive Messages ===
         socket.on('receiveMessage', (msg) => {
-            if (msg.sender === selectedUser || msg.receiver === selectedUser) {
-                appendMessage(msg, msg.sender === currentUser);
-            }
+            if (msg.sender === selectedUser || msg.receiver === selectedUser) appendMessage(msg, msg.sender === currentUser);
         });
         socket.on('messageSent', (msg) => appendMessage(msg, true));
 
@@ -485,27 +503,25 @@
             const time = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             
             let contentHtml = '';
-            if(msg.type === 'text') contentHtml = `<p class="text-sm font-mono">${msg.text}</p>`;
+            if(msg.type === 'text') contentHtml = `<p class="text-sm font-mono leading-relaxed">${msg.text}</p>`;
             else if(msg.type === 'image') contentHtml = `<img src="${msg.mediaUrl}" class="chat-img" onclick="window.open(this.src)">`;
-            else if(msg.type === 'audio') contentHtml = `<audio controls src="${msg.mediaUrl}"></audio>`;
+            else if(msg.type === 'audio') contentHtml = `<audio controls src="${msg.mediaUrl}" class="mt-1"></audio>`;
 
-            // রিয়েকশন লজিক
             let reactionsHtml = msg.reactions.map(r => r.emoji).join(' ');
-            if(reactionsHtml) reactionsHtml = `<div class="absolute -bottom-3 ${isSent ? 'right-0' : 'left-0'} bg-[#222] border border-gray-700 px-2 py-0.5 rounded-full text-[10px]">${reactionsHtml}</div>`;
+            if(reactionsHtml) reactionsHtml = `<div class="absolute -bottom-3 ${isSent ? 'right-0' : 'left-0'} bg-[#222] border border-[var(--theme)] px-2 py-0.5 rounded-full text-[10px] shadow-lg">${reactionsHtml}</div>`;
 
             const msgHtml = `
-                <div class="flex ${alignment} w-full mb-4 relative msg-container" id="msg-${msg._id}">
-                    <!-- Reaction Popup -->
+                <div class="flex ${alignment} w-full mb-5 relative msg-container" id="msg-${msg._id}">
                     <div class="reaction-popup ${isSent ? 'right-0' : 'left-0'}">
                         <span onclick="sendReaction('${msg._id}', '❤️')">❤️</span>
                         <span onclick="sendReaction('${msg._id}', '😂')">😂</span>
                         <span onclick="sendReaction('${msg._id}', '👍')">👍</span>
                         <span onclick="sendReaction('${msg._id}', '🔥')">🔥</span>
+                        <span onclick="sendReaction('${msg._id}', '')">❌</span>
                     </div>
-
-                    <div class="max-w-[75%] px-3 py-2 ${bubbleClass} shadow-lg relative">
+                    <div class="max-w-[80%] md:max-w-[70%] px-4 py-3 ${bubbleClass} relative">
                         ${contentHtml}
-                        <p class="text-[9px] text-right mt-1 opacity-60">${time}</p>
+                        <p class="text-[9px] text-right mt-1 opacity-60 font-mono">${time}</p>
                         ${reactionsHtml}
                     </div>
                 </div>
@@ -514,7 +530,6 @@
             container.scrollTop = container.scrollHeight;
         }
 
-        // === Reactions ===
         function sendReaction(msgId, emoji) {
             socket.emit('addReaction', { messageId: msgId, username: currentUser, emoji: emoji });
         }
@@ -522,14 +537,12 @@
         socket.on('reactionUpdated', (data) => {
             const msgEl = document.getElementById(`msg-${data.messageId}`);
             if(msgEl) {
-                // পুরনো রিয়েকশন রিমুভ করে নতুন বসানো
                 const oldReaction = msgEl.querySelector('.absolute.-bottom-3');
                 if(oldReaction) oldReaction.remove();
-                
                 const reactionsHtml = data.reactions.map(r => r.emoji).join(' ');
                 if(reactionsHtml) {
-                    const bubble = msgEl.querySelector('.max-w-\\[75\\%\\]');
-                    bubble.innerHTML += `<div class="absolute -bottom-3 right-0 bg-[#222] border border-gray-700 px-2 py-0.5 rounded-full text-[10px]">${reactionsHtml}</div>`;
+                    const bubble = msgEl.querySelector('.max-w-\\[80\\%\\]');
+                    bubble.innerHTML += `<div class="absolute -bottom-3 right-0 bg-[#222] border border-[var(--theme)] px-2 py-0.5 rounded-full text-[10px] shadow-lg">${reactionsHtml}</div>`;
                 }
             }
         });
@@ -542,4 +555,4 @@
         };
     </script>
 </body>
-                    </html>
+    </html>
