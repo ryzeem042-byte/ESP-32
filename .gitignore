@@ -1,0 +1,17 @@
+# ১. Dependencies 
+node_modules/
+
+# ২. Environment variables 
+.env
+.env.local
+
+
+*.log
+npm-debug.log*
+
+# ৪. Operating System File
+.DS_Store
+Thumbs.db
+
+.vscode/
+.idea/
