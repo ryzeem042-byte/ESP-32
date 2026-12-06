@@ -1,619 +1,528 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
-  <title>IncuControl · ESP32 Incubator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- ================= CSS START ================= -->
-  <style>
-    :root {
-      --bg: #0a0a0f;
-      --surface: #131318;
-      --surface-2: #1a1a21;
-      --border: rgba(255,255,255,0.06);
-      --border-hover: rgba(255,255,255,0.12);
-      --text: #fafafa;
-      --text-muted: #71717a;
-      --text-dim: #52525b;
-      --red: #ef4444;
-      --red-dark: #dc2626;
-      --red-light: #f87171;
-      --green: #22c55e;
-      --blue: #3b82f6;
-      --radius: 16px;
-      --radius-sm: 10px;
-      --shadow-lg: 0 20px 40px -10px rgba(0,0,0,0.5);
-      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FUNKOT SYSTEM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     
-    /* BG Effects */
-    .bg-effects { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-    .glow { position: absolute; border-radius: 50%; filter: blur(120px); pointer-events: none; }
-    .glow-1 { width: 600px; height: 600px; background: radial-gradient(circle, #dc2626, transparent 70%); top: -250px; right: -150px; opacity: 0.22; }
-    .glow-2 { width: 500px; height: 500px; background: radial-gradient(circle, #ef4444, transparent 70%); bottom: -200px; left: -150px; opacity: 0.15; }
-    .glow-3 { width: 400px; height: 400px; background: radial-gradient(circle, #991b1b, transparent 70%); top: 40%; left: 30%; opacity: 0.12; }
-    .grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 60px 60px; mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%); }
+    <style>
+        :root {
+            --theme: #8045FF;
+            --theme-glow: rgba(128, 69, 255, 0.6);
+            --theme-dark: #050508;
+            --theme-panel: rgba(10, 10, 15, 0.85);
+        }
 
-    .screen { min-height: 100vh; width: 100%; }
-    .hidden { display: none !important; }
+        body {
+            font-family: 'Chakra Petch', sans-serif;
+            background-color: var(--theme-dark);
+            color: #fff;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
 
-    /* Login */
-    #login-screen { display: flex; align-items: center; justify-content: center; padding: 24px; }
-    .login-container { width: 100%; max-width: 420px; background: rgba(19,19,24,0.85); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--border); border-radius: 24px; padding: 48px 36px 32px; box-shadow: var(--shadow-lg); position: relative; animation: slideUp 0.6s ease; }
-    @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .login-container::before { content: ''; position: absolute; top: 0; left: 25%; right: 25%; height: 1px; background: linear-gradient(90deg, transparent, var(--red), transparent); }
-    .brand { text-align: center; margin-bottom: 36px; }
-    .brand-icon { width: 68px; height: 68px; margin: 0 auto 20px; border-radius: 20px; background: linear-gradient(135deg, #ef4444, #991b1b); display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; box-shadow: 0 12px 32px -8px rgba(239,68,68,0.55); }
-    .brand h1 { font-family: 'Space Grotesk', sans-serif; font-size: 1.9rem; font-weight: 700; }
-    .brand h1 span { color: var(--red); }
-    .brand-sub { color: var(--text-muted); font-size: 0.875rem; margin-top: 6px; }
+        /* === 1. Animated 3D Grid Background === */
+        .grid-overlay {
+            position: fixed;
+            bottom: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(128, 69, 255, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(128, 69, 255, 0.15) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px);
+            animation: gridMove 8s linear infinite;
+            z-index: -2;
+            pointer-events: none;
+        }
+        @keyframes gridMove {
+            0% { transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); }
+            100% { transform: perspective(600px) rotateX(60deg) translateY(60px) translateZ(-200px); }
+        }
 
-    .field { margin-bottom: 18px; }
-    .field label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; }
-    .input-wrap { position: relative; }
-    .input-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim); font-size: 0.9rem; }
-    input[type="text"], input[type="number"], input[type="password"] { width: 100%; padding: 13px 14px 13px 42px; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-size: 0.95rem; outline: none; transition: all var(--transition); }
-    input[type="number"] { padding-left: 14px; }
-    input:focus { border-color: var(--red); background: rgba(0,0,0,0.6); box-shadow: 0 0 0 4px rgba(239,68,68,0.12); }
-    input[readonly] { color: var(--text-muted); cursor: default; }
+        /* === 2. Scanline Effect === */
+        .scanline {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(to right, transparent, var(--theme), transparent);
+            box-shadow: 0 0 20px var(--theme);
+            opacity: 0.6;
+            z-index: -1;
+            animation: scanlineMove 5s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes scanlineMove {
+            0% { top: -10px; }
+            100% { top: 100vh; }
+        }
 
-    .checkbox-row { margin-bottom: 20px; }
-    .checkbox { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.875rem; color: var(--text-muted); }
-    .checkbox input { display: none; }
-    .checkmark { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border-hover); position: relative; transition: all var(--transition); }
-    .checkbox input:checked + .checkmark { background: var(--red); border-color: var(--red); }
-    .checkbox input:checked + .checkmark::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        /* === 3. Glowing Floating Orbs (Kept) === */
+        .glow-orb {
+            position: fixed;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(128,69,255,0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: -2;
+            pointer-events: none;
+        }
+        .orb-1 { top: -100px; left: -100px; animation: float1 15s ease-in-out infinite alternate; }
+        .orb-2 { bottom: -150px; right: -100px; animation: float2 12s ease-in-out infinite alternate; }
+        
+        @keyframes float1 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(150px, 150px); }
+        }
+        @keyframes float2 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-150px, -150px); }
+        }
 
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.95rem; cursor: pointer; border: none; transition: all var(--transition); }
-    .btn-primary { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; box-shadow: 0 6px 20px -6px rgba(239,68,68,0.5); }
-    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #f87171, #ef4444); transform: translateY(-1px); }
-    .btn-block { width: 100%; }
-    .error-msg { color: var(--red-light); font-size: 0.85rem; min-height: 20px; margin-bottom: 14px; text-align: center; }
-    .login-footer { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-dim); }
-    .login-footer i { color: var(--red); }
+        /* === 4. Text Color Pulse Animation === */
+        @keyframes textPulse {
+            0%, 100% {
+                color: #ffffff;
+                text-shadow: 0 0 5px rgba(255,255,255,0.2);
+            }
+            50% {
+                color: var(--theme);
+                text-shadow: 0 0 15px var(--theme-glow);
+            }
+        }
+        .animated-text {
+            animation: textPulse 3s ease-in-out infinite;
+        }
+        .animated-text-delay {
+            animation: textPulse 3s ease-in-out infinite;
+            animation-delay: 1.5s;
+        }
 
-    /* Dashboard Nav */
-    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: rgba(10,10,15,0.75); backdrop-filter: blur(24px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
-    .brand-mini { display: flex; align-items: center; gap: 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; }
-    .brand-icon-sm { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #ef4444, #991b1b); display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; }
-    .accent { color: var(--red); }
-    .topbar-right { display: flex; align-items: center; gap: 12px; }
-    
-    .connection-status { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 20px; font-size: 0.78rem; color: var(--text-muted); }
-    .connection-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); }
-    .connection-status.connected { border-color: rgba(34,197,94,0.3); }
-    .connection-status.connected .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .connection-status.connected .status-text { color: var(--green); }
-    .connection-status.disconnected { border-color: rgba(239,68,68,0.3); }
-    .connection-status.disconnected .dot { background: var(--red); }
-    .connection-status.disconnected .status-text { color: var(--red); }
+        /* === Cyberpunk Card Design (Compact) === */
+        .cyber-card {
+            background: var(--theme-panel);
+            border: 1px solid rgba(128, 69, 255, 0.3);
+            backdrop-filter: blur(12px);
+            clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px));
+            box-shadow: 0 0 40px rgba(0,0,0,0.9), inset 0 0 20px rgba(128, 69, 255, 0.15);
+            position: relative;
+            z-index: 10;
+        }
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 10%; width: 80%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--theme), transparent);
+            box-shadow: 0 0 10px var(--theme);
+        }
 
-    .user-chip { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 20px; font-size: 0.85rem; }
-    .avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #ef4444, #b91c1c); display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; }
-    .icon-btn { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition); }
-    .icon-btn:hover { background: rgba(239,68,68,0.1); border-color: var(--red); color: var(--red); }
+        /* === Inputs === */
+        .cyber-input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(128, 69, 255, 0.3);
+            color: #fff;
+            transition: all 0.3s;
+            font-family: 'Share Tech Mono', monospace;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+        }
+        .cyber-input:focus {
+            outline: none;
+            border-color: var(--theme);
+            box-shadow: 0 0 15px rgba(128, 69, 255, 0.5);
+            background: rgba(128, 69, 255, 0.15);
+        }
 
-    /* Main Content */
-    .main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; }
-    .section { margin-bottom: 40px; }
-    .section-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; gap: 16px; flex-wrap: wrap; }
-    .section-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 600; }
-    .section-sub { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
-    .last-update { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.8rem; }
-    .last-update i { color: var(--red); }
+        /* === Animated Button === */
+        .cyber-btn {
+            background: linear-gradient(90deg, #6020e0, var(--theme));
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            transition: all 0.3s;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(128, 69, 255, 0.4);
+            z-index: 1;
+        }
+        .cyber-btn:hover {
+            box-shadow: 0 0 30px rgba(128, 69, 255, 0.9);
+            transform: scale(1.02);
+        }
+        .cyber-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -100%;
+            width: 50%; height: 200%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+            z-index: -1;
+        }
+        .cyber-btn:hover::after {
+            left: 200%;
+        }
 
-    /* Gauges */
-    .gauge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .gauge-card { background: linear-gradient(180deg, rgba(19,19,24,0.9), rgba(19,19,24,0.65)); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; transition: all var(--transition); }
-    .gauge-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
-    .gauge-wrap { position: relative; width: 150px; height: 150px; margin: 0 auto; }
-    .gauge { width: 100%; height: 100%; transform: rotate(-90deg); }
-    .gauge-bg { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 8; }
-    .gauge-fill { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 314.16; stroke-dashoffset: 314.16; transition: stroke-dashoffset 1.2s ease; filter: drop-shadow(0 0 8px rgba(239,68,68,0.35)); }
-    .gauge-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .gauge-value { font-family: 'Space Grotesk', sans-serif; font-size: 2.1rem; font-weight: 700; display: flex; align-items: baseline; gap: 2px; }
-    .gauge-value small { font-size: 0.9rem; color: var(--text-muted); }
-    .gauge-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
-    .gauge-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.8rem; }
-    .target { color: var(--text-muted); }
-    .target b { color: var(--text); }
-    .status-pill { padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; background: rgba(255,255,255,0.05); color: var(--text-muted); }
-    .status-pill.ok { background: rgba(34,197,94,0.1); color: var(--green); }
-    .status-pill.low { background: rgba(59,130,246,0.1); color: var(--blue); }
-    .status-pill.high { background: rgba(239,68,68,0.1); color: var(--red); }
+        /* === Chat UI Elements === */
+        .chat-bubble-sent {
+            background: linear-gradient(135deg, var(--theme), #6020e0);
+            clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .chat-bubble-rec {
+            background: rgba(30, 30, 45, 0.9);
+            border: 1px solid rgba(128, 69, 255, 0.2);
+            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+        }
+        .cyber-panel {
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(128, 69, 255, 0.2);
+        }
 
-    /* Relays */
-    .relay-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .relay-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all var(--transition); text-align: left; }
-    .relay-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
-    .relay-card.on { border-color: rgba(239,68,68,0.4); background: linear-gradient(180deg, rgba(239,68,68,0.08), rgba(239,68,68,0.02)); }
-    .relay-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--text-muted); }
-    .relay-card.on .relay-icon { color: var(--red); background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(239,68,68,0.05)); }
-    .relay-info { flex: 1; }
-    .relay-name { font-size: 0.9rem; font-weight: 600; }
-    .relay-status { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; }
-    .relay-card.on .relay-status { color: var(--red); }
-    .relay-switch { width: 36px; height: 20px; border-radius: 10px; background: rgba(255,255,255,0.08); position: relative; }
-    .relay-switch span { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-muted); transition: all var(--transition); }
-    .relay-card.on .relay-switch { background: rgba(239,68,68,0.35); }
-    .relay-card.on .relay-switch span { background: var(--red); left: 18px; }
+        /* Tab Styling */
+        .tab-btn { transition: all 0.3s; border-bottom: 2px solid transparent; }
+        .tab-active { color: var(--theme); border-bottom: 2px solid var(--theme); text-shadow: 0 0 10px var(--theme-glow); }
+        .tab-inactive { color: #666; }
+        .tab-inactive:hover { color: #aaa; }
 
-    /* Settings */
-    .settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .setting-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
-    .setting-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-    .setting-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
-    .setting-icon.red { background: rgba(239,68,68,0.12); color: #ef4444; }
-    .setting-icon.orange { background: rgba(249,115,22,0.12); color: #f97316; }
-    .setting-icon.blue { background: rgba(59,130,246,0.12); color: #3b82f6; }
-    .setting-icon.purple { background: rgba(168,85,247,0.12); color: #a855f7; }
-    .setting-icon.gray { background: rgba(148,163,184,0.12); color: #94a3b8; }
-    .setting-icon.green { background: rgba(34,197,94,0.12); color: #22c55e; }
-    .setting-header h3 { font-size: 0.95rem; font-weight: 600; }
-    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .field-row .field { margin-bottom: 0; }
-    .field-row .field label { font-size: 0.7rem; margin-bottom: 6px; }
-    .field-row input { padding: 10px 12px; font-size: 0.9rem; }
-
-    /* Toast */
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(150%); background: var(--surface-2); border: 1px solid var(--border); padding: 14px 22px; border-radius: var(--radius-sm); font-size: 0.9rem; box-shadow: var(--shadow-lg); transition: all 0.35s ease; z-index: 1000; opacity: 0; display: flex; align-items: center; gap: 10px; }
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-    .toast.success { border-color: rgba(34,197,94,0.4); color: #22c55e; }
-    .toast.error { border-color: rgba(239,68,68,0.4); color: var(--red-light); }
-
-    /* Responsive */
-    @media (max-width: 900px) {
-      .gauge-grid { grid-template-columns: 1fr; }
-      .relay-grid { grid-template-columns: repeat(2, 1fr); }
-      .settings-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 640px) {
-      .topbar { padding: 12px 16px; }
-      .user-chip span:not(.avatar) { display: none; }
-      .connection-status .status-text { display: none; }
-      .main { padding: 24px 16px 48px; }
-      .section-head { align-items: flex-start; flex-direction: column; }
-      #save-settings-btn { width: 100%; }
-      .relay-grid, .settings-grid { grid-template-columns: 1fr; }
-      .login-container { padding: 36px 24px 28px; }
-    }
-  </style>
-  <!-- ================= CSS END ================= -->
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--theme); border-radius: 10px; }
+    </style>
 </head>
 <body>
-  <div class="bg-effects">
-    <div class="glow glow-1"></div>
-    <div class="glow glow-2"></div>
-    <div class="glow glow-3"></div>
+
+    <!-- Background Elements (No Canvas/Particles) -->
     <div class="grid-overlay"></div>
-  </div>
+    <div class="scanline"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
 
-  <!-- LOGIN -->
-  <div id="login-screen" class="screen">
-    <div class="login-container">
-      <div class="brand">
-        <div class="brand-icon"><i class="fas fa-egg"></i></div>
-        <h1>Incu<span>Control</span></h1>
-        <p class="brand-sub">ESP32 Incubator Management</p>
-      </div>
-      <form id="login-form" class="login-form" autocomplete="off">
-        <div class="field">
-          <label for="authKey">Access Key</label>
-          <div class="input-wrap">
-            <i class="fas fa-key"></i>
-            <input type="text" id="authKey" placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX" required>
-          </div>
+    <!-- ==================== AUTH SCREEN ==================== -->
+    <div id="auth-screen" class="flex items-center justify-center h-full px-4 relative z-10">
+        
+        <!-- Card size reduced to max-w-sm and padding reduced -->
+        <div class="cyber-card w-full max-w-sm p-6 md:p-8">
+            
+            <!-- Top Decorative Elements -->
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 border border-[var(--theme)] bg-black/50 flex items-center justify-center" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
+                    <i class="fa-solid fa-crosshairs text-lg text-[var(--theme)] animate-pulse"></i>
+                </div>
+                <div class="w-8 h-8 border border-gray-600 flex items-center justify-center cursor-pointer hover:border-[var(--theme)] hover:text-[var(--theme)] transition" style="clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </div>
+            </div>
+
+            <div class="mb-6 relative">
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="w-1.5 h-1.5 rounded-full bg-[var(--theme)] shadow-[0_0_10px_var(--theme)] animate-ping"></div>
+                    <span class="text-[10px] font-mono tracking-widest text-[var(--theme)]">SECURE CONNECTION</span>
+                </div>
+                <!-- Animated Text applied here -->
+                <h1 class="text-3xl font-bold tracking-wider mb-1 animated-text">
+                    FUNKOT <br> <span class="animated-text-delay">SYSTEM</span>
+                </h1>
+                <p class="text-gray-400 text-xs font-mono">Log in to access your network.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-800 mb-5">
+                <button id="tab-login" class="tab-btn tab-active flex-1 py-2 font-bold uppercase tracking-widest text-xs" onclick="switchTab('login')">
+                    <i class="fa-solid fa-right-to-bracket mr-1"></i> Login
+                </button>
+                <button id="tab-register" class="tab-btn tab-inactive flex-1 py-2 font-bold uppercase tracking-widest text-xs" onclick="switchTab('register')">
+                    <i class="fa-solid fa-user-plus mr-1"></i> Register
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="space-y-4 relative z-10" onsubmit="handleLogin(event)">
+                <div>
+                    <label class="text-[10px] font-mono text-gray-400 mb-1 block"><i class="fa-solid fa-envelope text-[var(--theme)] mr-1"></i>USERNAME</label>
+                    <input type="text" id="login-username" required class="cyber-input w-full px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] font-mono text-gray-400 mb-1 block"><i class="fa-solid fa-lock text-[var(--theme)] mr-1"></i>PASSWORD</label>
+                    <input type="password" id="login-password" required class="cyber-input w-full px-3 py-2 text-sm">
+                </div>
+                <button type="submit" class="cyber-btn w-full py-3 mt-2 text-sm">
+                    <i class="fa-solid fa-arrow-right-to-bracket mr-1"></i> LOGIN
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" class="space-y-4 hidden relative z-10" onsubmit="handleRegister(event)">
+                <div>
+                    <label class="text-[10px] font-mono text-gray-400 mb-1 block"><i class="fa-solid fa-user text-[var(--theme)] mr-1"></i>NEW USERNAME</label>
+                    <input type="text" id="reg-username" required class="cyber-input w-full px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] font-mono text-gray-400 mb-1 block"><i class="fa-solid fa-key text-[var(--theme)] mr-1"></i>NEW PASSWORD</label>
+                    <input type="password" id="reg-password" required class="cyber-input w-full px-3 py-2 text-sm">
+                </div>
+                <button type="submit" class="cyber-btn w-full py-3 mt-2 text-sm">
+                    <i class="fa-solid fa-user-plus mr-1"></i> CREATE ID
+                </button>
+            </form>
+            
+            <div id="auth-error" class="text-red-500 font-mono text-[10px] mt-3 h-3 text-center drop-shadow-[0_0_5px_rgba(255,0,0,0.8)]"></div>
         </div>
-        <div class="field checkbox-row">
-          <label class="checkbox">
-            <input type="checkbox" id="rememberMe">
-            <span class="checkmark"></span>
-            <span>Keep me signed in</span>
-          </label>
-        </div>
-        <div id="login-error" class="error-msg"></div>
-        <button type="submit" class="btn btn-primary btn-block" id="login-btn">
-          <span>Authenticate</span>
-          <i class="fas fa-arrow-right"></i>
-        </button>
-      </form>
-      <div class="login-footer">
-        <i class="fas fa-shield-halved"></i>
-        <span>Secured by KeyAuth</span>
-      </div>
     </div>
-  </div>
 
-  <!-- DASHBOARD -->
-  <div id="dashboard-screen" class="screen hidden">
-    <header class="topbar">
-      <div class="brand-mini">
-        <div class="brand-icon-sm"><i class="fas fa-egg"></i></div>
-        <span>Incu<span class="accent">Control</span></span>
-      </div>
-      <div class="topbar-right">
-        <div class="connection-status" id="connection-status">
-          <span class="dot"></span>
-          <span class="status-text">Connecting</span>
+    <!-- ==================== CHAT SCREEN ==================== -->
+    <div id="chat-screen" class="hidden flex h-full relative z-10">
+        <!-- Sidebar -->
+        <div class="w-80 cyber-panel border-r flex-col h-full hidden md:flex">
+            <div class="p-5 border-b border-gray-800 flex items-center justify-between bg-black/40">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-[var(--theme)] flex items-center justify-center font-bold text-lg shadow-[0_0_15px_var(--theme-glow)]" id="my-avatar">U</div>
+                    <div>
+                        <h2 class="font-bold tracking-wider text-sm" id="my-username">User</h2>
+                        <p class="text-xs font-mono text-green-400"><i class="fa-solid fa-circle text-[8px] mr-1 animate-pulse"></i>CONNECTED</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-8 h-8 rounded bg-red-500/10 border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white transition flex items-center justify-center"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+            
+            <div class="p-4 flex-1 overflow-y-auto">
+                <h3 class="text-xs font-mono font-semibold text-gray-500 uppercase tracking-widest mb-4">Active Nodes</h3>
+                <div id="user-list" class="space-y-2">
+                    <p class="text-sm text-gray-500 font-mono text-center mt-10">Searching for active nodes...</p>
+                </div>
+            </div>
         </div>
-        <div class="user-chip">
-          <div class="avatar"><i class="fas fa-user"></i></div>
-          <span id="user-display">User</span>
+
+        <!-- Main Chat Area -->
+        <div class="flex-1 flex flex-col h-full relative bg-black/50">
+            <!-- Chat Header -->
+            <div class="h-16 border-b border-gray-800 flex items-center px-6 justify-between bg-black/70 backdrop-blur-md">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 border border-[var(--theme)] flex items-center justify-center font-bold" id="chat-avatar" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);">?</div>
+                    <h2 class="font-bold tracking-wider" id="chat-with">Select a target</h2>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="messages-container" class="flex-1 p-6 overflow-y-auto space-y-4">
+                <div class="text-center font-mono text-gray-500 text-sm mt-10">
+                    <i class="fa-solid fa-satellite-dish text-4xl mb-3 opacity-30 animate-pulse"></i>
+                    <p>Select an active node to establish connection.</p>
+                </div>
+            </div>
+
+            <!-- Message Input -->
+            <div class="p-4 bg-black/70 backdrop-blur-md border-t border-gray-800">
+                <form onsubmit="sendMessage(event)" class="flex gap-3">
+                    <input type="text" id="message-input" placeholder="TRANSMIT MESSAGE..." class="cyber-input flex-1 px-4 py-3 text-sm font-mono" disabled>
+                    <button type="submit" id="send-btn" class="cyber-btn w-14 flex items-center justify-center text-white" disabled>
+                        <i class="fa-solid fa-paper-plane text-lg"></i>
+                    </button>
+                </form>
+            </div>
         </div>
-        <button id="logout-btn" class="icon-btn"><i class="fas fa-arrow-right-from-bracket"></i></button>
-      </div>
-    </header>
+    </div>
 
-    <main class="main">
-      <section class="section">
-        <div class="section-head">
-          <div>
-            <h2>Live Monitoring</h2>
-            <p class="section-sub">Real-time sensor data from your incubator</p>
-          </div>
-          <div class="last-update">
-            <i class="fas fa-sync-alt"></i>
-            <span id="last-updated">Waiting...</span>
-          </div>
-        </div>
-        <div class="gauge-grid">
-          <div class="gauge-card">
-            <div class="gauge-wrap">
-              <svg class="gauge" viewBox="0 0 120 120">
-                <defs><linearGradient id="gradRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f87171"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs>
-                <circle class="gauge-bg" cx="60" cy="60" r="50"/>
-                <circle class="gauge-fill" id="gauge-temp1" cx="60" cy="60" r="50" stroke="url(#gradRed)"/>
-              </svg>
-              <div class="gauge-content">
-                <div class="gauge-value"><span id="temp1">--</span><small>°C</small></div>
-                <div class="gauge-label">Temp 1</div>
-              </div>
-            </div>
-            <div class="gauge-meta">
-              <span class="target">Target: <b id="target-temp1">--</b>°C</span>
-              <span class="status-pill" id="status-temp1">--</span>
-            </div>
-          </div>
-          <div class="gauge-card">
-            <div class="gauge-wrap">
-              <svg class="gauge" viewBox="0 0 120 120">
-                <defs><linearGradient id="gradOrange" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs>
-                <circle class="gauge-bg" cx="60" cy="60" r="50"/>
-                <circle class="gauge-fill" id="gauge-temp2" cx="60" cy="60" r="50" stroke="url(#gradOrange)"/>
-              </svg>
-              <div class="gauge-content">
-                <div class="gauge-value"><span id="temp2">--</span><small>°C</small></div>
-                <div class="gauge-label">Temp 2</div>
-              </div>
-            </div>
-            <div class="gauge-meta">
-              <span class="target">Target: <b id="target-temp2">--</b>°C</span>
-              <span class="status-pill" id="status-temp2">--</span>
-            </div>
-          </div>
-          <div class="gauge-card">
-            <div class="gauge-wrap">
-              <svg class="gauge" viewBox="0 0 120 120">
-                <defs><linearGradient id="gradBlue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>
-                <circle class="gauge-bg" cx="60" cy="60" r="50"/>
-                <circle class="gauge-fill" id="gauge-humidity" cx="60" cy="60" r="50" stroke="url(#gradBlue)"/>
-              </svg>
-              <div class="gauge-content">
-                <div class="gauge-value"><span id="humidity">--</span><small>%</small></div>
-                <div class="gauge-label">Humidity</div>
-              </div>
-            </div>
-            <div class="gauge-meta">
-              <span class="target">Target: <b id="target-hum">--</b>%</span>
-              <span class="status-pill" id="status-hum">--</span>
-            </div>
-          </div>
-        </div>
-      </section>
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        const socket = io();
+        let currentUser = null;
+        let selectedUser = null;
+        let onlineUsersList = [];
 
-      <section class="section">
-        <div class="section-head">
-          <div>
-            <h2>Actuators</h2>
-            <p class="section-sub">Relay states — tap to manually override</p>
-          </div>
-        </div>
-        <div class="relay-grid">
-          <button class="relay-card" data-relay="heater1">
-            <div class="relay-icon"><i class="fas fa-fire-flame-curved"></i></div>
-            <div class="relay-info"><div class="relay-name">Heater 1</div><div class="relay-status">OFF</div></div>
-            <div class="relay-switch"><span></span></div>
-          </button>
-          <button class="relay-card" data-relay="heater2">
-            <div class="relay-icon"><i class="fas fa-fire-flame-curved"></i></div>
-            <div class="relay-info"><div class="relay-name">Heater 2</div><div class="relay-status">OFF</div></div>
-            <div class="relay-switch"><span></span></div>
-          </button>
-          <button class="relay-card" data-relay="humidityRelay">
-            <div class="relay-icon"><i class="fas fa-droplet"></i></div>
-            <div class="relay-info"><div class="relay-name">Humidity</div><div class="relay-status">OFF</div></div>
-            <div class="relay-switch"><span></span></div>
-          </button>
-          <button class="relay-card" data-relay="trayRelay">
-            <div class="relay-icon"><i class="fas fa-layer-group"></i></div>
-            <div class="relay-info"><div class="relay-name">Tray</div><div class="relay-status">OFF</div></div>
-            <div class="relay-switch"><span></span></div>
-          </button>
-        </div>
-      </section>
+        function switchTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const loginBtn = document.getElementById('tab-login');
+            const regBtn = document.getElementById('tab-register');
 
-      <section class="section">
-        <div class="section-head">
-          <div>
-            <h2>Control Settings</h2>
-            <p class="section-sub">Changes are pushed to ESP32 instantly</p>
-          </div>
-          <button id="save-settings-btn" class="btn btn-primary"><i class="fas fa-check"></i><span>Save Changes</span></button>
-        </div>
-        <div class="settings-grid">
-          <div class="setting-card">
-            <div class="setting-header"><div class="setting-icon red"><i class="fas fa-fire-flame-curved"></i></div><h3>Heater 1</h3></div>
-            <div class="field-row">
-              <div class="field"><label>Min (°C)</label><input type="number" id="minTemp1" step="0.1"></div>
-              <div class="field"><label>Max (°C)</label><input type="number" id="maxTemp1" step="0.1"></div>
-            </div>
-          </div>
-          <div class="setting-card">
-            <div class="setting-header"><div class="setting-icon orange"><i class="fas fa-fire-flame-curved"></i></div><h3>Heater 2</h3></div>
-            <div class="field-row">
-              <div class="field"><label>Min (°C)</label><input type="number" id="minTemp2" step="0.1"></div>
-              <div class="field"><label>Max (°C)</label><input type="number" id="maxTemp2" step="0.1"></div>
-            </div>
-          </div>
-          <div class="setting-card">
-            <div class="setting-header"><div class="setting-icon blue"><i class="fas fa-droplet"></i></div><h3>Humidity</h3></div>
-            <div class="field-row">
-              <div class="field"><label>Min (%)</label><input type="number" id="minHum" step="1"></div>
-              <div class="field"><label>Max (%)</label><input type="number" id="maxHum" step="1"></div>
-            </div>
-          </div>
-          <div class="setting-card">
-            <div class="setting-header"><div class="setting-icon purple"><i class="fas fa-layer-group"></i></div><h3>Tray Timer</h3></div>
-            <div class="field-row">
-              <div class="field"><label>Interval (min)</label><input type="number" id="trayIntervalMin" step="1"></div>
-              <div class="field"><label>Run (sec)</label><input type="number" id="trayRunSec" step="1"></div>
-            </div>
-          </div>
-          <div class="setting-card">
-            <div class="setting-header"><div class="setting-icon gray"><i class="fas fa-sliders"></i></div><h3>Calibration</h3></div>
-            <div class="field-row">
-              <div class="field"><label>Temp (°C)</label><input type="number" id="tempCal" step="0.1"></div>
-              <div class="field"><label>Hum (%)</label><input type="number" id="humCal" step="0.1"></div>
-            </div>
-          </div>
-          <div class="setting-card">
-            <div class="setting-header"><div class="setting-icon green"><i class="fas fa-clock"></i></div><h3>Runtime</h3></div>
-            <div class="field-row">
-              <div class="field"><label>Days</label><input type="number" id="runtimeDays" readonly></div>
-              <div class="field"><label>Hours</label><input type="number" id="runtimeHours" readonly></div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div id="toast" class="toast"></div>
-
-  <!-- ================= JS START ================= -->
-  <script>
-    const CONFIG = {
-      // ⚠️ এখানে আপনার KeyAuth App Name এবং Owner ID বসান
-      keyauth: { name: "Asfaq", ownerId: "iP1OqKpJdJ", version: "1.0" },
-      wsEndpoint: null,
-      tempRange: { min: 20, max: 45 },
-      humRange: { min: 0, max: 100 },
-      reconnectDelay: 3000,
-      maxReconnectAttempts: 10
-    };
-
-    const STATE = {
-      sessionId: null, ws: null, wsConnected: false, reconnectAttempts: 0,
-      reconnectTimer: null, currentData: {}, targets: {}
-    };
-
-    const $ = (id) => document.getElementById(id);
-
-    // HWID জেনারেটর (২০+ অক্ষরের ইউনিক আইডি তৈরি করে)
-    function getHWID() {
-      let hwid = localStorage.getItem('incu_hwid');
-      if (!hwid || hwid.length < 20) {
-        hwid = 'WEB-' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-        localStorage.setItem('incu_hwid', hwid);
-      }
-      return hwid;
-    }
-
-    function showToast(msg, type = 'success') {
-      const toast = $('toast');
-      toast.innerHTML = (type === 'error' ? '<i class="fas fa-circle-exclamation"></i>' : '<i class="fas fa-circle-check"></i>') + `<span>${msg}</span>`;
-      toast.className = `toast show ${type}`;
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.remove('show'), 3000);
-    }
-
-    function setConnectionStatus(status) {
-      const el = $('connection-status');
-      el.classList.remove('connected', 'disconnected');
-      const text = el.querySelector('.status-text');
-      if (status === 'connected') { el.classList.add('connected'); text.textContent = 'Online'; }
-      else if (status === 'disconnected') { el.classList.add('disconnected'); text.textContent = 'Offline'; }
-      else { text.textContent = 'Connecting'; }
-    }
-
-    async function keyauthInit() {
-      const { name, ownerId, version } = CONFIG.keyauth;
-      const res = await fetch(`https://keyauth.win/api/1.3/?type=init&name=${encodeURIComponent(name)}&ownerid=${encodeURIComponent(ownerId)}&ver=${version}`);
-      const data = await res.json();
-      if (!data.sessionid) throw new Error(data.message || 'Init failed');
-      return data.sessionid;
-    }
-
-    async function keyauthLicense(key, sessionId) {
-      const { name, ownerId } = CONFIG.keyauth;
-      const hwid = getHWID(); // এখানে নতুন HWID যুক্ত করা হলো
-      const res = await fetch(`https://keyauth.win/api/1.3/?type=license&key=${encodeURIComponent(key)}&sessionid=${encodeURIComponent(sessionId)}&name=${encodeURIComponent(name)}&ownerid=${encodeURIComponent(ownerId)}&hwid=${encodeURIComponent(hwid)}`);
-      return await res.json();
-    }
-
-    function connectWebSocket() {
-      if (STATE.ws && (STATE.ws.readyState === WebSocket.OPEN || STATE.ws.readyState === WebSocket.CONNECTING)) return;
-      setConnectionStatus('connecting');
-      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const url = CONFIG.wsEndpoint || `${proto}//${location.host}/ws?role=dashboard&session=${STATE.sessionId || ''}`;
-      
-      const ws = new WebSocket(url);
-      ws.onopen = () => {
-        STATE.ws = ws; STATE.wsConnected = true; STATE.reconnectAttempts = 0;
-        setConnectionStatus('connected');
-        ws.send(JSON.stringify({ type: 'get_state' }));
-      };
-      ws.onmessage = (e) => {
-        try { handleServerMessage(JSON.parse(e.data)); } catch (err) {}
-      };
-      ws.onclose = () => {
-        STATE.wsConnected = false; setConnectionStatus('disconnected');
-        if (STATE.reconnectAttempts < CONFIG.maxReconnectAttempts) {
-          STATE.reconnectAttempts++;
-          STATE.reconnectTimer = setTimeout(connectWebSocket, CONFIG.reconnectDelay);
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                loginBtn.classList.add('tab-active'); loginBtn.classList.remove('tab-inactive');
+                regBtn.classList.remove('tab-active'); regBtn.classList.add('tab-inactive');
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regBtn.classList.add('tab-active'); regBtn.classList.remove('tab-inactive');
+                loginBtn.classList.remove('tab-active'); loginBtn.classList.add('tab-inactive');
+            }
+            document.getElementById('auth-error').innerText = '';
         }
-      };
-      STATE.ws = ws;
-    }
 
-    function handleServerMessage(msg) {
-      if (msg.type === 'sensor_data' || msg.type === 'relay_state') {
-        STATE.currentData = { ...STATE.currentData, ...msg.data };
-        renderLiveData(); renderRelays();
-      } else if (msg.type === 'settings' || msg.type === 'settings_update') {
-        STATE.targets = { ...STATE.targets, ...msg.data };
-        renderSettings(msg.data); renderLiveData();
-      }
-    }
-
-    function calcPercent(val, range) { return Math.min(100, Math.max(0, ((val - range.min) / (range.max - range.min)) * 100)); }
-    function setGauge(id, pct) { if($(id)) $(id).style.strokeDashoffset = 314.16 * (1 - pct / 100); }
-    
-    function setStatusPill(id, val, min, max) {
-      const el = $(id); el.classList.remove('ok', 'low', 'high');
-      if (min == null || max == null || val == null) { el.textContent = '--'; return; }
-      if (val < min) { el.textContent = 'Low'; el.classList.add('low'); }
-      else if (val > max) { el.textContent = 'High'; el.classList.add('high'); }
-      else { el.textContent = 'OK'; el.classList.add('ok'); }
-    }
-
-    function renderLiveData() {
-      const d = STATE.currentData, t = STATE.targets;
-      if (d.temp1 != null) { $('temp1').textContent = Number(d.temp1).toFixed(1); setGauge('gauge-temp1', calcPercent(d.temp1, CONFIG.tempRange)); }
-      if (d.temp2 != null) { $('temp2').textContent = Number(d.temp2).toFixed(1); setGauge('gauge-temp2', calcPercent(d.temp2, CONFIG.tempRange)); }
-      if (d.humidity != null) { $('humidity').textContent = Number(d.humidity).toFixed(1); setGauge('gauge-humidity', calcPercent(d.humidity, CONFIG.humRange)); }
-      
-      $('target-temp1').textContent = (t.minTemp1 != null && t.maxTemp1 != null) ? `${t.minTemp1}–${t.maxTemp1}` : '--';
-      $('target-temp2').textContent = (t.minTemp2 != null && t.maxTemp2 != null) ? `${t.minTemp2}–${t.maxTemp2}` : '--';
-      $('target-hum').textContent = (t.minHum != null && t.maxHum != null) ? `${t.minHum}–${t.maxHum}` : '--';
-
-      setStatusPill('status-temp1', d.temp1, t.minTemp1, t.maxTemp1);
-      setStatusPill('status-temp2', d.temp2, t.minTemp2, t.maxTemp2);
-      setStatusPill('status-hum', d.humidity, t.minHum, t.maxHum);
-      
-      if (d.runtimeDays != null) $('runtimeDays').value = d.runtimeDays;
-      if (d.runtimeHours != null) $('runtimeHours').value = d.runtimeHours;
-      $('last-updated').textContent = new Date().toLocaleTimeString();
-    }
-
-    function renderRelays() {
-      const d = STATE.currentData;
-      const map = { heater1: d.heater1, heater2: d.heater2, humidityRelay: d.humidityRelay, trayRelay: d.trayRelay };
-      document.querySelectorAll('.relay-card').forEach(card => {
-        const raw = map[card.dataset.relay];
-        if (raw == null) return;
-        const isOn = raw === 0 || raw === false || raw === 'on';
-        card.classList.toggle('on', isOn);
-        card.querySelector('.relay-status').textContent = isOn ? 'ON' : 'OFF';
-      });
-    }
-
-    function renderSettings(data) {
-      ['minTemp1', 'maxTemp1', 'minTemp2', 'maxTemp2', 'minHum', 'maxHum', 'trayIntervalMin', 'trayRunSec', 'tempCal', 'humCal'].forEach(f => {
-        if ($(f) && data[f] != null && document.activeElement !== $(f)) $(f).value = data[f];
-      });
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      $('login-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const key = $('authKey').value.trim(), btn = $('login-btn'), err = $('login-error');
-        
-        if (!key) { err.textContent = 'Please enter an access key.'; return; }
-        
-        btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...'; err.textContent = '';
-        
-        try {
-          // ১. KeyAuth সেশন তৈরি
-          STATE.sessionId = await keyauthInit();
-          
-          // ২. লাইসেন্স ভেরিফিকেশন
-          const res = await keyauthLicense(key, STATE.sessionId);
-          
-          if (!res.success) { 
-            err.textContent = res.message || 'Invalid license key'; 
-            btn.disabled = false; btn.innerHTML = 'Authenticate'; 
-            return; 
-          }
-          
-          // ৩. সফল হলে ড্যাশবোর্ড দেখানো
-          $('login-screen').classList.add('hidden');
-          $('dashboard-screen').classList.remove('hidden');
-          connectWebSocket();
-          
-        } catch (e) { 
-          err.textContent = e.message || 'Network error. Please try again.'; 
-          btn.disabled = false; btn.innerHTML = 'Authenticate'; 
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    alert('[SYSTEM]: ID Created Successfully. Proceed to Login.');
+                    switchTab('login');
+                } else {
+                    document.getElementById('auth-error').innerText = '[ERROR]: ' + data.error;
+                }
+            } catch (err) {
+                document.getElementById('auth-error').innerText = '[ERROR]: SERVER OFFLINE';
+            }
         }
-      });
 
-      $('logout-btn').addEventListener('click', () => {
-        if (STATE.ws) STATE.ws.close();
-        location.reload();
-      });
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('username', data.username);
+                    initChat(data.username);
+                } else {
+                    document.getElementById('auth-error').innerText = '[ACCESS DENIED]: ' + data.error;
+                }
+            } catch (err) {
+                document.getElementById('auth-error').innerText = '[ERROR]: SERVER OFFLINE';
+            }
+        }
 
-      document.querySelectorAll('.relay-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const next = card.classList.contains('on') ? 'off' : 'on';
-          if (STATE.wsConnected) STATE.ws.send(JSON.stringify({ type: 'command', action: 'relay', relay: card.dataset.relay, state: next }));
-          card.classList.toggle('on', next === 'on');
-          card.querySelector('.relay-status').textContent = next.toUpperCase();
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            window.location.reload();
+        }
+
+        function initChat(username) {
+            currentUser = username;
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.remove('hidden');
+            document.getElementById('chat-screen').classList.add('flex');
+            
+            document.getElementById('my-username').innerText = username;
+            document.getElementById('my-avatar').innerText = username.charAt(0).toUpperCase();
+
+            socket.emit('userConnected', username);
+        }
+
+        socket.on('updateUserList', (users) => {
+            onlineUsersList = users.filter(u => u !== currentUser);
+            const listContainer = document.getElementById('user-list');
+            
+            if (onlineUsersList.length === 0) {
+                listContainer.innerHTML = `<p class="text-sm text-gray-500 font-mono text-center mt-10">No active nodes found.</p>`;
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            onlineUsersList.forEach(user => {
+                const isSelected = selectedUser === user ? 'border-[var(--theme)] bg-[var(--theme)]/10' : 'border-transparent hover:bg-white/5';
+                listContainer.innerHTML += `
+                    <div onclick="selectUser('${user}')" class="flex items-center gap-3 p-3 cursor-pointer border-l-2 transition ${isSelected}">
+                        <div class="w-10 h-10 bg-gray-800 flex items-center justify-center font-bold text-[var(--theme)] border border-gray-700" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);">
+                            ${user.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-sm font-bold tracking-wide">${user}</h3>
+                            <p class="text-[10px] font-mono text-green-400"><i class="fa-solid fa-circle text-[6px] mr-1"></i>ONLINE</p>
+                        </div>
+                    </div>
+                `;
+            });
         });
-      });
 
-      $('save-settings-btn').addEventListener('click', () => {
-        const data = {
-          minTemp1: parseFloat($('minTemp1').value), maxTemp1: parseFloat($('maxTemp1').value),
-          minTemp2: parseFloat($('minTemp2').value), maxTemp2: parseFloat($('maxTemp2').value),
-          minHum: parseFloat($('minHum').value), maxHum: parseFloat($('maxHum').value),
-          trayIntervalMin: parseInt($('trayIntervalMin').value), trayRunSec: parseInt($('trayRunSec').value),
-          tempCal: parseFloat($('tempCal').value), humCal: parseFloat($('humCal').value)
+        function selectUser(user) {
+            selectedUser = user;
+            document.getElementById('chat-with').innerText = user;
+            document.getElementById('chat-avatar').innerText = user.charAt(0).toUpperCase();
+            
+            document.getElementById('message-input').disabled = false;
+            document.getElementById('send-btn').disabled = false;
+            document.getElementById('message-input').focus();
+
+            socket.emit('userConnected', currentUser); 
+
+            const msgContainer = document.getElementById('messages-container');
+            msgContainer.innerHTML = `
+                <div class="text-center font-mono text-gray-500 text-xs my-4">
+                    <span class="bg-gray-800 px-3 py-1 border border-gray-700">CONNECTION ESTABLISHED</span>
+                </div>
+            `;
+        }
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text || !selectedUser) return;
+
+            socket.emit('sendMessage', {
+                sender: currentUser,
+                receiver: selectedUser,
+                text: text
+            });
+            input.value = '';
+        }
+
+        socket.on('receiveMessage', (msg) => {
+            if (msg.sender === selectedUser || msg.receiver === selectedUser) {
+                appendMessage(msg, msg.sender === currentUser);
+            }
+        });
+
+        socket.on('messageSent', (msg) => {
+            appendMessage(msg, true);
+        });
+
+        function appendMessage(msg, isSent) {
+            const container = document.getElementById('messages-container');
+            const alignment = isSent ? 'justify-end' : 'justify-start';
+            const bubbleClass = isSent ? 'chat-bubble-sent text-white' : 'chat-bubble-rec text-gray-200';
+            const time = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const msgHtml = `
+                <div class="flex ${alignment} w-full mb-3">
+                    <div class="max-w-[75%] px-4 py-3 text-sm font-mono ${bubbleClass}">
+                        <p>${msg.text}</p>
+                        <p class="text-[9px] text-right mt-1 opacity-60">${time}</p>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += msgHtml;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.onload = () => {
+            const token = localStorage.getItem('token');
+            const username = localStorage.getItem('username');
+            if (token && username) {
+                initChat(username);
+            }
         };
-        if (STATE.wsConnected) { STATE.ws.send(JSON.stringify({ type: 'command', action: 'update_settings', data })); showToast('Settings saved successfully'); }
-        else showToast('Not connected to server', 'error');
-      });
-    });
-  </script>
-  <!-- ================= JS END ================= -->
+    </script>
 </body>
 </html>
