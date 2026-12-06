@@ -24,35 +24,35 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* === LOGIN BACKGROUND ANIMATIONS === */
+        /* === PREMIUM BACKGROUND ANIMATIONS === */
         .grid-overlay {
             position: fixed; bottom: -50%; left: -50%; width: 200%; height: 200%;
             background-image: linear-gradient(rgba(128, 69, 255, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(128, 69, 255, 0.15) 1px, transparent 1px);
             background-size: 60px 60px; transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px);
-            animation: gridMove 8s linear infinite; z-index: -2; pointer-events: none;
+            animation: gridMove 10s linear infinite; z-index: -3; pointer-events: none;
         }
         @keyframes gridMove { 0% { transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); } 100% { transform: perspective(600px) rotateX(60deg) translateY(60px) translateZ(-200px); } }
         
         .scanline {
-            position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+            position: fixed; top: 0; left: 0; width: 100%; height: 4px;
             background: linear-gradient(to right, transparent, var(--theme), transparent);
-            box-shadow: 0 0 15px var(--theme); opacity: 0.7; z-index: -1;
+            box-shadow: 0 0 20px 5px var(--theme); opacity: 0.8; z-index: -1;
             animation: scanlineMove 4s linear infinite; pointer-events: none;
         }
         @keyframes scanlineMove { 0% { top: -10px; } 100% { top: 100vh; } }
 
-        .glow-orb { position: fixed; width: 350px; height: 350px; background: radial-gradient(circle, rgba(128,69,255,0.3) 0%, transparent 70%); border-radius: 50%; z-index: -2; pointer-events: none; }
-        .orb-1 { top: -50px; left: -50px; animation: float1 12s ease-in-out infinite alternate; }
-        .orb-2 { bottom: -100px; right: -50px; animation: float2 10s ease-in-out infinite alternate; }
-        @keyframes float1 { 100% { transform: translate(100px, 100px); } }
-        @keyframes float2 { 100% { transform: translate(-100px, -100px); } }
+        .glow-orb { position: fixed; width: 400px; height: 400px; background: radial-gradient(circle, rgba(128,69,255,0.25) 0%, transparent 70%); border-radius: 50%; z-index: -2; pointer-events: none; }
+        .orb-1 { top: -100px; left: -100px; animation: float1 15s ease-in-out infinite alternate; }
+        .orb-2 { bottom: -150px; right: -100px; animation: float2 12s ease-in-out infinite alternate; }
+        @keyframes float1 { 100% { transform: translate(150px, 150px); } }
+        @keyframes float2 { 100% { transform: translate(-150px, -150px); } }
 
         @keyframes textPulse { 0%, 100% { color: #fff; text-shadow: 0 0 5px rgba(255,255,255,0.2); } 50% { color: var(--theme); text-shadow: 0 0 15px var(--theme-glow); } }
         .animated-text { animation: textPulse 3s ease-in-out infinite; }
 
         /* === UI ELEMENTS === */
-        .cyber-card { background: var(--theme-panel); border: 1px solid var(--theme-border); backdrop-filter: blur(15px); clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px)); box-shadow: 0 0 40px rgba(0,0,0,0.9), inset 0 0 15px rgba(128,69,255,0.1); }
-        .cyber-input { background: rgba(0, 0, 0, 0.5); border: 1px solid var(--theme-border); color: #fff; transition: all 0.3s; }
+        .cyber-card { background: var(--theme-panel); border: 1px solid var(--theme-border); backdrop-filter: blur(20px); clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px)); box-shadow: 0 0 40px rgba(0,0,0,0.9); }
+        .cyber-input { background: rgba(0, 0, 0, 0.6); border: 1px solid var(--theme-border); color: #fff; transition: all 0.3s; }
         .cyber-input:focus { outline: none; border-color: var(--theme); box-shadow: 0 0 15px rgba(128, 69, 255, 0.4); }
         .cyber-btn { background: linear-gradient(90deg, #6020e0, var(--theme)); color: white; font-weight: 700; text-transform: uppercase; position: relative; overflow: hidden; border: none; transition: all 0.3s; cursor: pointer; }
         .cyber-btn:hover { box-shadow: 0 0 20px rgba(128, 69, 255, 0.7); }
@@ -67,20 +67,25 @@
         .reaction-popup span { cursor: pointer; font-size: 14px; transition: transform 0.2s; }
         .reaction-popup span:hover { transform: scale(1.3); }
 
-        /* === PREMIUM LEFT MENU (Like Jibon Modz) === */
+        /* === PREMIUM TOAST NOTIFICATION === */
+        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast { background: rgba(10, 10, 15, 0.95); border: 1px solid var(--theme); border-left: 4px solid var(--theme); color: #fff; padding: 12px 20px; border-radius: 8px; box-shadow: 0 0 20px rgba(128, 69, 255, 0.3); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 10px; animation: slideDown 0.3s ease forwards; opacity: 0; transform: translateY(-20px); backdrop-filter: blur(10px); }
+        .toast.error { border-color: #ef4444; border-left-color: #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+        .toast i { color: var(--theme); font-size: 16px; }
+        .toast.error i { color: #ef4444; }
+        @keyframes slideDown { to { opacity: 1; transform: translateY(0); } }
+
+        /* === PREMIUM LEFT MENU === */
         #settings-menu {
             position: fixed; top: 0; left: -100%; width: 320px; height: 100dvh;
-            background: #08080c; border-right: 1px solid var(--theme);
+            background: rgba(8, 8, 12, 0.95); border-right: 1px solid var(--theme); backdrop-filter: blur(20px);
             z-index: 100; transition: left 0.3s ease-in-out;
-            display: flex; flex-direction: column;
+            display: flex; flex-direction: column; overflow-y: auto;
             box-shadow: 10px 0 30px rgba(0,0,0,0.8);
         }
         #settings-menu.open { left: 0; }
         
-        #menu-overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px);
-            z-index: 90; display: none;
-        }
+        #menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); z-index: 90; display: none; }
         #menu-overlay.show { display: block; }
 
         .menu-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--theme-border); }
@@ -104,15 +109,18 @@
         .menu-category span { font-size: 10px; color: #666; letter-spacing: 1px; font-family: 'Share Tech Mono', monospace; }
         .menu-category div { flex: 1; height: 1px; background: #222; }
 
-        .menu-item {
-            display: flex; align-items: center; padding: 12px 15px;
-            cursor: pointer; transition: 0.2s; border-left: 2px solid transparent;
-        }
-        .menu-item:hover, .menu-item.active {
-            background: rgba(128,69,255,0.1); border-left: 2px solid var(--theme);
-        }
-        .menu-item i { width: 25px; color: var(--theme); font-size: 14px; }
+        .menu-item { display: flex; flex-direction: column; padding: 12px 15px; cursor: pointer; transition: 0.2s; border-left: 2px solid transparent; }
+        .menu-item-content { display: flex; align-items: center; width: 100%; }
+        .menu-item:hover, .menu-item.active { background: rgba(128,69,255,0.1); border-left: 2px solid var(--theme); }
+        .menu-item i.icon { width: 25px; color: var(--theme); font-size: 14px; }
         .menu-item span { font-size: 13px; font-weight: 500; }
+        .menu-item .chevron { margin-left: auto; font-size: 10px; color: #666; transition: transform 0.3s; }
+        
+        /* Inline Server Status */
+        .server-stats { display: none; margin-top: 10px; margin-left: 25px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #22c55e; line-height: 1.6; }
+        .server-stats.show { display: block; animation: slideDown 0.2s ease; }
+        .server-stats div { display: flex; justify-content: space-between; border-bottom: 1px dashed #222; padding: 2px 0; }
+        .server-stats span { color: #fff; }
 
         .menu-footer { margin-top: auto; padding: 15px; border-top: 1px solid #222; text-align: center; }
         .menu-footer p { font-size: 9px; color: #555; letter-spacing: 2px; margin-bottom: 5px; }
@@ -121,10 +129,14 @@
 </head>
 <body>
 
+    <!-- Background Elements -->
     <div class="grid-overlay"></div>
     <div class="scanline"></div>
     <div class="glow-orb orb-1"></div>
     <div class="glow-orb orb-2"></div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
 
     <!-- ==================== AUTH SCREEN ==================== -->
     <div id="auth-screen" class="flex items-center justify-center h-full w-full px-4 relative z-10">
@@ -168,7 +180,6 @@
                 </div>
                 <button type="submit" class="cyber-btn w-full py-3 mt-2 text-sm rounded-lg">CREATE IDENTITY</button>
             </form>
-            <div id="auth-error" class="text-red-500 font-mono text-[10px] mt-3 h-3 text-center"></div>
         </div>
     </div>
 
@@ -176,7 +187,6 @@
     <div id="menu-overlay" onclick="closeMenu()"></div>
     
     <div id="settings-menu">
-        <!-- Header -->
         <div class="menu-header">
             <div class="menu-logo">
                 <div class="menu-logo-icon"><i class="fa-solid fa-crosshairs"></i></div>
@@ -190,43 +200,56 @@
             </button>
         </div>
 
-        <!-- Welcome Box -->
         <div class="welcome-box">
             <h3>WELCOME</h3>
             <p>Manage your account and server status.</p>
             <button onclick="editProfile()">EDIT PROFILE</button>
         </div>
 
-        <!-- Search Menu -->
         <div class="menu-search">
             <i class="fa-solid fa-magnifying-glass"></i>
             <input type="text" placeholder="Search menu...">
         </div>
 
-        <!-- Categories -->
         <div class="menu-category">
             <span>ACCOUNT</span>
             <div></div>
         </div>
         <div class="menu-item" onclick="changePassword()">
-            <i class="fa-solid fa-key"></i> <span>Change Password</span>
+            <div class="menu-item-content">
+                <i class="fa-solid fa-key icon"></i> <span>Change Password</span>
+            </div>
         </div>
-        <div class="menu-item" onclick="checkServerStatus()">
-            <i class="fa-solid fa-server"></i> <span>Server Status</span>
+        
+        <!-- Inline Server Status -->
+        <div class="menu-item" onclick="toggleServerStatus(this)">
+            <div class="menu-item-content">
+                <i class="fa-solid fa-server icon"></i> <span>Server Status</span>
+                <i class="fa-solid fa-chevron-down chevron"></i>
+            </div>
+            <div class="server-stats" id="inline-server-stats">
+                <div>PING <span id="menu-ping">--</span></div>
+                <div>MEMORY <span id="menu-mem">--</span></div>
+                <div>ONLINE USERS <span id="menu-users">--</span></div>
+            </div>
         </div>
 
         <div class="menu-category">
             <span>SYSTEM</span>
             <div></div>
         </div>
-        <div class="menu-item" onclick="alert('Realtime connection active. Ping: ' + Math.floor(Math.random()*30+10) + 'ms')">
-            <i class="fa-solid fa-tower-broadcast"></i> <span>Realtime Data</span>
+        <div class="menu-item">
+            <div class="menu-item-content">
+                <i class="fa-solid fa-tower-broadcast icon"></i> <span>Realtime Data</span>
+            </div>
         </div>
+        
         <div class="menu-item text-red-500" onclick="logout()" style="margin-top: 20px;">
-            <i class="fa-solid fa-power-off" style="color: #ef4444;"></i> <span>Logout System</span>
+            <div class="menu-item-content">
+                <i class="fa-solid fa-power-off icon" style="color: #ef4444;"></i> <span>Logout System</span>
+            </div>
         </div>
 
-        <!-- Footer -->
         <div class="menu-footer">
             <p>SECURE SESSION • ENCRYPTED</p>
             <div class="brand"><i class="fa-solid fa-certificate"></i> ORIGINAL • FUNKOT SYSTEM</div>
@@ -234,28 +257,25 @@
     </div>
 
     <!-- ==================== MAIN APP SCREEN ==================== -->
-    <div id="app-screen" class="hidden flex h-full w-full relative z-10 bg-black/60 backdrop-blur-sm">
+    <div id="app-screen" class="hidden flex h-full w-full relative z-10 bg-black/40">
         
         <!-- SIDEBAR (Inbox) -->
-        <div id="sidebar" class="w-full md:w-72 bg-[#0a0a0f] border-r border-gray-800 flex flex-col h-full absolute md:relative transition-transform duration-300 z-30">
+        <div id="sidebar" class="w-full md:w-72 bg-[#0a0a0f]/90 backdrop-blur-md border-r border-gray-800 flex flex-col h-full absolute md:relative transition-transform duration-300 z-30">
             
-            <!-- Header -->
-            <div class="p-3 border-b border-gray-800 flex justify-between items-center bg-black/40">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded bg-[var(--theme)] flex items-center justify-center font-bold text-sm" id="my-avatar">U</div>
-                    <h2 class="font-bold text-sm" id="my-username">User</h2>
-                </div>
+            <div class="p-3 border-b border-gray-800 flex justify-between items-center bg-black/60">
+                <h2 class="font-bold text-lg tracking-widest text-[var(--theme)] animated-text">FUNKOT</h2>
+                <button onclick="openMenu()" class="w-9 h-9 flex items-center justify-center text-gray-300 hover:text-white border border-gray-700 hover:border-[var(--theme)] transition rounded bg-black/50 shadow-[0_0_10px_rgba(128,69,255,0.2)]">
+                    <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+                </button>
             </div>
 
-            <!-- Search Box -->
-            <div class="p-2 border-b border-gray-800">
+            <div class="p-2 border-b border-gray-800 bg-black/40">
                 <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-gray-500 text-[10px]"></i>
-                    <input type="text" id="search-input" placeholder="Search ID..." oninput="searchUsers(this.value)" class="w-full bg-[#111] border border-gray-700 rounded pl-7 pr-2 py-1.5 text-xs font-mono focus:border-[var(--theme)] outline-none transition">
+                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-500 text-[10px]"></i>
+                    <input type="text" id="search-input" placeholder="Search ID..." oninput="searchUsers(this.value)" class="w-full bg-[#111] border border-gray-700 rounded pl-7 pr-2 py-2 text-xs font-mono focus:border-[var(--theme)] outline-none transition">
                 </div>
             </div>
 
-            <!-- User / Search List -->
             <div class="flex-1 overflow-y-auto">
                 <h3 class="text-[9px] font-mono text-gray-500 uppercase tracking-widest px-3 mt-3 mb-1">Active Nodes</h3>
                 <div id="user-list" class="space-y-0.5 px-1"></div>
@@ -266,33 +286,28 @@
         </div>
 
         <!-- MAIN CHAT AREA -->
-        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full relative">
+        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full relative bg-black/50 backdrop-blur-sm">
             
-            <!-- Chat Header -->
-            <div class="h-14 border-b border-gray-800 flex items-center px-3 justify-between bg-[#0a0a0f] z-20 relative">
+            <div class="h-14 border-b border-gray-800 flex items-center px-3 justify-between bg-[#0a0a0f]/90 backdrop-blur-md z-20 relative">
                 <div class="flex items-center gap-2">
-                    <button onclick="closeChatMobile()" class="md:hidden text-gray-400 mr-1"><i class="fa-solid fa-arrow-left"></i></button>
+                    <button onclick="closeChatMobile()" class="md:hidden text-gray-400 mr-1"><i class="fa-solid fa-arrow-left text-lg"></i></button>
                     <div class="w-8 h-8 border border-[var(--theme)] flex items-center justify-center font-bold text-xs" id="chat-avatar" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);">?</div>
                     <div>
                         <h2 class="font-bold text-sm tracking-wide" id="chat-with">Select target</h2>
                         <p class="text-[9px] text-[var(--theme)] font-mono" id="chat-status">Encrypted</p>
                     </div>
                 </div>
-                
-                <!-- 3-Dot Menu Button (Opens full menu now) -->
-                <button onclick="openMenu()" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white border border-gray-700 hover:border-[var(--theme)] transition rounded">
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
-                </button>
             </div>
 
-            <!-- Messages -->
-            <div id="messages-container" class="flex-1 p-3 overflow-y-auto space-y-2 bg-[#050508]">
-                <!-- Messages appear here -->
+            <div id="messages-container" class="flex-1 p-3 overflow-y-auto space-y-2">
+                <div id="empty-chat" class="flex flex-col items-center justify-center h-full opacity-30">
+                    <div class="text-[var(--theme)] text-6xl mb-4"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h2 class="text-2xl font-bold tracking-widest text-white">FUNKOT SECURE</h2>
+                    <p class="text-sm font-mono mt-2">Select a user to start messaging</p>
+                </div>
             </div>
 
-            <!-- Input Area -->
-            <div id="input-area" class="p-2 bg-[#0a0a0f] border-t border-gray-800 hidden relative">
-                <!-- Recording UI -->
+            <div id="input-area" class="p-2 bg-[#0a0a0f]/90 backdrop-blur-md border-t border-gray-800 hidden relative">
                 <div id="recording-ui" class="hidden items-center justify-between bg-red-500/10 border border-red-500 p-2 rounded mb-1">
                     <div class="flex items-center gap-1 text-red-500 animate-pulse font-bold text-xs"><i class="fa-solid fa-circle text-[8px]"></i> Recording...</div>
                     <button onclick="stopRecording()" class="text-white bg-red-600 px-2 py-1 text-[10px] rounded">SEND</button>
@@ -313,7 +328,6 @@
                     <button type="submit" class="w-9 h-9 flex items-center justify-center bg-[var(--theme)] text-white rounded-lg hover:bg-purple-600 transition shadow-[0_0_10px_var(--theme-glow)]"><i class="fa-solid fa-paper-plane text-sm"></i></button>
                 </form>
                 
-                <!-- Emoji Picker -->
                 <div id="emoji-picker" class="hidden absolute bottom-14 left-2 bg-[#1a1a24] border border-[var(--theme)] p-2 rounded-lg flex gap-2 flex-wrap max-w-[200px] z-50 shadow-xl">
                     <span onclick="addEmoji('😀')" class="cursor-pointer text-lg hover:scale-125 transition">😀</span>
                     <span onclick="addEmoji('😂')" class="cursor-pointer text-lg hover:scale-125 transition">😂</span>
@@ -331,6 +345,22 @@
         let selectedUser = null;
         let mediaRecorder;
         let audioChunks = [];
+        let serverStatusInterval = null;
+
+        // === Premium Toast Notifications ===
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideDown 0.3s ease reverse forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
 
         // === UI Interactions ===
         function switchTab(tab) {
@@ -340,7 +370,6 @@
             document.getElementById('tab-register').className = tab === 'register' ? 'text-[var(--theme)] flex-1 py-2 font-bold uppercase text-xs border-b-2 border-[var(--theme)]' : 'text-gray-500 flex-1 py-2 font-bold uppercase text-xs border-b-2 border-transparent';
         }
 
-        // === Menu Control ===
         function openMenu() {
             document.getElementById('settings-menu').classList.add('open');
             document.getElementById('menu-overlay').classList.add('show');
@@ -348,6 +377,37 @@
         function closeMenu() {
             document.getElementById('settings-menu').classList.remove('open');
             document.getElementById('menu-overlay').classList.remove('show');
+            // Stop server status polling if menu closes
+            if(serverStatusInterval) { clearInterval(serverStatusInterval); serverStatusInterval = null; }
+            document.getElementById('inline-server-stats').classList.remove('show');
+            document.querySelector('.menu-item .chevron').style.transform = 'rotate(0deg)';
+        }
+
+        // === Inline Server Status ===
+        function toggleServerStatus(element) {
+            const statsDiv = document.getElementById('inline-server-stats');
+            const chevron = element.querySelector('.chevron');
+            
+            if (statsDiv.classList.contains('show')) {
+                statsDiv.classList.remove('show');
+                chevron.style.transform = 'rotate(0deg)';
+                if(serverStatusInterval) { clearInterval(serverStatusInterval); serverStatusInterval = null; }
+            } else {
+                statsDiv.classList.add('show');
+                chevron.style.transform = 'rotate(180deg)';
+                fetchServerStatus(); // fetch immediately
+                serverStatusInterval = setInterval(fetchServerStatus, 3000); // update every 3s
+            }
+        }
+
+        async function fetchServerStatus() {
+            try {
+                const res = await fetch('/api/server-status');
+                const data = await res.json();
+                document.getElementById('menu-ping').innerText = data.ping;
+                document.getElementById('menu-mem').innerText = data.memory;
+                document.getElementById('menu-users').innerText = data.onlineUsers;
+            } catch (err) {}
         }
 
         // === Auth ===
@@ -355,7 +415,10 @@
             e.preventDefault();
             const res = await fetch('/api/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: document.getElementById('reg-username').value, password: document.getElementById('reg-password').value })});
             const data = await res.json();
-            if(res.ok) { alert('ID Created! Please Login.'); switchTab('login'); } else alert(data.error);
+            if(res.ok) { 
+                showToast('Account created successfully!', 'success'); 
+                switchTab('login'); 
+            } else showToast(data.error, 'error');
         }
 
         async function handleLogin(e) {
@@ -364,8 +427,9 @@
             const data = await res.json();
             if(res.ok) {
                 localStorage.setItem('token', data.token); localStorage.setItem('username', data.username);
-                initApp(data.username);
-            } else document.getElementById('auth-error').innerText = data.error;
+                showToast('Authentication successful. Loading...', 'success');
+                setTimeout(() => initApp(data.username), 800);
+            } else showToast(data.error, 'error');
         }
 
         function logout() { localStorage.clear(); location.reload(); }
@@ -375,10 +439,6 @@
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
             document.getElementById('app-screen').classList.add('flex');
-            
-            document.getElementById('my-username').innerText = username;
-            document.getElementById('my-avatar').innerText = username.charAt(0).toUpperCase();
-
             socket.emit('userConnected', username);
         }
 
@@ -393,12 +453,12 @@
                 const res = await fetch('/api/update-profile', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, newUsername, bio }) });
                 const data = await res.json();
                 if(res.ok) {
-                    alert(data.message);
+                    showToast(data.message, 'success');
                     if(data.newUsername !== currentUser) {
                         localStorage.setItem('username', data.newUsername);
-                        location.reload();
+                        setTimeout(() => location.reload(), 1500);
                     }
-                } else alert(data.error);
+                } else showToast(data.error, 'error');
             }
         }
 
@@ -411,14 +471,8 @@
 
             const res = await fetch('/api/change-password', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, oldPassword: oldPass, newPassword: newPass }) });
             const data = await res.json();
-            alert(data.message || data.error);
-        }
-
-        async function checkServerStatus() {
-            closeMenu();
-            const res = await fetch('/api/server-status');
-            const data = await res.json();
-            alert(`[SERVER STATUS]\nStatus: ${data.status}\nPing: ${data.ping}\nMemory: ${data.memory}\nOnline Users: ${data.onlineUsers}`);
+            if(res.ok) showToast(data.message, 'success');
+            else showToast(data.error, 'error');
         }
 
         // === Search & Users ===
@@ -434,7 +488,7 @@
             
             searchContainer.innerHTML = users.filter(u => u.username !== currentUser).map(user => `
                 <div onclick="selectUser('${user.username}')" class="flex items-center gap-2 p-2 hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition">
-                    <div class="w-7 h-7 bg-gray-800 rounded flex items-center justify-center font-bold text-[var(--theme)] text-xs">${user.username.charAt(0).toUpperCase()}</div>
+                    <div class="w-8 h-8 bg-gray-800 rounded flex items-center justify-center font-bold text-[var(--theme)] text-xs">${user.username.charAt(0).toUpperCase()}</div>
                     <div>
                         <h3 class="text-xs font-bold">${user.username}</h3>
                         <p class="text-[9px] text-gray-500 truncate w-36">${user.bio}</p>
@@ -466,6 +520,7 @@
             document.getElementById('chat-with').innerText = user;
             document.getElementById('chat-avatar').innerText = user.charAt(0).toUpperCase();
             
+            document.getElementById('empty-chat').classList.add('hidden');
             document.getElementById('input-area').classList.remove('hidden');
             
             if(window.innerWidth < 768) {
@@ -526,7 +581,7 @@
                 document.getElementById('recording-ui').classList.remove('hidden');
                 document.getElementById('recording-ui').classList.add('flex');
                 document.getElementById('mic-btn').classList.add('text-red-500', 'animate-pulse');
-            } catch (err) { alert("Microphone access denied."); }
+            } catch (err) { showToast("Microphone access denied.", 'error'); }
         }
 
         function stopRecording() {
