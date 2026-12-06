@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FUNKOT SYSTEM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --theme: #8045FF;
+            --theme-glow: rgba(128, 69, 255, 0.6);
+            --theme-dark: #050508;
+            --theme-panel: rgba(10, 10, 15, 0.85);
+        }
+
+        body {
+            font-family: 'Chakra Petch', sans-serif;
+            background-color: var(--theme-dark);
+            color: #fff;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* === 1. Animated 3D Grid Background === */
+        .grid-overlay {
+            position: fixed;
+            bottom: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(128, 69, 255, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(128, 69, 255, 0.15) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px);
+            animation: gridMove 8s linear infinite;
+            z-index: -2;
+            pointer-events: none;
+        }
+        @keyframes gridMove {
+            0% { transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); }
+            100% { transform: perspective(600px) rotateX(60deg) translateY(60px) translateZ(-200px); }
+        }
+
+        /* === 2. Scanline Effect === */
+        .scanline {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(to right, transparent, var(--theme), transparent);
+            box-shadow: 0 0 20px var(--theme);
+            opacity: 0.6;
+            z-index: -1;
+            animation: scanlineMove 5s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes scanlineMove {
+            0% { top: -10px; }
+            100% { top: 100vh; }
+        }
+
+        /* === 3. Glowing Floating Orbs (Kept) === */
+        .glow-orb {
+            position: fixed;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(128,69,255,0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: -2;
+            pointer-events: none;
+        }
+        .orb-1 { top: -100px; left: -100px; animation: float1 15s ease-in-out infinite alternate; }
+        .orb-2 { bottom: -150px; right: -100px; animation: float2 12s ease-in-out infinite alternate; }
+        
+        @keyframes float1 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(150px, 150px); }
+        }
+        @keyframes float2 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-150px, -150px); }
+        }
+
+        /* === 4. Text Color Pulse Animation === */
+        @keyframes textPulse {
+            0%, 100% {
+                color: #ffffff;
+                text-shadow: 0 0 5px rgba(255,255,255,0.2);
+            }
+            50% {
+                color: var(--theme);
+                text-shadow: 0 0 15px var(--theme-glow);
+            }
+        }
+        .animated-text {
+            animation: textPulse 3s ease-in-out infinite;
+        }
+        .animated-text-delay {
+            animation: textPulse 3s ease-in-out infinite;
+            animation-delay: 1.5s;
+        }
+
+        /* === Cyberpunk Card Design (Compact) === */
+        .cyber-card {
+            background: var(--theme-panel);
+            border: 1px solid rgba(128, 69, 255, 0.3);
+            backdrop-filter: blur(12px);
+            clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px));
+            box-shadow: 0 0 40px rgba(0,0,0,0.9), inset 0 0 20px rgba(128, 69, 255, 0.15);
+            position: relative;
+            z-index: 10;
+        }
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 10%; width: 80%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--theme), transparent);
+            box-shadow: 0 0 10px var(--theme);
+        }
+
+        /* === Inputs === */
+        .cyber-input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(128, 69, 255, 0.3);
+            color: #fff;
+            transition: all 0.3s;
+            font-family: 'Share Tech Mono', monospace;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+        }
+        .cyber-input:focus {
+            outline: none;
+            border-color: var(--theme);
+            box-shadow: 0 0 15px rgba(128, 69, 255, 0.5);
+            background: rgba(128, 69, 255, 0.15);
+        }
+
+        /* === Animated Button === */
+        .cyber-btn {
+            background: linear-gradient(90deg, #6020e0, var(--theme));
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            transition: all 0.3s;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(128, 69, 255, 0.4);
+            z-index: 1;
+        }
+        .cyber-btn:hover {
+            box-shadow: 0 0 30px rgba(128, 69, 255, 0.9);
+            transform: scale(1.02);
+        }
+        .cyber-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -100%;
+            width: 50%; height: 200%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+            z-index: -1;
+        }
+        .cyber-btn:hover::after {
+            left: 200%;
+        }
+
+        /* === Chat UI Elements === */
+        .chat-bubble-sent {
+            background: linear-gradient(135deg, var(--theme), #6020e0);
+            clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .chat-bubble-rec {
+            background: rgba(30, 30, 45, 0.9);
+            border: 1px solid rgba(128, 69, 255, 0.2);
+            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+        }
+        .cyber-panel {
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(128, 69, 255, 0.2);
+        }
+
+        /* Tab Styling */
+        .tab-btn { transition: all 0.3s; border-bottom: 2px solid transparent; }
+        .tab-active { color: var(--theme); border-bottom: 2px solid var(--theme); text-shadow: 0 0 10px var(--theme-glow); }
+        .tab-inactive { color: #666; }
+        .tab-inactive:hover { color: #aaa; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--theme); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Background Elements (No Canvas/Particles) -->
+    <div class="grid-overlay"></div>
+    <div class="scanline"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <!-- ==================== AUTH SCREEN ==================== -->
+    <div id="auth-screen" class="flex items-center justify-center h-full px-4 relative z-10">
+        
+        <!-- Card size reduced to max-w-sm and padding reduced -->
+        <div class="cyber-card w-full max-w-sm p-6 md:p-8">
+            
+            <!-- Top Decorative Elements -->
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 border border-[var(--theme)] bg-black/50 flex items-center justify-center" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
+                    <i class="fa-solid fa-crosshairs text-lg text-[var(--theme)] animate-pulse"></i>
+                </div>
+                <div class="w-8 h-8 border border-gray-600 flex items-center justify-center cursor-pointer hover:border-[var(--theme)] hover:text-[var(--theme)] transition" style="clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </div>
+            </div>
+
+            <div class="mb-6 relative">
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="w-1.5 h-1.5 rounded-full bg-[var(--theme)] shadow-[0_0_10px_var(--theme)] animate-ping"></div>
+                    <span class="text-[10px] font-mono tracking-widest text-[var(--theme)]">SECURE CONNECTION</span>
+                </div>
+                <!-- Animated Text applied here -->
+                <h1 class="text-3xl font-bold tracking-wider mb-1 animated-text">
+                    FUNKOT <br> <span class="animated-text-delay">SYSTEM</span>
+                </h1>
+                <p class="text-gray-400 text-xs font-mono">Log in to access your network.</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-800 mb-5">
+                <button id="tab-login" class="tab-btn tab-active flex-1 py-2 font-bold uppercase tracking-widest text-xs" onclick="switchTab('login')">
+                    <i class="fa-solid fa-right-to-bracket mr-1"></i> Login
+                </button>
+                <button id="tab-register" class="tab-btn tab-inactive flex-1 py-2 font-bold uppercase tracking-widest text-xs" onclick="switchTab('register')">
+                    <i class="fa-solid fa-user-plus mr-1"></i> Register
+                </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="space-y-4 relative z-10" onsubmit="handleLogin(event)">
+                <div>
+                    <label class="text-[10px] font-mono text-gray-400 mb-1 block"><i class="fa-solid fa-envelope text-[var(--theme)] mr-1"></i>USERNAME</label>
+                    <input type="text" id="login-username" required class="cyber-input w-full px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] font-mono text-gray-400 mb-1 block"><i class="fa-solid fa-lock text-[var(--theme)] mr-1"></i>PASSWORD</label>
+                    <input type="password" id="login-password" required class="cyber-input w-full px-3 py-2 text-sm">
+                </div>
+                <button type="submit" class="cyber-btn w-full py-3 mt-2 text-sm">
+                    <i class="fa-solid fa-arrow-right-to-bracket mr-1"></i> LOGIN
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" class="space-y-4 hidden relative z-10" onsubmit="handleRegister(event)">
+                <div>
+                    <label class="text-[10px] font-mono text-gray-400 mb-1 block"><i class="fa-solid fa-user text-[var(--theme)] mr-1"></i>NEW USERNAME</label>
+                    <input type="text" id="reg-username" required class="cyber-input w-full px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] font-mono text-gray-400 mb-1 block"><i class="fa-solid fa-key text-[var(--theme)] mr-1"></i>NEW PASSWORD</label>
+                    <input type="password" id="reg-password" required class="cyber-input w-full px-3 py-2 text-sm">
+                </div>
+                <button type="submit" class="cyber-btn w-full py-3 mt-2 text-sm">
+                    <i class="fa-solid fa-user-plus mr-1"></i> CREATE ID
+                </button>
+            </form>
+            
+            <div id="auth-error" class="text-red-500 font-mono text-[10px] mt-3 h-3 text-center drop-shadow-[0_0_5px_rgba(255,0,0,0.8)]"></div>
+        </div>
+    </div>
+
+    <!-- ==================== CHAT SCREEN ==================== -->
+    <div id="chat-screen" class="hidden flex h-full relative z-10">
+        <!-- Sidebar -->
+        <div class="w-80 cyber-panel border-r flex-col h-full hidden md:flex">
+            <div class="p-5 border-b border-gray-800 flex items-center justify-between bg-black/40">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-[var(--theme)] flex items-center justify-center font-bold text-lg shadow-[0_0_15px_var(--theme-glow)]" id="my-avatar">U</div>
+                    <div>
+                        <h2 class="font-bold tracking-wider text-sm" id="my-username">User</h2>
+                        <p class="text-xs font-mono text-green-400"><i class="fa-solid fa-circle text-[8px] mr-1 animate-pulse"></i>CONNECTED</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-8 h-8 rounded bg-red-500/10 border border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white transition flex items-center justify-center"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+            
+            <div class="p-4 flex-1 overflow-y-auto">
+                <h3 class="text-xs font-mono font-semibold text-gray-500 uppercase tracking-widest mb-4">Active Nodes</h3>
+                <div id="user-list" class="space-y-2">
+                    <p class="text-sm text-gray-500 font-mono text-center mt-10">Searching for active nodes...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="flex-1 flex flex-col h-full relative bg-black/50">
+            <!-- Chat Header -->
+            <div class="h-16 border-b border-gray-800 flex items-center px-6 justify-between bg-black/70 backdrop-blur-md">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 border border-[var(--theme)] flex items-center justify-center font-bold" id="chat-avatar" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);">?</div>
+                    <h2 class="font-bold tracking-wider" id="chat-with">Select a target</h2>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="messages-container" class="flex-1 p-6 overflow-y-auto space-y-4">
+                <div class="text-center font-mono text-gray-500 text-sm mt-10">
+                    <i class="fa-solid fa-satellite-dish text-4xl mb-3 opacity-30 animate-pulse"></i>
+                    <p>Select an active node to establish connection.</p>
+                </div>
+            </div>
+
+            <!-- Message Input -->
+            <div class="p-4 bg-black/70 backdrop-blur-md border-t border-gray-800">
+                <form onsubmit="sendMessage(event)" class="flex gap-3">
+                    <input type="text" id="message-input" placeholder="TRANSMIT MESSAGE..." class="cyber-input flex-1 px-4 py-3 text-sm font-mono" disabled>
+                    <button type="submit" id="send-btn" class="cyber-btn w-14 flex items-center justify-center text-white" disabled>
+                        <i class="fa-solid fa-paper-plane text-lg"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        const socket = io();
+        let currentUser = null;
+        let selectedUser = null;
+        let onlineUsersList = [];
+
+        function switchTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const loginBtn = document.getElementById('tab-login');
+            const regBtn = document.getElementById('tab-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                loginBtn.classList.add('tab-active'); loginBtn.classList.remove('tab-inactive');
+                regBtn.classList.remove('tab-active'); regBtn.classList.add('tab-inactive');
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                regBtn.classList.add('tab-active'); regBtn.classList.remove('tab-inactive');
+                loginBtn.classList.remove('tab-active'); loginBtn.classList.add('tab-inactive');
+            }
+            document.getElementById('auth-error').innerText = '';
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    alert('[SYSTEM]: ID Created Successfully. Proceed to Login.');
+                    switchTab('login');
+                } else {
+                    document.getElementById('auth-error').innerText = '[ERROR]: ' + data.error;
+                }
+            } catch (err) {
+                document.getElementById('auth-error').innerText = '[ERROR]: SERVER OFFLINE';
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('username', data.username);
+                    initChat(data.username);
+                } else {
+                    document.getElementById('auth-error').innerText = '[ACCESS DENIED]: ' + data.error;
+                }
+            } catch (err) {
+                document.getElementById('auth-error').innerText = '[ERROR]: SERVER OFFLINE';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            window.location.reload();
+        }
+
+        function initChat(username) {
+            currentUser = username;
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.remove('hidden');
+            document.getElementById('chat-screen').classList.add('flex');
+            
+            document.getElementById('my-username').innerText = username;
+            document.getElementById('my-avatar').innerText = username.charAt(0).toUpperCase();
+
+            socket.emit('userConnected', username);
+        }
+
+        socket.on('updateUserList', (users) => {
+            onlineUsersList = users.filter(u => u !== currentUser);
+            const listContainer = document.getElementById('user-list');
+            
+            if (onlineUsersList.length === 0) {
+                listContainer.innerHTML = `<p class="text-sm text-gray-500 font-mono text-center mt-10">No active nodes found.</p>`;
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            onlineUsersList.forEach(user => {
+                const isSelected = selectedUser === user ? 'border-[var(--theme)] bg-[var(--theme)]/10' : 'border-transparent hover:bg-white/5';
+                listContainer.innerHTML += `
+                    <div onclick="selectUser('${user}')" class="flex items-center gap-3 p-3 cursor-pointer border-l-2 transition ${isSelected}">
+                        <div class="w-10 h-10 bg-gray-800 flex items-center justify-center font-bold text-[var(--theme)] border border-gray-700" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);">
+                            ${user.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-sm font-bold tracking-wide">${user}</h3>
+                            <p class="text-[10px] font-mono text-green-400"><i class="fa-solid fa-circle text-[6px] mr-1"></i>ONLINE</p>
+                        </div>
+                    </div>
+                `;
+            });
+        });
+
+        function selectUser(user) {
+            selectedUser = user;
+            document.getElementById('chat-with').innerText = user;
+            document.getElementById('chat-avatar').innerText = user.charAt(0).toUpperCase();
+            
+            document.getElementById('message-input').disabled = false;
+            document.getElementById('send-btn').disabled = false;
+            document.getElementById('message-input').focus();
+
+            socket.emit('userConnected', currentUser); 
+
+            const msgContainer = document.getElementById('messages-container');
+            msgContainer.innerHTML = `
+                <div class="text-center font-mono text-gray-500 text-xs my-4">
+                    <span class="bg-gray-800 px-3 py-1 border border-gray-700">CONNECTION ESTABLISHED</span>
+                </div>
+            `;
+        }
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text || !selectedUser) return;
+
+            socket.emit('sendMessage', {
+                sender: currentUser,
+                receiver: selectedUser,
+                text: text
+            });
+            input.value = '';
+        }
+
+        socket.on('receiveMessage', (msg) => {
+            if (msg.sender === selectedUser || msg.receiver === selectedUser) {
+                appendMessage(msg, msg.sender === currentUser);
+            }
+        });
+
+        socket.on('messageSent', (msg) => {
+            appendMessage(msg, true);
+        });
+
+        function appendMessage(msg, isSent) {
+            const container = document.getElementById('messages-container');
+            const alignment = isSent ? 'justify-end' : 'justify-start';
+            const bubbleClass = isSent ? 'chat-bubble-sent text-white' : 'chat-bubble-rec text-gray-200';
+            const time = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const msgHtml = `
+                <div class="flex ${alignment} w-full mb-3">
+                    <div class="max-w-[75%] px-4 py-3 text-sm font-mono ${bubbleClass}">
+                        <p>${msg.text}</p>
+                        <p class="text-[9px] text-right mt-1 opacity-60">${time}</p>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += msgHtml;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        window.onload = () => {
+            const token = localStorage.getItem('token');
+            const username = localStorage.getItem('username');
+            if (token && username) {
+                initChat(username);
+            }
+        };
+    </script>
+</body>
+</html>
