@@ -3,8 +3,8 @@
    ============================================================ */
 const CONFIG = {
   keyauth: {
-    name:    "YOUR_APP_NAME",     // KeyAuth application name
-    ownerId: "YOUR_OWNER_ID",     // KeyAuth owner ID
+    name:    "iP1OqKpJdJ",     // KeyAuth application name
+    ownerId: "9fa2b452a4b6b9a6fd973d908506bf7f94da117de3e1c8be2573f6df949c9a39",     // KeyAuth owner ID
     version: "1.0"
   },
   // WebSocket endpoint. null = auto-detect current host
