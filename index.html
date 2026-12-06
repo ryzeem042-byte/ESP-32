@@ -14,7 +14,7 @@
             --theme: #8045FF;
             --theme-glow: rgba(128, 69, 255, 0.8);
             --theme-dark: #050508;
-            --theme-panel: rgba(10, 10, 15, 0.9);
+            --theme-panel: rgba(10, 10, 15, 0.7);
             --theme-border: rgba(128, 69, 255, 0.4);
         }
 
@@ -24,29 +24,29 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* === BACKGROUND ANIMATIONS LAYER === */
+        /* === RESTORED BACKGROUND ANIMATIONS === */
         #bg-layer {
-            position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-            background: radial-gradient(circle at center, #110522 0%, #050508 80%);
+            position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+            background: radial-gradient(circle at center, #0a0514 0%, #050508 100%);
         }
 
-        /* Moving Grid */
+        /* 1. Moving 3D Grid */
         .grid-overlay {
             position: absolute; bottom: -50%; left: -50%; width: 200%; height: 200%;
-            background-image: linear-gradient(rgba(128, 69, 255, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(128, 69, 255, 0.2) 1px, transparent 1px);
+            background-image: linear-gradient(rgba(128, 69, 255, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(128, 69, 255, 0.15) 1px, transparent 1px);
             background-size: 50px 50px; transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px);
-            animation: gridMove 10s linear infinite;
+            animation: gridMove 8s linear infinite;
         }
         @keyframes gridMove { 
             0% { transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); } 
             100% { transform: perspective(600px) rotateX(60deg) translateY(50px) translateZ(-200px); } 
         }
         
-        /* Glowing Scanline */
+        /* 2. Glowing Top-to-Bottom Scanline */
         .scanline {
-            position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
             background: linear-gradient(to right, transparent, var(--theme), transparent);
-            box-shadow: 0 0 30px 10px var(--theme-glow); opacity: 0.9;
+            box-shadow: 0 0 25px 5px var(--theme); opacity: 0.8;
             animation: scanlineMove 4s linear infinite;
         }
         @keyframes scanlineMove { 
@@ -56,12 +56,12 @@
             100% { top: 100vh; opacity: 0; } 
         }
 
-        /* Glowing Orbs */
-        .glow-orb { position: absolute; width: 350px; height: 350px; background: radial-gradient(circle, rgba(128,69,255,0.4) 0%, transparent 70%); border-radius: 50%; }
-        .orb-1 { top: -50px; left: -50px; animation: float1 10s ease-in-out infinite alternate; }
-        .orb-2 { bottom: -50px; right: -50px; animation: float2 12s ease-in-out infinite alternate; }
-        @keyframes float1 { 100% { transform: translate(100px, 100px) scale(1.1); } }
-        @keyframes float2 { 100% { transform: translate(-100px, -100px) scale(1.2); } }
+        /* 3. Floating Glowing Orbs */
+        .glow-orb { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(128,69,255,0.3) 0%, transparent 70%); border-radius: 50%; }
+        .orb-1 { top: -100px; left: -100px; animation: float1 10s ease-in-out infinite alternate; }
+        .orb-2 { bottom: -150px; right: -100px; animation: float2 12s ease-in-out infinite alternate; }
+        @keyframes float1 { 100% { transform: translate(100px, 100px) scale(1.2); } }
+        @keyframes float2 { 100% { transform: translate(-100px, -100px) scale(1.1); } }
 
         /* Text Animation */
         @keyframes textPulse { 0%, 100% { color: #fff; text-shadow: 0 0 5px rgba(255,255,255,0.2); } 50% { color: var(--theme); text-shadow: 0 0 20px var(--theme-glow); } }
@@ -69,27 +69,29 @@
 
         /* === UI ELEMENTS === */
         .cyber-card { 
-            background: var(--theme-panel); border: 1px solid var(--theme-border); backdrop-filter: blur(20px); 
+            background: var(--theme-panel); border: 1px solid var(--theme-border); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
             clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px)); 
-            box-shadow: 0 0 40px rgba(0,0,0,0.9), inset 0 0 20px rgba(128,69,255,0.1); 
+            box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(128,69,255,0.1); 
         }
-        .cyber-input { background: rgba(0, 0, 0, 0.6); border: 1px solid var(--theme-border); color: #fff; transition: all 0.3s; }
+        .cyber-input { background: rgba(0, 0, 0, 0.5); border: 1px solid var(--theme-border); color: #fff; transition: all 0.3s; }
         .cyber-input:focus { outline: none; border-color: var(--theme); box-shadow: 0 0 15px rgba(128, 69, 255, 0.4); }
         .cyber-btn { background: linear-gradient(90deg, #6020e0, var(--theme)); color: white; font-weight: 700; text-transform: uppercase; position: relative; overflow: hidden; border: none; transition: all 0.3s; cursor: pointer; }
         .cyber-btn:hover { box-shadow: 0 0 25px rgba(128, 69, 255, 0.8); transform: translateY(-1px); }
 
-        /* === PHONE CONTAINER (Desktop centers it, Mobile full screen) === */
+        /* === PHONE WRAPPER (Responsive) === */
         #phone-wrapper {
             width: 100%; height: 100%;
-            max-width: 420px; max-height: 100dvh;
             position: relative; display: flex; flex-direction: column;
-            background: rgba(10, 10, 15, 0.85); backdrop-filter: blur(20px);
-            border: 1px solid var(--theme-border); box-shadow: 0 0 50px rgba(0,0,0,0.9), 0 0 30px rgba(128,69,255,0.1);
+            background: rgba(10, 10, 15, 0.6); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--theme-border);
             overflow: hidden;
         }
+        /* Desktop Phone Look */
         @media (min-width: 768px) {
             #phone-wrapper {
-                height: 90dvh; border-radius: 24px;
+                width: 420px; height: 85dvh; border-radius: 24px;
+                box-shadow: 0 0 50px rgba(0,0,0,0.9), 0 0 30px rgba(128,69,255,0.2);
+                margin: auto;
             }
         }
 
@@ -163,7 +165,7 @@
 </head>
 <body>
 
-    <!-- BACKGROUND LAYER -->
+    <!-- RESTORED BACKGROUND LAYER -->
     <div id="bg-layer">
         <div class="grid-overlay"></div>
         <div class="scanline"></div>
@@ -171,12 +173,11 @@
         <div class="glow-orb orb-2"></div>
     </div>
 
-    <!-- Toast Notifications -->
     <div id="toast-container"></div>
 
     <!-- ==================== AUTH SCREEN ==================== -->
     <div id="auth-screen" class="flex items-center justify-center h-full w-full px-4 relative z-10">
-        <!-- Larger Card -->
+        <!-- Boro Login Card -->
         <div class="cyber-card w-full max-w-md p-8 md:p-10">
             <div class="flex justify-between items-start mb-6">
                 <div class="w-12 h-12 border border-[var(--theme)] bg-black/50 flex items-center justify-center" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
@@ -227,10 +228,10 @@
         <div id="phone-wrapper">
             
             <!-- ===== SIDEBAR (Inbox) ===== -->
-            <div id="sidebar" class="absolute inset-0 w-full h-full flex flex-col bg-[#0a0a0f]/90 z-20 transition-transform duration-300">
+            <div id="sidebar" class="absolute inset-0 w-full h-full flex flex-col z-20 transition-transform duration-300">
                 
                 <!-- Header -->
-                <div class="p-3 border-b border-gray-800 flex justify-between items-center bg-black/60">
+                <div class="p-3 border-b border-gray-800 flex justify-between items-center bg-black/40">
                     <h2 class="font-bold text-lg tracking-widest text-[var(--theme)] animated-text">FUNKOT</h2>
                     <button onclick="openMenu()" class="w-9 h-9 flex items-center justify-center text-gray-300 hover:text-white border border-gray-700 hover:border-[var(--theme)] transition rounded bg-black/50 shadow-[0_0_10px_rgba(128,69,255,0.2)]">
                         <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
@@ -238,7 +239,7 @@
                 </div>
 
                 <!-- Search -->
-                <div class="p-2 border-b border-gray-800 bg-black/40">
+                <div class="p-2 border-b border-gray-800 bg-black/20">
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-500 text-[10px]"></i>
                         <input type="text" id="search-input" placeholder="Search ID..." oninput="searchUsers(this.value)" class="w-full bg-[#111] border border-gray-700 rounded pl-7 pr-2 py-2 text-xs font-mono focus:border-[var(--theme)] outline-none transition">
@@ -256,10 +257,10 @@
             </div>
 
             <!-- ===== CHAT AREA (Slides in from right) ===== -->
-            <div id="chat-area" class="absolute inset-0 w-full h-full flex flex-col bg-[#0a0a0f]/95 backdrop-blur-md z-30 translate-x-full transition-transform duration-300">
+            <div id="chat-area" class="absolute inset-0 w-full h-full flex flex-col bg-[#050508]/90 backdrop-blur-xl z-30 translate-x-full transition-transform duration-300">
                 
                 <!-- Chat Header -->
-                <div class="h-14 border-b border-gray-800 flex items-center px-3 justify-between bg-black/60 relative">
+                <div class="h-14 border-b border-gray-800 flex items-center px-3 justify-between bg-black/40 relative">
                     <div class="flex items-center gap-2">
                         <button onclick="closeChatMobile()" class="text-gray-400 mr-1 hover:text-white"><i class="fa-solid fa-arrow-left text-lg"></i></button>
                         <div class="w-8 h-8 border border-[var(--theme)] flex items-center justify-center font-bold text-xs" id="chat-avatar" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);">?</div>
@@ -280,7 +281,7 @@
                 </div>
 
                 <!-- Input Area -->
-                <div id="input-area" class="p-2 bg-black/80 border-t border-gray-800 hidden relative">
+                <div id="input-area" class="p-2 bg-black/60 border-t border-gray-800 hidden relative">
                     <div id="recording-ui" class="hidden items-center justify-between bg-red-500/10 border border-red-500 p-2 rounded mb-1">
                         <div class="flex items-center gap-1 text-red-500 animate-pulse font-bold text-xs"><i class="fa-solid fa-circle text-[8px]"></i> Recording...</div>
                         <button onclick="stopRecording()" class="text-white bg-red-600 px-2 py-1 text-[10px] rounded">SEND</button>
@@ -552,7 +553,6 @@
             document.getElementById('empty-chat').classList.add('hidden');
             document.getElementById('input-area').classList.remove('hidden');
             
-            // Slide in chat area
             document.getElementById('chat-area').classList.remove('translate-x-full');
             
             document.getElementById('messages-container').innerHTML = `
@@ -562,7 +562,6 @@
         }
 
         function closeChatMobile() {
-            // Slide out chat area
             document.getElementById('chat-area').classList.add('translate-x-full');
         }
 
