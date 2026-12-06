@@ -413,7 +413,8 @@
   <!-- ================= JS START ================= -->
   <script>
     const CONFIG = {
-      keyauth: { name: "Asfaq", ownerId: "iP1OqKpJdJ", version: "1.0" },
+      // ⚠️ এখানে আপনার KeyAuth App Name এবং Owner ID বসান
+      keyauth: { name: "YOUR_APP_NAME", ownerId: "YOUR_OWNER_ID", version: "1.0" },
       wsEndpoint: null,
       tempRange: { min: 20, max: 45 },
       humRange: { min: 0, max: 100 },
@@ -427,6 +428,16 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    // HWID জেনারেটর (২০+ অক্ষরের ইউনিক আইডি তৈরি করে)
+    function getHWID() {
+      let hwid = localStorage.getItem('incu_hwid');
+      if (!hwid || hwid.length < 20) {
+        hwid = 'WEB-' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        localStorage.setItem('incu_hwid', hwid);
+      }
+      return hwid;
+    }
 
     function showToast(msg, type = 'success') {
       const toast = $('toast');
@@ -447,14 +458,16 @@
 
     async function keyauthInit() {
       const { name, ownerId, version } = CONFIG.keyauth;
-      const res = await fetch(`https://keyauth.win/api/1.3/?type=init&name=${name}&ownerid=${ownerId}&ver=${version}`);
+      const res = await fetch(`https://keyauth.win/api/1.3/?type=init&name=${encodeURIComponent(name)}&ownerid=${encodeURIComponent(ownerId)}&ver=${version}`);
       const data = await res.json();
+      if (!data.sessionid) throw new Error(data.message || 'Init failed');
       return data.sessionid;
     }
 
     async function keyauthLicense(key, sessionId) {
       const { name, ownerId } = CONFIG.keyauth;
-      const res = await fetch(`https://keyauth.win/api/1.3/?type=license&key=${key}&sessionid=${sessionId}&name=${name}&ownerid=${ownerId}&hwid=WEB`);
+      const hwid = getHWID(); // এখানে নতুন HWID যুক্ত করা হলো
+      const res = await fetch(`https://keyauth.win/api/1.3/?type=license&key=${encodeURIComponent(key)}&sessionid=${encodeURIComponent(sessionId)}&name=${encodeURIComponent(name)}&ownerid=${encodeURIComponent(ownerId)}&hwid=${encodeURIComponent(hwid)}`);
       return await res.json();
     }
 
@@ -506,9 +519,9 @@
 
     function renderLiveData() {
       const d = STATE.currentData, t = STATE.targets;
-      if (d.temp1 != null) { $('temp1').textContent = d.temp1.toFixed(1); setGauge('gauge-temp1', calcPercent(d.temp1, CONFIG.tempRange)); }
-      if (d.temp2 != null) { $('temp2').textContent = d.temp2.toFixed(1); setGauge('gauge-temp2', calcPercent(d.temp2, CONFIG.tempRange)); }
-      if (d.humidity != null) { $('humidity').textContent = d.humidity.toFixed(1); setGauge('gauge-humidity', calcPercent(d.humidity, CONFIG.humRange)); }
+      if (d.temp1 != null) { $('temp1').textContent = Number(d.temp1).toFixed(1); setGauge('gauge-temp1', calcPercent(d.temp1, CONFIG.tempRange)); }
+      if (d.temp2 != null) { $('temp2').textContent = Number(d.temp2).toFixed(1); setGauge('gauge-temp2', calcPercent(d.temp2, CONFIG.tempRange)); }
+      if (d.humidity != null) { $('humidity').textContent = Number(d.humidity).toFixed(1); setGauge('gauge-humidity', calcPercent(d.humidity, CONFIG.humRange)); }
       
       $('target-temp1').textContent = (t.minTemp1 != null && t.maxTemp1 != null) ? `${t.minTemp1}–${t.maxTemp1}` : '--';
       $('target-temp2').textContent = (t.minTemp2 != null && t.maxTemp2 != null) ? `${t.minTemp2}–${t.maxTemp2}` : '--';
@@ -545,16 +558,33 @@
       $('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const key = $('authKey').value.trim(), btn = $('login-btn'), err = $('login-error');
-        if (!key) return;
-        btn.disabled = true; btn.innerHTML = 'Authenticating...'; err.textContent = '';
+        
+        if (!key) { err.textContent = 'Please enter an access key.'; return; }
+        
+        btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...'; err.textContent = '';
+        
         try {
+          // ১. KeyAuth সেশন তৈরি
           STATE.sessionId = await keyauthInit();
+          
+          // ২. লাইসেন্স ভেরিফিকেশন
           const res = await keyauthLicense(key, STATE.sessionId);
-          if (!res.success) { err.textContent = res.message || 'Invalid key'; btn.disabled = false; btn.innerHTML = 'Authenticate'; return; }
+          
+          if (!res.success) { 
+            err.textContent = res.message || 'Invalid license key'; 
+            btn.disabled = false; btn.innerHTML = 'Authenticate'; 
+            return; 
+          }
+          
+          // ৩. সফল হলে ড্যাশবোর্ড দেখানো
           $('login-screen').classList.add('hidden');
           $('dashboard-screen').classList.remove('hidden');
           connectWebSocket();
-        } catch (e) { err.textContent = 'Network error'; btn.disabled = false; btn.innerHTML = 'Authenticate'; }
+          
+        } catch (e) { 
+          err.textContent = e.message || 'Network error. Please try again.'; 
+          btn.disabled = false; btn.innerHTML = 'Authenticate'; 
+        }
       });
 
       $('logout-btn').addEventListener('click', () => {
@@ -579,8 +609,8 @@
           trayIntervalMin: parseInt($('trayIntervalMin').value), trayRunSec: parseInt($('trayRunSec').value),
           tempCal: parseFloat($('tempCal').value), humCal: parseFloat($('humCal').value)
         };
-        if (STATE.wsConnected) { STATE.ws.send(JSON.stringify({ type: 'command', action: 'update_settings', data })); showToast('Settings saved'); }
-        else showToast('Not connected', 'error');
+        if (STATE.wsConnected) { STATE.ws.send(JSON.stringify({ type: 'command', action: 'update_settings', data })); showToast('Settings saved successfully'); }
+        else showToast('Not connected to server', 'error');
       });
     });
   </script>
