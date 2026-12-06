@@ -12,10 +12,10 @@
     <style>
         :root {
             --theme: #8045FF;
-            --theme-glow: rgba(128, 69, 255, 0.6);
+            --theme-glow: rgba(128, 69, 255, 0.8);
             --theme-dark: #050508;
             --theme-panel: rgba(10, 10, 15, 0.9);
-            --theme-border: rgba(128, 69, 255, 0.3);
+            --theme-border: rgba(128, 69, 255, 0.4);
         }
 
         html, body {
@@ -24,52 +24,88 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* === PREMIUM BACKGROUND ANIMATIONS === */
+        /* === BACKGROUND ANIMATIONS LAYER === */
+        #bg-layer {
+            position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+            background: radial-gradient(circle at center, #110522 0%, #050508 80%);
+        }
+
+        /* Moving Grid */
         .grid-overlay {
-            position: fixed; bottom: -50%; left: -50%; width: 200%; height: 200%;
-            background-image: linear-gradient(rgba(128, 69, 255, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(128, 69, 255, 0.15) 1px, transparent 1px);
-            background-size: 60px 60px; transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px);
-            animation: gridMove 10s linear infinite; z-index: -3; pointer-events: none;
+            position: absolute; bottom: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: linear-gradient(rgba(128, 69, 255, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(128, 69, 255, 0.2) 1px, transparent 1px);
+            background-size: 50px 50px; transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px);
+            animation: gridMove 10s linear infinite;
         }
-        @keyframes gridMove { 0% { transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); } 100% { transform: perspective(600px) rotateX(60deg) translateY(60px) translateZ(-200px); } }
+        @keyframes gridMove { 
+            0% { transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); } 
+            100% { transform: perspective(600px) rotateX(60deg) translateY(50px) translateZ(-200px); } 
+        }
         
+        /* Glowing Scanline */
         .scanline {
-            position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+            position: absolute; top: 0; left: 0; width: 100%; height: 3px;
             background: linear-gradient(to right, transparent, var(--theme), transparent);
-            box-shadow: 0 0 20px 5px var(--theme); opacity: 0.8; z-index: -1;
-            animation: scanlineMove 4s linear infinite; pointer-events: none;
+            box-shadow: 0 0 30px 10px var(--theme-glow); opacity: 0.9;
+            animation: scanlineMove 4s linear infinite;
         }
-        @keyframes scanlineMove { 0% { top: -10px; } 100% { top: 100vh; } }
+        @keyframes scanlineMove { 
+            0% { top: -10px; opacity: 0; } 
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100vh; opacity: 0; } 
+        }
 
-        .glow-orb { position: fixed; width: 400px; height: 400px; background: radial-gradient(circle, rgba(128,69,255,0.25) 0%, transparent 70%); border-radius: 50%; z-index: -2; pointer-events: none; }
-        .orb-1 { top: -100px; left: -100px; animation: float1 15s ease-in-out infinite alternate; }
-        .orb-2 { bottom: -150px; right: -100px; animation: float2 12s ease-in-out infinite alternate; }
-        @keyframes float1 { 100% { transform: translate(150px, 150px); } }
-        @keyframes float2 { 100% { transform: translate(-150px, -150px); } }
+        /* Glowing Orbs */
+        .glow-orb { position: absolute; width: 350px; height: 350px; background: radial-gradient(circle, rgba(128,69,255,0.4) 0%, transparent 70%); border-radius: 50%; }
+        .orb-1 { top: -50px; left: -50px; animation: float1 10s ease-in-out infinite alternate; }
+        .orb-2 { bottom: -50px; right: -50px; animation: float2 12s ease-in-out infinite alternate; }
+        @keyframes float1 { 100% { transform: translate(100px, 100px) scale(1.1); } }
+        @keyframes float2 { 100% { transform: translate(-100px, -100px) scale(1.2); } }
 
-        @keyframes textPulse { 0%, 100% { color: #fff; text-shadow: 0 0 5px rgba(255,255,255,0.2); } 50% { color: var(--theme); text-shadow: 0 0 15px var(--theme-glow); } }
+        /* Text Animation */
+        @keyframes textPulse { 0%, 100% { color: #fff; text-shadow: 0 0 5px rgba(255,255,255,0.2); } 50% { color: var(--theme); text-shadow: 0 0 20px var(--theme-glow); } }
         .animated-text { animation: textPulse 3s ease-in-out infinite; }
 
         /* === UI ELEMENTS === */
-        .cyber-card { background: var(--theme-panel); border: 1px solid var(--theme-border); backdrop-filter: blur(20px); clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px)); box-shadow: 0 0 40px rgba(0,0,0,0.9); }
+        .cyber-card { 
+            background: var(--theme-panel); border: 1px solid var(--theme-border); backdrop-filter: blur(20px); 
+            clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px)); 
+            box-shadow: 0 0 40px rgba(0,0,0,0.9), inset 0 0 20px rgba(128,69,255,0.1); 
+        }
         .cyber-input { background: rgba(0, 0, 0, 0.6); border: 1px solid var(--theme-border); color: #fff; transition: all 0.3s; }
         .cyber-input:focus { outline: none; border-color: var(--theme); box-shadow: 0 0 15px rgba(128, 69, 255, 0.4); }
         .cyber-btn { background: linear-gradient(90deg, #6020e0, var(--theme)); color: white; font-weight: 700; text-transform: uppercase; position: relative; overflow: hidden; border: none; transition: all 0.3s; cursor: pointer; }
-        .cyber-btn:hover { box-shadow: 0 0 20px rgba(128, 69, 255, 0.7); }
+        .cyber-btn:hover { box-shadow: 0 0 25px rgba(128, 69, 255, 0.8); transform: translateY(-1px); }
 
-        /* === COMPACT CHAT UI === */
-        .chat-sent { background: linear-gradient(135deg, var(--theme), #6020e0); border-radius: 10px 10px 0 10px; }
-        .chat-rec { background: rgba(30, 30, 45, 0.95); border: 1px solid var(--theme-border); border-radius: 10px 10px 10px 0; }
+        /* === PHONE CONTAINER (Desktop centers it, Mobile full screen) === */
+        #phone-wrapper {
+            width: 100%; height: 100%;
+            max-width: 420px; max-height: 100dvh;
+            position: relative; display: flex; flex-direction: column;
+            background: rgba(10, 10, 15, 0.85); backdrop-filter: blur(20px);
+            border: 1px solid var(--theme-border); box-shadow: 0 0 50px rgba(0,0,0,0.9), 0 0 30px rgba(128,69,255,0.1);
+            overflow: hidden;
+        }
+        @media (min-width: 768px) {
+            #phone-wrapper {
+                height: 90dvh; border-radius: 24px;
+            }
+        }
+
+        /* === CHAT UI === */
+        .chat-sent { background: linear-gradient(135deg, var(--theme), #6020e0); border-radius: 12px 12px 0 12px; box-shadow: 0 4px 15px rgba(128, 69, 255, 0.2); }
+        .chat-rec { background: rgba(30, 30, 45, 0.95); border: 1px solid var(--theme-border); border-radius: 12px 12px 12px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
         .chat-img { max-width: 180px; border-radius: 6px; cursor: pointer; }
         
-        .reaction-popup { position: absolute; top: -30px; background: #1a1a24; border: 1px solid var(--theme); border-radius: 15px; padding: 3px 6px; display: none; gap: 5px; z-index: 50; box-shadow: 0 0 10px var(--theme-glow); }
+        .reaction-popup { position: absolute; top: -30px; background: #1a1a24; border: 1px solid var(--theme); border-radius: 15px; padding: 3px 8px; display: none; gap: 8px; z-index: 50; box-shadow: 0 0 15px var(--theme-glow); }
         .msg-container:hover .reaction-popup { display: flex; }
-        .reaction-popup span { cursor: pointer; font-size: 14px; transition: transform 0.2s; }
+        .reaction-popup span { cursor: pointer; font-size: 16px; transition: transform 0.2s; }
         .reaction-popup span:hover { transform: scale(1.3); }
 
-        /* === PREMIUM TOAST NOTIFICATION === */
+        /* === TOAST NOTIFICATION === */
         #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
-        .toast { background: rgba(10, 10, 15, 0.95); border: 1px solid var(--theme); border-left: 4px solid var(--theme); color: #fff; padding: 12px 20px; border-radius: 8px; box-shadow: 0 0 20px rgba(128, 69, 255, 0.3); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 10px; animation: slideDown 0.3s ease forwards; opacity: 0; transform: translateY(-20px); backdrop-filter: blur(10px); }
+        .toast { background: rgba(10, 10, 15, 0.95); border: 1px solid var(--theme); border-left: 4px solid var(--theme); color: #fff; padding: 12px 20px; border-radius: 8px; box-shadow: 0 0 20px rgba(128, 69, 255, 0.3); font-size: 13px; display: flex; align-items: center; gap: 10px; animation: slideDown 0.3s ease forwards; opacity: 0; transform: translateY(-20px); backdrop-filter: blur(10px); }
         .toast.error { border-color: #ef4444; border-left-color: #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
         .toast i { color: var(--theme); font-size: 16px; }
         .toast.error i { color: #ef4444; }
@@ -77,15 +113,14 @@
 
         /* === PREMIUM LEFT MENU === */
         #settings-menu {
-            position: fixed; top: 0; left: -100%; width: 320px; height: 100dvh;
+            position: absolute; top: 0; left: -100%; width: 85%; height: 100%;
             background: rgba(8, 8, 12, 0.95); border-right: 1px solid var(--theme); backdrop-filter: blur(20px);
             z-index: 100; transition: left 0.3s ease-in-out;
             display: flex; flex-direction: column; overflow-y: auto;
             box-shadow: 10px 0 30px rgba(0,0,0,0.8);
         }
         #settings-menu.open { left: 0; }
-        
-        #menu-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); z-index: 90; display: none; }
+        #menu-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); z-index: 90; display: none; }
         #menu-overlay.show { display: block; }
 
         .menu-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--theme-border); }
@@ -116,7 +151,6 @@
         .menu-item span { font-size: 13px; font-weight: 500; }
         .menu-item .chevron { margin-left: auto; font-size: 10px; color: #666; transition: transform 0.3s; }
         
-        /* Inline Server Status */
         .server-stats { display: none; margin-top: 10px; margin-left: 25px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #22c55e; line-height: 1.6; }
         .server-stats.show { display: block; animation: slideDown 0.2s ease; }
         .server-stats div { display: flex; justify-content: space-between; border-bottom: 1px dashed #222; padding: 2px 0; }
@@ -129,214 +163,227 @@
 </head>
 <body>
 
-    <!-- Background Elements -->
-    <div class="grid-overlay"></div>
-    <div class="scanline"></div>
-    <div class="glow-orb orb-1"></div>
-    <div class="glow-orb orb-2"></div>
+    <!-- BACKGROUND LAYER -->
+    <div id="bg-layer">
+        <div class="grid-overlay"></div>
+        <div class="scanline"></div>
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
 
     <!-- Toast Notifications -->
     <div id="toast-container"></div>
 
     <!-- ==================== AUTH SCREEN ==================== -->
     <div id="auth-screen" class="flex items-center justify-center h-full w-full px-4 relative z-10">
-        <div class="cyber-card w-full max-w-sm p-6 md:p-8">
-            <div class="flex justify-between items-start mb-4">
-                <div class="w-10 h-10 border border-[var(--theme)] bg-black/50 flex items-center justify-center" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
-                    <i class="fa-solid fa-crosshairs text-lg text-[var(--theme)] animate-pulse"></i>
+        <!-- Larger Card -->
+        <div class="cyber-card w-full max-w-md p-8 md:p-10">
+            <div class="flex justify-between items-start mb-6">
+                <div class="w-12 h-12 border border-[var(--theme)] bg-black/50 flex items-center justify-center" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
+                    <i class="fa-solid fa-crosshairs text-xl text-[var(--theme)] animate-pulse"></i>
                 </div>
             </div>
 
-            <div class="mb-6 relative">
-                <h1 class="text-3xl font-bold tracking-wider mb-1 animated-text leading-tight">FUNKOT <br> SYSTEM</h1>
-                <p class="text-gray-400 text-xs font-mono mt-1">SECURE AUTHENTICATION</p>
+            <div class="mb-8 relative">
+                <h1 class="text-4xl font-bold tracking-wider mb-2 animated-text leading-tight">FUNKOT <br> SYSTEM</h1>
+                <p class="text-gray-400 text-sm font-mono mt-1">SECURE AUTHENTICATION</p>
             </div>
 
-            <div class="flex border-b border-gray-800 mb-5">
-                <button id="tab-login" class="text-[var(--theme)] flex-1 py-2 font-bold uppercase text-xs border-b-2 border-[var(--theme)]" onclick="switchTab('login')"><i class="fa-solid fa-right-to-bracket mr-1"></i> Login</button>
-                <button id="tab-register" class="text-gray-500 flex-1 py-2 font-bold uppercase text-xs border-b-2 border-transparent" onclick="switchTab('register')"><i class="fa-solid fa-user-plus mr-1"></i> Register</button>
+            <div class="flex border-b border-gray-800 mb-6">
+                <button id="tab-login" class="text-[var(--theme)] flex-1 py-3 font-bold uppercase text-sm border-b-2 border-[var(--theme)]" onclick="switchTab('login')"><i class="fa-solid fa-right-to-bracket mr-2"></i> Login</button>
+                <button id="tab-register" class="text-gray-500 flex-1 py-3 font-bold uppercase text-sm border-b-2 border-transparent" onclick="switchTab('register')"><i class="fa-solid fa-user-plus mr-2"></i> Register</button>
             </div>
 
-            <form id="form-login" class="space-y-4" onsubmit="handleLogin(event)">
+            <form id="form-login" class="space-y-5" onsubmit="handleLogin(event)">
                 <div>
-                    <label class="text-[10px] font-mono text-gray-400 mb-1 block">USERNAME</label>
-                    <input type="text" id="login-username" required class="cyber-input w-full px-3 py-2 rounded-lg text-sm">
+                    <label class="text-xs font-mono text-gray-400 mb-2 block">USERNAME</label>
+                    <input type="text" id="login-username" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm">
                 </div>
                 <div>
-                    <label class="text-[10px] font-mono text-gray-400 mb-1 block">PASSWORD</label>
-                    <input type="password" id="login-password" required class="cyber-input w-full px-3 py-2 rounded-lg text-sm">
+                    <label class="text-xs font-mono text-gray-400 mb-2 block">PASSWORD</label>
+                    <input type="password" id="login-password" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm">
                 </div>
-                <button type="submit" class="cyber-btn w-full py-3 mt-2 text-sm rounded-lg">AUTHORIZE</button>
+                <button type="submit" class="cyber-btn w-full py-4 mt-2 text-sm rounded-lg">AUTHORIZE</button>
             </form>
 
-            <form id="form-register" class="space-y-4 hidden" onsubmit="handleRegister(event)">
+            <form id="form-register" class="space-y-5 hidden" onsubmit="handleRegister(event)">
                 <div>
-                    <label class="text-[10px] font-mono text-gray-400 mb-1 block">NEW USERNAME</label>
-                    <input type="text" id="reg-username" required class="cyber-input w-full px-3 py-2 rounded-lg text-sm">
+                    <label class="text-xs font-mono text-gray-400 mb-2 block">NEW USERNAME</label>
+                    <input type="text" id="reg-username" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm">
                 </div>
                 <div>
-                    <label class="text-[10px] font-mono text-gray-400 mb-1 block">NEW PASSWORD</label>
-                    <input type="password" id="reg-password" required class="cyber-input w-full px-3 py-2 rounded-lg text-sm">
+                    <label class="text-xs font-mono text-gray-400 mb-2 block">NEW PASSWORD</label>
+                    <input type="password" id="reg-password" required class="cyber-input w-full px-4 py-3 rounded-lg text-sm">
                 </div>
-                <button type="submit" class="cyber-btn w-full py-3 mt-2 text-sm rounded-lg">CREATE IDENTITY</button>
+                <button type="submit" class="cyber-btn w-full py-4 mt-2 text-sm rounded-lg">CREATE IDENTITY</button>
             </form>
         </div>
     </div>
 
-    <!-- ==================== PREMIUM SETTINGS MENU ==================== -->
-    <div id="menu-overlay" onclick="closeMenu()"></div>
-    
-    <div id="settings-menu">
-        <div class="menu-header">
-            <div class="menu-logo">
-                <div class="menu-logo-icon"><i class="fa-solid fa-crosshairs"></i></div>
-                <div class="menu-title">
-                    <h2>FUNKOT SYSTEM</h2>
-                    <p>CLIENT CONSOLE</p>
-                </div>
-            </div>
-            <button onclick="closeMenu()" class="w-8 h-8 border border-gray-600 flex items-center justify-center text-gray-400 hover:text-white hover:border-[var(--theme)] transition">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-
-        <div class="welcome-box">
-            <h3>WELCOME</h3>
-            <p>Manage your account and server status.</p>
-            <button onclick="editProfile()">EDIT PROFILE</button>
-        </div>
-
-        <div class="menu-search">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" placeholder="Search menu...">
-        </div>
-
-        <div class="menu-category">
-            <span>ACCOUNT</span>
-            <div></div>
-        </div>
-        <div class="menu-item" onclick="changePassword()">
-            <div class="menu-item-content">
-                <i class="fa-solid fa-key icon"></i> <span>Change Password</span>
-            </div>
-        </div>
+    <!-- ==================== MAIN APP SCREEN (Phone Container) ==================== -->
+    <div id="app-screen" class="hidden items-center justify-center h-full w-full relative z-10">
         
-        <!-- Inline Server Status -->
-        <div class="menu-item" onclick="toggleServerStatus(this)">
-            <div class="menu-item-content">
-                <i class="fa-solid fa-server icon"></i> <span>Server Status</span>
-                <i class="fa-solid fa-chevron-down chevron"></i>
-            </div>
-            <div class="server-stats" id="inline-server-stats">
-                <div>PING <span id="menu-ping">--</span></div>
-                <div>MEMORY <span id="menu-mem">--</span></div>
-                <div>ONLINE USERS <span id="menu-users">--</span></div>
-            </div>
-        </div>
-
-        <div class="menu-category">
-            <span>SYSTEM</span>
-            <div></div>
-        </div>
-        <div class="menu-item">
-            <div class="menu-item-content">
-                <i class="fa-solid fa-tower-broadcast icon"></i> <span>Realtime Data</span>
-            </div>
-        </div>
-        
-        <div class="menu-item text-red-500" onclick="logout()" style="margin-top: 20px;">
-            <div class="menu-item-content">
-                <i class="fa-solid fa-power-off icon" style="color: #ef4444;"></i> <span>Logout System</span>
-            </div>
-        </div>
-
-        <div class="menu-footer">
-            <p>SECURE SESSION • ENCRYPTED</p>
-            <div class="brand"><i class="fa-solid fa-certificate"></i> ORIGINAL • FUNKOT SYSTEM</div>
-        </div>
-    </div>
-
-    <!-- ==================== MAIN APP SCREEN ==================== -->
-    <div id="app-screen" class="hidden flex h-full w-full relative z-10 bg-black/40">
-        
-        <!-- SIDEBAR (Inbox) -->
-        <div id="sidebar" class="w-full md:w-72 bg-[#0a0a0f]/90 backdrop-blur-md border-r border-gray-800 flex flex-col h-full absolute md:relative transition-transform duration-300 z-30">
+        <!-- PHONE WRAPPER -->
+        <div id="phone-wrapper">
             
-            <div class="p-3 border-b border-gray-800 flex justify-between items-center bg-black/60">
-                <h2 class="font-bold text-lg tracking-widest text-[var(--theme)] animated-text">FUNKOT</h2>
-                <button onclick="openMenu()" class="w-9 h-9 flex items-center justify-center text-gray-300 hover:text-white border border-gray-700 hover:border-[var(--theme)] transition rounded bg-black/50 shadow-[0_0_10px_rgba(128,69,255,0.2)]">
-                    <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
-                </button>
-            </div>
-
-            <div class="p-2 border-b border-gray-800 bg-black/40">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-500 text-[10px]"></i>
-                    <input type="text" id="search-input" placeholder="Search ID..." oninput="searchUsers(this.value)" class="w-full bg-[#111] border border-gray-700 rounded pl-7 pr-2 py-2 text-xs font-mono focus:border-[var(--theme)] outline-none transition">
-                </div>
-            </div>
-
-            <div class="flex-1 overflow-y-auto">
-                <h3 class="text-[9px] font-mono text-gray-500 uppercase tracking-widest px-3 mt-3 mb-1">Active Nodes</h3>
-                <div id="user-list" class="space-y-0.5 px-1"></div>
+            <!-- ===== SIDEBAR (Inbox) ===== -->
+            <div id="sidebar" class="absolute inset-0 w-full h-full flex flex-col bg-[#0a0a0f]/90 z-20 transition-transform duration-300">
                 
-                <h3 class="text-[9px] font-mono text-gray-500 uppercase tracking-widest px-3 mt-4 mb-1 hidden" id="search-title">Global Search</h3>
-                <div id="search-results" class="space-y-0.5 px-1"></div>
-            </div>
-        </div>
+                <!-- Header -->
+                <div class="p-3 border-b border-gray-800 flex justify-between items-center bg-black/60">
+                    <h2 class="font-bold text-lg tracking-widest text-[var(--theme)] animated-text">FUNKOT</h2>
+                    <button onclick="openMenu()" class="w-9 h-9 flex items-center justify-center text-gray-300 hover:text-white border border-gray-700 hover:border-[var(--theme)] transition rounded bg-black/50 shadow-[0_0_10px_rgba(128,69,255,0.2)]">
+                        <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+                    </button>
+                </div>
 
-        <!-- MAIN CHAT AREA -->
-        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full relative bg-black/50 backdrop-blur-sm">
-            
-            <div class="h-14 border-b border-gray-800 flex items-center px-3 justify-between bg-[#0a0a0f]/90 backdrop-blur-md z-20 relative">
-                <div class="flex items-center gap-2">
-                    <button onclick="closeChatMobile()" class="md:hidden text-gray-400 mr-1"><i class="fa-solid fa-arrow-left text-lg"></i></button>
-                    <div class="w-8 h-8 border border-[var(--theme)] flex items-center justify-center font-bold text-xs" id="chat-avatar" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);">?</div>
-                    <div>
-                        <h2 class="font-bold text-sm tracking-wide" id="chat-with">Select target</h2>
-                        <p class="text-[9px] text-[var(--theme)] font-mono" id="chat-status">Encrypted</p>
+                <!-- Search -->
+                <div class="p-2 border-b border-gray-800 bg-black/40">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-500 text-[10px]"></i>
+                        <input type="text" id="search-input" placeholder="Search ID..." oninput="searchUsers(this.value)" class="w-full bg-[#111] border border-gray-700 rounded pl-7 pr-2 py-2 text-xs font-mono focus:border-[var(--theme)] outline-none transition">
+                    </div>
+                </div>
+
+                <!-- List -->
+                <div class="flex-1 overflow-y-auto">
+                    <h3 class="text-[9px] font-mono text-gray-500 uppercase tracking-widest px-3 mt-3 mb-1">Active Nodes</h3>
+                    <div id="user-list" class="space-y-0.5 px-1"></div>
+                    
+                    <h3 class="text-[9px] font-mono text-gray-500 uppercase tracking-widest px-3 mt-4 mb-1 hidden" id="search-title">Global Search</h3>
+                    <div id="search-results" class="space-y-0.5 px-1"></div>
+                </div>
+            </div>
+
+            <!-- ===== CHAT AREA (Slides in from right) ===== -->
+            <div id="chat-area" class="absolute inset-0 w-full h-full flex flex-col bg-[#0a0a0f]/95 backdrop-blur-md z-30 translate-x-full transition-transform duration-300">
+                
+                <!-- Chat Header -->
+                <div class="h-14 border-b border-gray-800 flex items-center px-3 justify-between bg-black/60 relative">
+                    <div class="flex items-center gap-2">
+                        <button onclick="closeChatMobile()" class="text-gray-400 mr-1 hover:text-white"><i class="fa-solid fa-arrow-left text-lg"></i></button>
+                        <div class="w-8 h-8 border border-[var(--theme)] flex items-center justify-center font-bold text-xs" id="chat-avatar" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);">?</div>
+                        <div>
+                            <h2 class="font-bold text-sm tracking-wide" id="chat-with">Select target</h2>
+                            <p class="text-[9px] text-[var(--theme)] font-mono" id="chat-status">Encrypted</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div id="messages-container" class="flex-1 p-3 overflow-y-auto space-y-2">
+                    <div id="empty-chat" class="flex flex-col items-center justify-center h-full opacity-30">
+                        <div class="text-[var(--theme)] text-6xl mb-4"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h2 class="text-2xl font-bold tracking-widest text-white">FUNKOT SECURE</h2>
+                        <p class="text-sm font-mono mt-2">Select a user to start messaging</p>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div id="input-area" class="p-2 bg-black/80 border-t border-gray-800 hidden relative">
+                    <div id="recording-ui" class="hidden items-center justify-between bg-red-500/10 border border-red-500 p-2 rounded mb-1">
+                        <div class="flex items-center gap-1 text-red-500 animate-pulse font-bold text-xs"><i class="fa-solid fa-circle text-[8px]"></i> Recording...</div>
+                        <button onclick="stopRecording()" class="text-white bg-red-600 px-2 py-1 text-[10px] rounded">SEND</button>
+                    </div>
+
+                    <form onsubmit="sendMessage(event)" class="flex gap-1.5 items-center">
+                        <button type="button" onclick="toggleEmoji()" class="w-8 h-8 text-gray-400 hover:text-yellow-400 transition"><i class="fa-regular fa-face-smile"></i></button>
+                        
+                        <label class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-[var(--theme)] cursor-pointer transition">
+                            <i class="fa-solid fa-image"></i>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        </label>
+
+                        <input type="text" id="message-input" placeholder="Type message..." class="flex-1 cyber-input px-3 py-2 text-xs rounded-lg">
+                        
+                        <button type="button" id="mic-btn" onclick="startRecording()" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-microphone"></i></button>
+                        
+                        <button type="submit" class="w-9 h-9 flex items-center justify-center bg-[var(--theme)] text-white rounded-lg hover:bg-purple-600 transition shadow-[0_0_10px_var(--theme-glow)]"><i class="fa-solid fa-paper-plane text-sm"></i></button>
+                    </form>
+                    
+                    <div id="emoji-picker" class="hidden absolute bottom-14 left-2 bg-[#1a1a24] border border-[var(--theme)] p-2 rounded-lg flex gap-2 flex-wrap max-w-[200px] z-50 shadow-xl">
+                        <span onclick="addEmoji('😀')" class="cursor-pointer text-lg hover:scale-125 transition">😀</span>
+                        <span onclick="addEmoji('😂')" class="cursor-pointer text-lg hover:scale-125 transition">😂</span>
+                        <span onclick="addEmoji('❤️')" class="cursor-pointer text-lg hover:scale-125 transition">❤️</span>
+                        <span onclick="addEmoji('🔥')" class="cursor-pointer text-lg hover:scale-125 transition">🔥</span>
+                        <span onclick="addEmoji('👍')" class="cursor-pointer text-lg hover:scale-125 transition">👍</span>
                     </div>
                 </div>
             </div>
 
-            <div id="messages-container" class="flex-1 p-3 overflow-y-auto space-y-2">
-                <div id="empty-chat" class="flex flex-col items-center justify-center h-full opacity-30">
-                    <div class="text-[var(--theme)] text-6xl mb-4"><i class="fa-solid fa-shield-halved"></i></div>
-                    <h2 class="text-2xl font-bold tracking-widest text-white">FUNKOT SECURE</h2>
-                    <p class="text-sm font-mono mt-2">Select a user to start messaging</p>
+            <!-- ===== PREMIUM SETTINGS MENU ===== -->
+            <div id="menu-overlay" onclick="closeMenu()"></div>
+            
+            <div id="settings-menu">
+                <div class="menu-header">
+                    <div class="menu-logo">
+                        <div class="menu-logo-icon"><i class="fa-solid fa-crosshairs"></i></div>
+                        <div class="menu-title">
+                            <h2>FUNKOT SYSTEM</h2>
+                            <p>CLIENT CONSOLE</p>
+                        </div>
+                    </div>
+                    <button onclick="closeMenu()" class="w-8 h-8 border border-gray-600 flex items-center justify-center text-gray-400 hover:text-white hover:border-[var(--theme)] transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
                 </div>
-            </div>
 
-            <div id="input-area" class="p-2 bg-[#0a0a0f]/90 backdrop-blur-md border-t border-gray-800 hidden relative">
-                <div id="recording-ui" class="hidden items-center justify-between bg-red-500/10 border border-red-500 p-2 rounded mb-1">
-                    <div class="flex items-center gap-1 text-red-500 animate-pulse font-bold text-xs"><i class="fa-solid fa-circle text-[8px]"></i> Recording...</div>
-                    <button onclick="stopRecording()" class="text-white bg-red-600 px-2 py-1 text-[10px] rounded">SEND</button>
+                <div class="welcome-box">
+                    <h3>WELCOME</h3>
+                    <p>Manage your account and server status.</p>
+                    <button onclick="editProfile()">EDIT PROFILE</button>
                 </div>
 
-                <form onsubmit="sendMessage(event)" class="flex gap-1.5 items-center">
-                    <button type="button" onclick="toggleEmoji()" class="w-8 h-8 text-gray-400 hover:text-yellow-400 transition"><i class="fa-regular fa-face-smile"></i></button>
-                    
-                    <label class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-[var(--theme)] cursor-pointer transition">
-                        <i class="fa-solid fa-image"></i>
-                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
-                    </label>
+                <div class="menu-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search menu...">
+                </div>
 
-                    <input type="text" id="message-input" placeholder="Type message..." class="flex-1 cyber-input px-3 py-2 text-xs rounded-lg">
-                    
-                    <button type="button" id="mic-btn" onclick="startRecording()" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-microphone"></i></button>
-                    
-                    <button type="submit" class="w-9 h-9 flex items-center justify-center bg-[var(--theme)] text-white rounded-lg hover:bg-purple-600 transition shadow-[0_0_10px_var(--theme-glow)]"><i class="fa-solid fa-paper-plane text-sm"></i></button>
-                </form>
+                <div class="menu-category">
+                    <span>ACCOUNT</span>
+                    <div></div>
+                </div>
+                <div class="menu-item" onclick="changePassword()">
+                    <div class="menu-item-content">
+                        <i class="fa-solid fa-key icon"></i> <span>Change Password</span>
+                    </div>
+                </div>
                 
-                <div id="emoji-picker" class="hidden absolute bottom-14 left-2 bg-[#1a1a24] border border-[var(--theme)] p-2 rounded-lg flex gap-2 flex-wrap max-w-[200px] z-50 shadow-xl">
-                    <span onclick="addEmoji('😀')" class="cursor-pointer text-lg hover:scale-125 transition">😀</span>
-                    <span onclick="addEmoji('😂')" class="cursor-pointer text-lg hover:scale-125 transition">😂</span>
-                    <span onclick="addEmoji('❤️')" class="cursor-pointer text-lg hover:scale-125 transition">❤️</span>
-                    <span onclick="addEmoji('🔥')" class="cursor-pointer text-lg hover:scale-125 transition">🔥</span>
-                    <span onclick="addEmoji('👍')" class="cursor-pointer text-lg hover:scale-125 transition">👍</span>
+                <div class="menu-item" onclick="toggleServerStatus(this)">
+                    <div class="menu-item-content">
+                        <i class="fa-solid fa-server icon"></i> <span>Server Status</span>
+                        <i class="fa-solid fa-chevron-down chevron"></i>
+                    </div>
+                    <div class="server-stats" id="inline-server-stats">
+                        <div>PING <span id="menu-ping">--</span></div>
+                        <div>MEMORY <span id="menu-mem">--</span></div>
+                        <div>ONLINE USERS <span id="menu-users">--</span></div>
+                    </div>
+                </div>
+
+                <div class="menu-category">
+                    <span>SYSTEM</span>
+                    <div></div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-content">
+                        <i class="fa-solid fa-tower-broadcast icon"></i> <span>Realtime Data</span>
+                    </div>
+                </div>
+                
+                <div class="menu-item text-red-500" onclick="logout()" style="margin-top: 20px;">
+                    <div class="menu-item-content">
+                        <i class="fa-solid fa-power-off icon" style="color: #ef4444;"></i> <span>Logout System</span>
+                    </div>
+                </div>
+
+                <div class="menu-footer">
+                    <p>SECURE SESSION • ENCRYPTED</p>
+                    <div class="brand"><i class="fa-solid fa-certificate"></i> ORIGINAL • FUNKOT SYSTEM</div>
                 </div>
             </div>
-        </div>
+
+        </div> <!-- End Phone Wrapper -->
     </div>
 
     <script>
@@ -347,7 +394,7 @@
         let audioChunks = [];
         let serverStatusInterval = null;
 
-        // === Premium Toast Notifications ===
+        // === Toast ===
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -355,19 +402,18 @@
             const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
             toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
             container.appendChild(toast);
-            
             setTimeout(() => {
                 toast.style.animation = 'slideDown 0.3s ease reverse forwards';
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
 
-        // === UI Interactions ===
+        // === UI ===
         function switchTab(tab) {
             document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
             document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
-            document.getElementById('tab-login').className = tab === 'login' ? 'text-[var(--theme)] flex-1 py-2 font-bold uppercase text-xs border-b-2 border-[var(--theme)]' : 'text-gray-500 flex-1 py-2 font-bold uppercase text-xs border-b-2 border-transparent';
-            document.getElementById('tab-register').className = tab === 'register' ? 'text-[var(--theme)] flex-1 py-2 font-bold uppercase text-xs border-b-2 border-[var(--theme)]' : 'text-gray-500 flex-1 py-2 font-bold uppercase text-xs border-b-2 border-transparent';
+            document.getElementById('tab-login').className = tab === 'login' ? 'text-[var(--theme)] flex-1 py-3 font-bold uppercase text-sm border-b-2 border-[var(--theme)]' : 'text-gray-500 flex-1 py-3 font-bold uppercase text-sm border-b-2 border-transparent';
+            document.getElementById('tab-register').className = tab === 'register' ? 'text-[var(--theme)] flex-1 py-3 font-bold uppercase text-sm border-b-2 border-[var(--theme)]' : 'text-gray-500 flex-1 py-3 font-bold uppercase text-sm border-b-2 border-transparent';
         }
 
         function openMenu() {
@@ -377,17 +423,15 @@
         function closeMenu() {
             document.getElementById('settings-menu').classList.remove('open');
             document.getElementById('menu-overlay').classList.remove('show');
-            // Stop server status polling if menu closes
             if(serverStatusInterval) { clearInterval(serverStatusInterval); serverStatusInterval = null; }
             document.getElementById('inline-server-stats').classList.remove('show');
             document.querySelector('.menu-item .chevron').style.transform = 'rotate(0deg)';
         }
 
-        // === Inline Server Status ===
+        // === Server Status ===
         function toggleServerStatus(element) {
             const statsDiv = document.getElementById('inline-server-stats');
             const chevron = element.querySelector('.chevron');
-            
             if (statsDiv.classList.contains('show')) {
                 statsDiv.classList.remove('show');
                 chevron.style.transform = 'rotate(0deg)';
@@ -395,8 +439,8 @@
             } else {
                 statsDiv.classList.add('show');
                 chevron.style.transform = 'rotate(180deg)';
-                fetchServerStatus(); // fetch immediately
-                serverStatusInterval = setInterval(fetchServerStatus, 3000); // update every 3s
+                fetchServerStatus(); 
+                serverStatusInterval = setInterval(fetchServerStatus, 3000); 
             }
         }
 
@@ -415,10 +459,7 @@
             e.preventDefault();
             const res = await fetch('/api/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: document.getElementById('reg-username').value, password: document.getElementById('reg-password').value })});
             const data = await res.json();
-            if(res.ok) { 
-                showToast('Account created successfully!', 'success'); 
-                switchTab('login'); 
-            } else showToast(data.error, 'error');
+            if(res.ok) { showToast('Account created successfully!', 'success'); switchTab('login'); } else showToast(data.error, 'error');
         }
 
         async function handleLogin(e) {
@@ -427,7 +468,7 @@
             const data = await res.json();
             if(res.ok) {
                 localStorage.setItem('token', data.token); localStorage.setItem('username', data.username);
-                showToast('Authentication successful. Loading...', 'success');
+                showToast('Authentication successful...', 'success');
                 setTimeout(() => initApp(data.username), 800);
             } else showToast(data.error, 'error');
         }
@@ -442,22 +483,18 @@
             socket.emit('userConnected', username);
         }
 
-        // === Settings Actions ===
+        // === Settings ===
         async function editProfile() {
             closeMenu();
             const newUsername = prompt("Enter new Username (or leave blank to keep current):", currentUser);
             if(newUsername === null) return; 
             const bio = prompt("Enter Bio / Status:", "Available");
-            
             if(newUsername.trim() !== "" && bio !== null) {
                 const res = await fetch('/api/update-profile', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, newUsername, bio }) });
                 const data = await res.json();
                 if(res.ok) {
                     showToast(data.message, 'success');
-                    if(data.newUsername !== currentUser) {
-                        localStorage.setItem('username', data.newUsername);
-                        setTimeout(() => location.reload(), 1500);
-                    }
+                    if(data.newUsername !== currentUser) { localStorage.setItem('username', data.newUsername); setTimeout(() => location.reload(), 1500); }
                 } else showToast(data.error, 'error');
             }
         }
@@ -468,24 +505,19 @@
             if(!oldPass) return;
             const newPass = prompt("Enter new password:");
             if(!newPass) return;
-
             const res = await fetch('/api/change-password', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, oldPassword: oldPass, newPassword: newPass }) });
             const data = await res.json();
-            if(res.ok) showToast(data.message, 'success');
-            else showToast(data.error, 'error');
+            if(res.ok) showToast(data.message, 'success'); else showToast(data.error, 'error');
         }
 
-        // === Search & Users ===
+        // === Users ===
         async function searchUsers(query) {
             const searchContainer = document.getElementById('search-results');
             const searchTitle = document.getElementById('search-title');
-            
             if(query.length < 1) { searchContainer.innerHTML = ''; searchTitle.classList.add('hidden'); return; }
-            
             searchTitle.classList.remove('hidden');
             const res = await fetch(`/api/search-users?q=${query}`);
             const users = await res.json();
-            
             searchContainer.innerHTML = users.filter(u => u.username !== currentUser).map(user => `
                 <div onclick="selectUser('${user.username}')" class="flex items-center gap-2 p-2 hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition">
                     <div class="w-8 h-8 bg-gray-800 rounded flex items-center justify-center font-bold text-[var(--theme)] text-xs">${user.username.charAt(0).toUpperCase()}</div>
@@ -500,9 +532,7 @@
         socket.on('updateUserList', (users) => {
             const list = document.getElementById('user-list');
             const others = users.filter(u => u !== currentUser);
-            
             if(others.length === 0) { list.innerHTML = '<p class="text-[10px] text-gray-600 px-3 py-2 font-mono">No active nodes.</p>'; return; }
-            
             list.innerHTML = others.map(user => `
                 <div onclick="selectUser('${user}')" class="flex items-center gap-2 p-2 hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition ${selectedUser === user ? 'bg-[var(--theme)]/20 border-[var(--theme)]' : ''}">
                     <div class="w-8 h-8 bg-[var(--theme)]/20 border border-[var(--theme)] rounded flex items-center justify-center font-bold text-white relative text-xs">
@@ -514,19 +544,16 @@
             `).join('');
         });
 
-        // === Chat Logic ===
+        // === Chat Logic (Slide Animation) ===
         function selectUser(user) {
             selectedUser = user;
             document.getElementById('chat-with').innerText = user;
             document.getElementById('chat-avatar').innerText = user.charAt(0).toUpperCase();
-            
             document.getElementById('empty-chat').classList.add('hidden');
             document.getElementById('input-area').classList.remove('hidden');
             
-            if(window.innerWidth < 768) {
-                document.getElementById('sidebar').classList.add('-translate-x-full');
-                document.getElementById('chat-area').classList.remove('hidden');
-            }
+            // Slide in chat area
+            document.getElementById('chat-area').classList.remove('translate-x-full');
             
             document.getElementById('messages-container').innerHTML = `
                 <div class="text-center font-mono text-gray-600 text-[9px] mb-2 mt-1">
@@ -535,10 +562,8 @@
         }
 
         function closeChatMobile() {
-            if(window.innerWidth < 768) {
-                document.getElementById('sidebar').classList.remove('-translate-x-full');
-                document.getElementById('chat-area').classList.add('hidden');
-            }
+            // Slide out chat area
+            document.getElementById('chat-area').classList.add('translate-x-full');
         }
 
         function toggleEmoji() { document.getElementById('emoji-picker').classList.toggle('hidden'); }
