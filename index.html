@@ -14,7 +14,7 @@
             --theme: #8045FF;
             --theme-glow: rgba(128, 69, 255, 0.8);
             --theme-dark: #050508;
-            --theme-panel: rgba(10, 10, 15, 0.7);
+            --theme-panel: rgba(10, 10, 15, 0.85);
             --theme-border: rgba(128, 69, 255, 0.4);
         }
 
@@ -24,76 +24,31 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* === RESTORED BACKGROUND ANIMATIONS === */
-        #bg-layer {
-            position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-            background: radial-gradient(circle at center, #0a0514 0%, #050508 100%);
-        }
-
-        /* 1. Moving 3D Grid */
-        .grid-overlay {
-            position: absolute; bottom: -50%; left: -50%; width: 200%; height: 200%;
-            background-image: linear-gradient(rgba(128, 69, 255, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(128, 69, 255, 0.15) 1px, transparent 1px);
-            background-size: 50px 50px; transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px);
-            animation: gridMove 8s linear infinite;
-        }
-        @keyframes gridMove { 
-            0% { transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); } 
-            100% { transform: perspective(600px) rotateX(60deg) translateY(50px) translateZ(-200px); } 
-        }
-        
-        /* 2. Glowing Top-to-Bottom Scanline */
-        .scanline {
-            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
-            background: linear-gradient(to right, transparent, var(--theme), transparent);
-            box-shadow: 0 0 25px 5px var(--theme); opacity: 0.8;
-            animation: scanlineMove 4s linear infinite;
-        }
-        @keyframes scanlineMove { 
-            0% { top: -10px; opacity: 0; } 
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { top: 100vh; opacity: 0; } 
-        }
-
-        /* 3. Floating Glowing Orbs */
+        /* === BACKGROUND ANIMATIONS === */
+        #bg-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: radial-gradient(circle at center, #0a0514 0%, #050508 100%); }
+        .grid-overlay { position: absolute; bottom: -50%; left: -50%; width: 200%; height: 200%; background-image: linear-gradient(rgba(128, 69, 255, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(128, 69, 255, 0.15) 1px, transparent 1px); background-size: 50px 50px; transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); animation: gridMove 8s linear infinite; }
+        @keyframes gridMove { 0% { transform: perspective(600px) rotateX(60deg) translateY(0) translateZ(-200px); } 100% { transform: perspective(600px) rotateX(60deg) translateY(50px) translateZ(-200px); } }
+        .scanline { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(to right, transparent, var(--theme), transparent); box-shadow: 0 0 25px 5px var(--theme); opacity: 0.8; animation: scanlineMove 4s linear infinite; }
+        @keyframes scanlineMove { 0% { top: -10px; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100vh; opacity: 0; } }
         .glow-orb { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(128,69,255,0.3) 0%, transparent 70%); border-radius: 50%; }
         .orb-1 { top: -100px; left: -100px; animation: float1 10s ease-in-out infinite alternate; }
         .orb-2 { bottom: -150px; right: -100px; animation: float2 12s ease-in-out infinite alternate; }
         @keyframes float1 { 100% { transform: translate(100px, 100px) scale(1.2); } }
         @keyframes float2 { 100% { transform: translate(-100px, -100px) scale(1.1); } }
 
-        /* Text Animation */
         @keyframes textPulse { 0%, 100% { color: #fff; text-shadow: 0 0 5px rgba(255,255,255,0.2); } 50% { color: var(--theme); text-shadow: 0 0 20px var(--theme-glow); } }
         .animated-text { animation: textPulse 3s ease-in-out infinite; }
 
         /* === UI ELEMENTS === */
-        .cyber-card { 
-            background: var(--theme-panel); border: 1px solid var(--theme-border); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px)); 
-            box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(128,69,255,0.1); 
-        }
+        .cyber-card { background: var(--theme-panel); border: 1px solid var(--theme-border); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 25px, 100% 100%, 25px 100%, 0 calc(100% - 25px)); box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(128,69,255,0.1); }
         .cyber-input { background: rgba(0, 0, 0, 0.5); border: 1px solid var(--theme-border); color: #fff; transition: all 0.3s; }
         .cyber-input:focus { outline: none; border-color: var(--theme); box-shadow: 0 0 15px rgba(128, 69, 255, 0.4); }
         .cyber-btn { background: linear-gradient(90deg, #6020e0, var(--theme)); color: white; font-weight: 700; text-transform: uppercase; position: relative; overflow: hidden; border: none; transition: all 0.3s; cursor: pointer; }
         .cyber-btn:hover { box-shadow: 0 0 25px rgba(128, 69, 255, 0.8); transform: translateY(-1px); }
 
-        /* === PHONE WRAPPER (Responsive) === */
-        #phone-wrapper {
-            width: 100%; height: 100%;
-            position: relative; display: flex; flex-direction: column;
-            background: rgba(10, 10, 15, 0.6); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
-            border: 1px solid var(--theme-border);
-            overflow: hidden;
-        }
-        /* Desktop Phone Look */
-        @media (min-width: 768px) {
-            #phone-wrapper {
-                width: 420px; height: 85dvh; border-radius: 24px;
-                box-shadow: 0 0 50px rgba(0,0,0,0.9), 0 0 30px rgba(128,69,255,0.2);
-                margin: auto;
-            }
-        }
+        /* === FULL SCREEN APP WRAPPER === */
+        #app-wrapper { width: 100vw; height: 100dvh; position: relative; display: flex; flex-direction: column; background: transparent; overflow: hidden; }
+        @media (min-width: 768px) { #app-wrapper { max-width: 480px; height: 95dvh; border-radius: 24px; margin: auto; border: 1px solid var(--theme-border); box-shadow: 0 0 50px rgba(0,0,0,0.9), 0 0 30px rgba(128,69,255,0.2); background: rgba(5, 5, 8, 0.7); } }
 
         /* === CHAT UI === */
         .chat-sent { background: linear-gradient(135deg, var(--theme), #6020e0); border-radius: 12px 12px 0 12px; box-shadow: 0 4px 15px rgba(128, 69, 255, 0.2); }
@@ -105,6 +60,12 @@
         .reaction-popup span { cursor: pointer; font-size: 16px; transition: transform 0.2s; }
         .reaction-popup span:hover { transform: scale(1.3); }
 
+        /* === LIVE JSON TERMINAL === */
+        #json-terminal { position: absolute; bottom: 0; left: 0; width: 100%; height: 40%; background: rgba(0, 0, 0, 0.95); border-top: 1px solid #22c55e; z-index: 200; display: flex; flex-direction: column; transition: transform 0.3s ease; transform: translateY(100%); font-family: 'Share Tech Mono', monospace; }
+        #json-terminal.open { transform: translateY(0); }
+        .terminal-header { padding: 8px 12px; background: #111; border-bottom: 1px solid #222; display: flex; justify-content: space-between; color: #22c55e; font-size: 12px; }
+        .terminal-body { flex: 1; overflow-y: auto; padding: 10px; color: #22c55e; font-size: 10px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; }
+        
         /* === TOAST NOTIFICATION === */
         #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
         .toast { background: rgba(10, 10, 15, 0.95); border: 1px solid var(--theme); border-left: 4px solid var(--theme); color: #fff; padding: 12px 20px; border-radius: 8px; box-shadow: 0 0 20px rgba(128, 69, 255, 0.3); font-size: 13px; display: flex; align-items: center; gap: 10px; animation: slideDown 0.3s ease forwards; opacity: 0; transform: translateY(-20px); backdrop-filter: blur(10px); }
@@ -114,53 +75,44 @@
         @keyframes slideDown { to { opacity: 1; transform: translateY(0); } }
 
         /* === PREMIUM LEFT MENU === */
-        #settings-menu {
-            position: absolute; top: 0; left: -100%; width: 85%; height: 100%;
-            background: rgba(8, 8, 12, 0.95); border-right: 1px solid var(--theme); backdrop-filter: blur(20px);
-            z-index: 100; transition: left 0.3s ease-in-out;
-            display: flex; flex-direction: column; overflow-y: auto;
-            box-shadow: 10px 0 30px rgba(0,0,0,0.8);
-        }
+        #settings-menu { position: absolute; top: 0; left: -100%; width: 85%; height: 100%; background: rgba(8, 8, 12, 0.95); border-right: 1px solid var(--theme); backdrop-filter: blur(20px); z-index: 100; transition: left 0.3s ease-in-out; display: flex; flex-direction: column; overflow-y: auto; box-shadow: 10px 0 30px rgba(0,0,0,0.8); }
         #settings-menu.open { left: 0; }
         #menu-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); z-index: 90; display: none; }
         #menu-overlay.show { display: block; }
-
         .menu-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--theme-border); }
         .menu-logo { display: flex; align-items: center; gap: 10px; }
         .menu-logo-icon { width: 40px; height: 40px; background: rgba(128,69,255,0.1); border: 1px solid var(--theme); display: flex; justify-content: center; align-items: center; color: var(--theme); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
         .menu-title h2 { font-size: 18px; font-weight: 700; line-height: 1.1; }
         .menu-title p { font-size: 9px; color: var(--theme); letter-spacing: 1px; font-family: 'Share Tech Mono', monospace; }
-        
         .welcome-box { margin: 15px; padding: 20px; border: 1px dashed var(--theme-border); text-align: center; background: rgba(128,69,255,0.02); }
         .welcome-box h3 { font-size: 16px; font-weight: 700; margin-bottom: 5px; font-style: italic; }
         .welcome-box p { font-size: 11px; color: #888; margin-bottom: 15px; }
         .welcome-box button { width: 100%; padding: 10px; background: var(--theme); color: #fff; font-weight: 700; font-size: 12px; letter-spacing: 1px; transition: 0.3s; }
         .welcome-box button:hover { background: #6020e0; box-shadow: 0 0 15px var(--theme-glow); }
-
         .menu-search { margin: 0 15px 15px 15px; position: relative; }
         .menu-search input { width: 100%; background: #000; border: 1px solid #333; padding: 10px 10px 10px 35px; color: #fff; font-size: 12px; outline: none; }
         .menu-search input:focus { border-color: var(--theme); }
         .menu-search i { position: absolute; left: 12px; top: 12px; color: #666; font-size: 12px; }
-
         .menu-category { padding: 0 15px; margin-top: 15px; margin-bottom: 5px; display: flex; align-items: center; gap: 10px; }
         .menu-category span { font-size: 10px; color: #666; letter-spacing: 1px; font-family: 'Share Tech Mono', monospace; }
         .menu-category div { flex: 1; height: 1px; background: #222; }
-
         .menu-item { display: flex; flex-direction: column; padding: 12px 15px; cursor: pointer; transition: 0.2s; border-left: 2px solid transparent; }
         .menu-item-content { display: flex; align-items: center; width: 100%; }
         .menu-item:hover, .menu-item.active { background: rgba(128,69,255,0.1); border-left: 2px solid var(--theme); }
         .menu-item i.icon { width: 25px; color: var(--theme); font-size: 14px; }
         .menu-item span { font-size: 13px; font-weight: 500; }
         .menu-item .chevron { margin-left: auto; font-size: 10px; color: #666; transition: transform 0.3s; }
-        
         .server-stats { display: none; margin-top: 10px; margin-left: 25px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: #22c55e; line-height: 1.6; }
         .server-stats.show { display: block; animation: slideDown 0.2s ease; }
         .server-stats div { display: flex; justify-content: space-between; border-bottom: 1px dashed #222; padding: 2px 0; }
         .server-stats span { color: #fff; }
-
         .menu-footer { margin-top: auto; padding: 15px; border-top: 1px solid #222; text-align: center; }
         .menu-footer p { font-size: 9px; color: #555; letter-spacing: 2px; margin-bottom: 5px; }
         .menu-footer .brand { color: var(--theme); font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+
+        /* Unread Badge */
+        .unread-badge { background: #ef4444; color: white; font-size: 9px; font-weight: bold; padding: 2px 6px; border-radius: 10px; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } 70% { box-shadow: 0 0 0 6px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
     </style>
 </head>
 <body>
@@ -177,7 +129,6 @@
 
     <!-- ==================== AUTH SCREEN ==================== -->
     <div id="auth-screen" class="flex items-center justify-center h-full w-full px-4 relative z-10">
-        <!-- Boro Login Card -->
         <div class="cyber-card w-full max-w-md p-8 md:p-10">
             <div class="flex justify-between items-start mb-6">
                 <div class="w-12 h-12 border border-[var(--theme)] bg-black/50 flex items-center justify-center" style="clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);">
@@ -221,28 +172,38 @@
         </div>
     </div>
 
-    <!-- ==================== MAIN APP SCREEN (Phone Container) ==================== -->
+    <!-- ==================== MAIN APP SCREEN ==================== -->
     <div id="app-screen" class="hidden items-center justify-center h-full w-full relative z-10">
         
-        <!-- PHONE WRAPPER -->
-        <div id="phone-wrapper">
+        <!-- FULL SCREEN WRAPPER -->
+        <div id="app-wrapper">
             
             <!-- ===== SIDEBAR (Inbox) ===== -->
-            <div id="sidebar" class="absolute inset-0 w-full h-full flex flex-col z-20 transition-transform duration-300">
+            <div id="sidebar" class="absolute inset-0 w-full h-full flex flex-col z-20 transition-transform duration-300 bg-[#050508]/70 backdrop-blur-md">
                 
                 <!-- Header -->
                 <div class="p-3 border-b border-gray-800 flex justify-between items-center bg-black/40">
                     <h2 class="font-bold text-lg tracking-widest text-[var(--theme)] animated-text">FUNKOT</h2>
-                    <button onclick="openMenu()" class="w-9 h-9 flex items-center justify-center text-gray-300 hover:text-white border border-gray-700 hover:border-[var(--theme)] transition rounded bg-black/50 shadow-[0_0_10px_rgba(128,69,255,0.2)]">
-                        <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleTerminal()" class="w-9 h-9 flex items-center justify-center text-gray-300 hover:text-[#22c55e] border border-gray-700 hover:border-[#22c55e] transition rounded bg-black/50">
+                            <i class="fa-solid fa-terminal text-sm"></i>
+                        </button>
+                        <button onclick="openMenu()" class="w-9 h-9 flex items-center justify-center text-gray-300 hover:text-white border border-gray-700 hover:border-[var(--theme)] transition rounded bg-black/50 shadow-[0_0_10px_rgba(128,69,255,0.2)]">
+                            <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Search -->
-                <div class="p-2 border-b border-gray-800 bg-black/20">
+                <!-- Search & Shop -->
+                <div class="p-3 border-b border-gray-800 bg-black/20 space-y-2">
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-gray-500 text-[10px]"></i>
                         <input type="text" id="search-input" placeholder="Search ID..." oninput="searchUsers(this.value)" class="w-full bg-[#111] border border-gray-700 rounded pl-7 pr-2 py-2 text-xs font-mono focus:border-[var(--theme)] outline-none transition">
+                    </div>
+                    
+                    <div onclick="showToast('Shop feature coming soon!', 'success')" class="w-full bg-[var(--theme)]/10 border border-[var(--theme)]/50 hover:bg-[var(--theme)]/20 rounded p-2 flex items-center justify-center gap-2 cursor-pointer transition shadow-[0_0_10px_rgba(128,69,255,0.1)]">
+                        <i class="fa-solid fa-store text-[var(--theme)]"></i>
+                        <span class="text-xs font-bold text-white tracking-wider uppercase">FUNKOT SHOP</span>
                     </div>
                 </div>
 
@@ -269,6 +230,10 @@
                             <p class="text-[9px] text-[var(--theme)] font-mono" id="chat-status">Encrypted</p>
                         </div>
                     </div>
+                    <!-- Clear Chat Button -->
+                    <button onclick="clearChat()" class="text-gray-500 hover:text-red-500 transition px-2" title="Clear Chat">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
                 </div>
 
                 <!-- Messages -->
@@ -280,8 +245,13 @@
                     </div>
                 </div>
 
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="hidden px-4 py-1 text-[10px] text-[var(--theme)] font-mono animate-pulse">
+                    User is typing<span class="dots">...</span>
+                </div>
+
                 <!-- Input Area -->
-                <div id="input-area" class="p-2 bg-black/60 border-t border-gray-800 hidden relative">
+                <div id="input-area" class="p-2 bg-black/80 border-t border-gray-800 hidden relative">
                     <div id="recording-ui" class="hidden items-center justify-between bg-red-500/10 border border-red-500 p-2 rounded mb-1">
                         <div class="flex items-center gap-1 text-red-500 animate-pulse font-bold text-xs"><i class="fa-solid fa-circle text-[8px]"></i> Recording...</div>
                         <button onclick="stopRecording()" class="text-white bg-red-600 px-2 py-1 text-[10px] rounded">SEND</button>
@@ -295,7 +265,7 @@
                             <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
                         </label>
 
-                        <input type="text" id="message-input" placeholder="Type message..." class="flex-1 cyber-input px-3 py-2 text-xs rounded-lg">
+                        <input type="text" id="message-input" placeholder="Type message..." oninput="handleTyping()" class="flex-1 cyber-input px-3 py-2 text-xs rounded-lg">
                         
                         <button type="button" id="mic-btn" onclick="startRecording()" class="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-red-500 transition"><i class="fa-solid fa-microphone"></i></button>
                         
@@ -309,6 +279,18 @@
                         <span onclick="addEmoji('🔥')" class="cursor-pointer text-lg hover:scale-125 transition">🔥</span>
                         <span onclick="addEmoji('👍')" class="cursor-pointer text-lg hover:scale-125 transition">👍</span>
                     </div>
+                </div>
+            </div>
+
+            <!-- ===== LIVE JSON TERMINAL ===== -->
+            <div id="json-terminal">
+                <div class="terminal-header">
+                    <span><i class="fa-solid fa-code mr-1"></i> LIVE DATA STREAM</span>
+                    <button onclick="toggleTerminal()" class="text-red-500 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="terminal-body" id="terminal-output">
+                    [SYSTEM] Terminal Initialized...\n
+                    Waiting for events...
                 </div>
             </div>
 
@@ -384,7 +366,7 @@
                 </div>
             </div>
 
-        </div> <!-- End Phone Wrapper -->
+        </div> <!-- End App Wrapper -->
     </div>
 
     <script>
@@ -394,6 +376,8 @@
         let mediaRecorder;
         let audioChunks = [];
         let serverStatusInterval = null;
+        let typingTimeout = null;
+        let unreadCounts = {}; // { username: count }
 
         // === Toast ===
         function showToast(message, type = 'success') {
@@ -409,6 +393,18 @@
             }, 3000);
         }
 
+        // === Live JSON Terminal ===
+        function toggleTerminal() {
+            document.getElementById('json-terminal').classList.toggle('open');
+        }
+        function logToTerminal(data) {
+            const output = document.getElementById('terminal-output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.innerHTML += `\n[${timestamp}] ${JSON.stringify(data, null, 2)}`;
+            output.scrollTop = output.scrollHeight;
+        }
+        socket.on('liveLog', (data) => logToTerminal(data));
+
         // === UI ===
         function switchTab(tab) {
             document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
@@ -417,10 +413,7 @@
             document.getElementById('tab-register').className = tab === 'register' ? 'text-[var(--theme)] flex-1 py-3 font-bold uppercase text-sm border-b-2 border-[var(--theme)]' : 'text-gray-500 flex-1 py-3 font-bold uppercase text-sm border-b-2 border-transparent';
         }
 
-        function openMenu() {
-            document.getElementById('settings-menu').classList.add('open');
-            document.getElementById('menu-overlay').classList.add('show');
-        }
+        function openMenu() { document.getElementById('settings-menu').classList.add('open'); document.getElementById('menu-overlay').classList.add('show'); }
         function closeMenu() {
             document.getElementById('settings-menu').classList.remove('open');
             document.getElementById('menu-overlay').classList.remove('show');
@@ -434,14 +427,11 @@
             const statsDiv = document.getElementById('inline-server-stats');
             const chevron = element.querySelector('.chevron');
             if (statsDiv.classList.contains('show')) {
-                statsDiv.classList.remove('show');
-                chevron.style.transform = 'rotate(0deg)';
+                statsDiv.classList.remove('show'); chevron.style.transform = 'rotate(0deg)';
                 if(serverStatusInterval) { clearInterval(serverStatusInterval); serverStatusInterval = null; }
             } else {
-                statsDiv.classList.add('show');
-                chevron.style.transform = 'rotate(180deg)';
-                fetchServerStatus(); 
-                serverStatusInterval = setInterval(fetchServerStatus, 3000); 
+                statsDiv.classList.add('show'); chevron.style.transform = 'rotate(180deg)';
+                fetchServerStatus(); serverStatusInterval = setInterval(fetchServerStatus, 3000); 
             }
         }
 
@@ -487,9 +477,9 @@
         // === Settings ===
         async function editProfile() {
             closeMenu();
-            const newUsername = prompt("Enter new Username (or leave blank to keep current):", currentUser);
+            const newUsername = prompt("Enter new Username:", currentUser);
             if(newUsername === null) return; 
-            const bio = prompt("Enter Bio / Status:", "Available");
+            const bio = prompt("Enter Bio:", "Available");
             if(newUsername.trim() !== "" && bio !== null) {
                 const res = await fetch('/api/update-profile', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, newUsername, bio }) });
                 const data = await res.json();
@@ -502,16 +492,14 @@
 
         async function changePassword() {
             closeMenu();
-            const oldPass = prompt("Enter current password:");
-            if(!oldPass) return;
-            const newPass = prompt("Enter new password:");
-            if(!newPass) return;
+            const oldPass = prompt("Enter current password:"); if(!oldPass) return;
+            const newPass = prompt("Enter new password:"); if(!newPass) return;
             const res = await fetch('/api/change-password', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, oldPassword: oldPass, newPassword: newPass }) });
             const data = await res.json();
             if(res.ok) showToast(data.message, 'success'); else showToast(data.error, 'error');
         }
 
-        // === Users ===
+        // === Users & Search ===
         async function searchUsers(query) {
             const searchContainer = document.getElementById('search-results');
             const searchTitle = document.getElementById('search-title');
@@ -534,31 +522,51 @@
             const list = document.getElementById('user-list');
             const others = users.filter(u => u !== currentUser);
             if(others.length === 0) { list.innerHTML = '<p class="text-[10px] text-gray-600 px-3 py-2 font-mono">No active nodes.</p>'; return; }
-            list.innerHTML = others.map(user => `
-                <div onclick="selectUser('${user}')" class="flex items-center gap-2 p-2 hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition ${selectedUser === user ? 'bg-[var(--theme)]/20 border-[var(--theme)]' : ''}">
+            
+            list.innerHTML = others.map(user => {
+                const unread = unreadCounts[user] || 0;
+                const badge = unread > 0 ? `<span class="unread-badge">${unread}</span>` : '';
+                
+                return `
+                <div onclick="selectUser('${user}')" class="flex items-center gap-2 p-2 hover:bg-[var(--theme)]/20 cursor-pointer border-l-2 border-transparent hover:border-[var(--theme)] transition relative ${selectedUser === user ? 'bg-[var(--theme)]/20 border-[var(--theme)]' : ''}">
                     <div class="w-8 h-8 bg-[var(--theme)]/20 border border-[var(--theme)] rounded flex items-center justify-center font-bold text-white relative text-xs">
                         ${user.charAt(0).toUpperCase()}
                         <span class="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-green-500 border border-black rounded-full"></span>
                     </div>
                     <h3 class="text-xs font-bold">${user}</h3>
+                    ${badge}
                 </div>
-            `).join('');
+            `}).join('');
         });
 
-        // === Chat Logic (Slide Animation) ===
-        function selectUser(user) {
+        // === Chat Logic ===
+        async function selectUser(user) {
             selectedUser = user;
             document.getElementById('chat-with').innerText = user;
             document.getElementById('chat-avatar').innerText = user.charAt(0).toUpperCase();
             document.getElementById('empty-chat').classList.add('hidden');
             document.getElementById('input-area').classList.remove('hidden');
             
+            // Reset unread badge
+            unreadCounts[user] = 0;
+            socket.emit('updateUserList', Object.keys(onlineUsersList)); // Trigger re-render locally (mocking event)
+
+            // Slide in chat area
             document.getElementById('chat-area').classList.remove('translate-x-full');
+            document.getElementById('messages-container').innerHTML = `<div class="text-center font-mono text-gray-600 text-[9px] mb-2 mt-1"><span class="bg-[#1a1a24] px-2 py-0.5 border border-gray-700 rounded-full">LOADING SECURE HISTORY...</span></div>`;
             
-            document.getElementById('messages-container').innerHTML = `
-                <div class="text-center font-mono text-gray-600 text-[9px] mb-2 mt-1">
-                    <span class="bg-[#1a1a24] px-2 py-0.5 border border-gray-700 rounded-full">CONNECTION ESTABLISHED</span>
-                </div>`;
+            // Fetch Chat History
+            try {
+                const res = await fetch(`/api/messages?user1=${currentUser}&user2=${user}`);
+                const msgs = await res.json();
+                document.getElementById('messages-container').innerHTML = '';
+                
+                if(msgs.length === 0) {
+                    document.getElementById('messages-container').innerHTML = `<div class="text-center font-mono text-gray-600 text-[9px] mb-2 mt-1"><span class="bg-[#1a1a24] px-2 py-0.5 border border-gray-700 rounded-full">NO PREVIOUS HISTORY</span></div>`;
+                } else {
+                    msgs.forEach(msg => appendMessage(msg, msg.sender === currentUser));
+                }
+            } catch (err) { showToast('Failed to load history', 'error'); }
         }
 
         function closeChatMobile() {
@@ -568,13 +576,38 @@
         function toggleEmoji() { document.getElementById('emoji-picker').classList.toggle('hidden'); }
         function addEmoji(emoji) { document.getElementById('message-input').value += emoji; toggleEmoji(); }
 
+        // === Typing Indicator ===
+        function handleTyping() {
+            if (!selectedUser) return;
+            socket.emit('typing', { sender: currentUser, receiver: selectedUser });
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                socket.emit('stopTyping', { sender: currentUser, receiver: selectedUser });
+            }, 2000);
+        }
+
+        socket.on('userTyping', (user) => {
+            if (user === selectedUser) {
+                document.getElementById('typing-indicator').classList.remove('hidden');
+            }
+        });
+
+        socket.on('userStoppedTyping', (user) => {
+            if (user === selectedUser) {
+                document.getElementById('typing-indicator').classList.add('hidden');
+            }
+        });
+
+        // === Send Messages ===
         function sendMessage(e) {
             e.preventDefault();
             const input = document.getElementById('message-input');
             const text = input.value.trim();
             if (!text || !selectedUser) return;
+            
             socket.emit('sendMessage', { sender: currentUser, receiver: selectedUser, text: text, type: 'text' });
             input.value = '';
+            socket.emit('stopTyping', { sender: currentUser, receiver: selectedUser });
         }
 
         function handleImageUpload(e) {
@@ -618,9 +651,31 @@
             }
         }
 
+        async function clearChat() {
+            if (!selectedUser) return;
+            if (!confirm("Are you sure you want to clear all messages with " + selectedUser + "?")) return;
+
+            try {
+                const res = await fetch('/api/clear-chat', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ user1: currentUser, user2: selectedUser }) });
+                if (res.ok) {
+                    document.getElementById('messages-container').innerHTML = `<div class="text-center font-mono text-gray-600 text-[9px] mb-2 mt-1"><span class="bg-[#1a1a24] px-2 py-0.5 border border-gray-700 rounded-full">CHAT CLEARED</span></div>`;
+                    showToast('Chat cleared successfully', 'success');
+                }
+            } catch (err) { showToast('Failed to clear chat', 'error'); }
+        }
+
+        // === Receive Messages ===
         socket.on('receiveMessage', (msg) => {
-            if (msg.sender === selectedUser || msg.receiver === selectedUser) appendMessage(msg, msg.sender === currentUser);
+            if (msg.sender === selectedUser) {
+                appendMessage(msg, false);
+            } else {
+                // Increment unread count if not in active chat
+                unreadCounts[msg.sender] = (unreadCounts[msg.sender] || 0) + 1;
+                // Re-render user list to show badge
+                socket.emit('userConnected', currentUser); 
+            }
         });
+
         socket.on('messageSent', (msg) => appendMessage(msg, true));
 
         function appendMessage(msg, isSent) {
@@ -629,6 +684,13 @@
             const bubbleClass = isSent ? 'chat-sent text-white' : 'chat-rec text-gray-200';
             const time = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             
+            // Tick Marks Logic
+            let tickHtml = '';
+            if (isSent) {
+                if (msg.status === 'delivered') tickHtml = `<i class="fa-solid fa-check-double text-[8px] text-blue-300 ml-1"></i>`;
+                else tickHtml = `<i class="fa-solid fa-check text-[8px] text-gray-300 ml-1"></i>`;
+            }
+
             let contentHtml = '';
             if(msg.type === 'text') contentHtml = `<p class="text-xs font-mono leading-relaxed">${msg.text}</p>`;
             else if(msg.type === 'image') contentHtml = `<img src="${msg.mediaUrl}" class="chat-img" onclick="window.open(this.src)">`;
@@ -648,7 +710,10 @@
                     </div>
                     <div class="max-w-[75%] px-3 py-1.5 ${bubbleClass} relative">
                         ${contentHtml}
-                        <p class="text-[8px] text-right mt-0.5 opacity-60 font-mono">${time}</p>
+                        <div class="flex items-center justify-end mt-0.5">
+                            <p class="text-[8px] opacity-60 font-mono">${time}</p>
+                            ${tickHtml}
+                        </div>
                         ${reactionsHtml}
                     </div>
                 </div>
@@ -673,6 +738,10 @@
                 }
             }
         });
+
+        // Fix for onlineUsersList in selectUser
+        let onlineUsersList = [];
+        socket.on('updateUserList', (users) => { onlineUsersList = users; });
 
         window.onload = () => {
             const token = localStorage.getItem('token');
