@@ -7,8 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Unique Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <style>
         :root { 
@@ -30,33 +29,15 @@
             touch-action: pan-x pan-y; 
         }
 
-        /* === FLUID AURORA BACKGROUND ANIMATION (No Particles) === */
-        .aurora-bg {
-            position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-            background: radial-gradient(circle at center, #061410 0%, #020504 100%);
-        }
-        .aurora-blob {
-            position: absolute; width: 60vw; height: 60vw; border-radius: 50%;
-            filter: blur(80px); opacity: 0.4; mix-blend-mode: screen;
-            animation: floatBlob 20s infinite alternate ease-in-out;
-        }
-        .blob-1 { background: #15BFA0; top: -10%; left: -10%; animation-delay: 0s; }
-        .blob-2 { background: #0B5E50; bottom: -20%; right: -10%; animation-delay: -5s; }
-        .blob-3 { background: #11A68B; top: 40%; left: 30%; width: 40vw; height: 40vw; animation-duration: 25s; animation-delay: -10s; }
-
-        @keyframes floatBlob {
-            0% { transform: translate(0, 0) scale(1); }
-            33% { transform: translate(10vw, 15vh) scale(1.1); }
-            66% { transform: translate(-10vw, 5vh) scale(0.9); }
-            100% { transform: translate(5vw, -10vh) scale(1.2); }
-        }
+        /* 3D Cyberpunk Grid Background */
+        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at center, #061410 0%, #020504 100%); }
 
         /* Common UI */
         .glass-panel { background: var(--bg-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
         .input-field { background: rgba(0, 0, 0, 0.6); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; font-family: 'Outfit', sans-serif; }
         .input-field:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
-        .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 8px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Outfit', sans-serif; }
-        .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 15px var(--primary-glow); color: #fff; }
+        .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 8px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Outfit', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 20px var(--primary-glow); color: #fff; }
 
         /* Chat Bubbles */
         .chat-sent { background: var(--primary); color: #000; border-radius: 14px 14px 0 14px; box-shadow: 0 4px 15px rgba(21, 191, 160, 0.3); }
@@ -73,15 +54,48 @@
         .toast { background: var(--bg-card); border-left: 4px solid var(--primary); color: #fff; padding: 14px 20px; border-radius: 6px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: slideIn 0.3s ease; border: 1px solid var(--border); }
         .toast.error { border-left-color: #ef4444; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* === JIBON MODZ STYLE SIDEBAR DRAWER === */
+        #system-drawer {
+            position: fixed; top: 0; left: -100%; width: 320px; height: 100dvh;
+            background: rgba(5, 8, 7, 0.95); backdrop-filter: blur(25px);
+            border-right: 1px solid var(--primary); z-index: 999;
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; flex-direction: column; box-shadow: 10px 0 50px rgba(0,0,0,0.9);
+        }
+        #system-drawer.open { left: 0; }
+        
+        #drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); z-index: 998; display: none; }
+        #drawer-overlay.show { display: block; }
+
+        .drawer-header { padding: 20px; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .drawer-logo { display: flex; align-items: center; gap: 12px; }
+        .drawer-logo i { font-size: 24px; color: var(--primary); }
+        .drawer-title h2 { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; letter-spacing: 1px; color: #fff; }
+        .drawer-title p { font-size: 9px; color: var(--primary); letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+
+        .welcome-box { margin: 15px; padding: 15px; border: 1px dashed var(--border); background: rgba(21,191,160,0.05); text-align: center; }
+        .welcome-box h3 { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+        .welcome-box p { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+        
+        .metric-section { padding: 0 15px; margin-top: 15px; }
+        .metric-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .metric-header span { font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+        .metric-header div { flex: 1; height: 1px; background: var(--border); }
+        
+        .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 12px; }
+        .metric-row .label { color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+        .metric-row .value { font-family: monospace; font-weight: 700; color: var(--primary); text-shadow: 0 0 5px var(--primary-glow); }
+        
+        .json-console { margin: 15px; background: #000; border: 1px solid var(--border); padding: 10px; border-radius: 4px; font-family: monospace; font-size: 10px; color: #22c55e; max-height: 120px; overflow-y: auto; white-space: pre-wrap; }
+        
+        .drawer-footer { margin-top: auto; padding: 15px; border-top: 1px dashed var(--border); text-align: center; }
+        .drawer-footer p { font-size: 9px; color: #555; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; }
     </style>
 </head>
 <body>
-    <!-- Aurora Background -->
-    <div class="aurora-bg">
-        <div class="aurora-blob blob-1"></div>
-        <div class="aurora-blob blob-2"></div>
-        <div class="aurora-blob blob-3"></div>
-    </div>
+    <!-- 3D Cyberpunk Grid Background -->
+    <canvas id="bg-canvas"></canvas>
     
     <div id="toast-container"></div>
 
@@ -96,26 +110,27 @@
                         <path d="M50 35 L50 65 M35 50 L65 50" stroke-linecap="round" />
                     </svg>
                 </div>
-                <!-- Unique Font applied here -->
-                <h2 class="text-3xl font-bold tracking-widest text-white" style="font-family: 'Orbitron', sans-serif;">FUNKOT</h2>
-                <p class="text-xs text-[var(--primary)] mt-2 uppercase tracking-widest font-semibold">Secure Messenger</p>
+                <h2 class="text-4xl font-black tracking-widest text-white" style="font-family: 'Orbitron', sans-serif;">FUNKOT</h2>
+                <!-- Changed Text as requested -->
+                <p class="text-[10px] text-[var(--primary)] mt-2 uppercase tracking-widest font-bold">END - TO - END SECURE NETWORK</p>
             </div>
 
             <div class="flex border-b border-[var(--border)] mb-6 relative z-10">
-                <button id="tab-login" class="flex-1 pb-3 text-[var(--primary)] font-semibold text-sm transition border-b-2 border-[var(--primary)]" onclick="switchLoginTab('login')">Login</button>
-                <button id="tab-register" class="flex-1 pb-3 text-gray-500 font-semibold text-sm transition border-b-2 border-transparent" onclick="switchLoginTab('register')">Register</button>
+                <!-- CAPITAL TABS -->
+                <button id="tab-login" class="flex-1 pb-3 text-[var(--primary)] font-black text-sm tracking-widest transition border-b-2 border-[var(--primary)]" onclick="switchLoginTab('login')">LOGIN</button>
+                <button id="tab-register" class="flex-1 pb-3 text-gray-500 font-black text-sm tracking-widest transition border-b-2 border-transparent" onclick="switchLoginTab('register')">REGISTER</button>
             </div>
 
             <form id="form-login" class="space-y-4 relative z-10" onsubmit="handleLogin(event)">
                 <input type="text" id="login-username" placeholder="Username" required class="input-field">
                 <input type="password" id="login-password" placeholder="Password" required class="input-field">
-                <button type="submit" class="btn-primary w-full py-3 mt-2">Sign In</button>
+                <button type="submit" class="btn-primary w-full py-3 mt-2">SIGN IN</button>
             </form>
 
             <form id="form-register" class="space-y-4 hidden relative z-10" onsubmit="handleRegister(event)">
                 <input type="text" id="reg-username" placeholder="New Username" required class="input-field">
                 <input type="password" id="reg-password" placeholder="New Password" required class="input-field">
-                <button type="submit" class="btn-primary w-full py-3 mt-2">Create Account</button>
+                <button type="submit" class="btn-primary w-full py-3 mt-2">CREATE ACCOUNT</button>
             </form>
         </div>
     </div>
@@ -123,13 +138,12 @@
     <!-- ==================== MAIN APP SCREEN ==================== -->
     <div id="app-screen" class="hidden h-full w-full relative z-10 flex">
         
-        <!-- SIDEBAR (INBOX / RECENT CHATS) -->
+        <!-- SIDEBAR (INBOX) -->
         <div id="sidebar" class="w-full md:w-[350px] glass-panel flex flex-col h-full absolute md:relative z-30 transition-transform duration-300">
-            
-            <!-- Header -->
-            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-black/40 relative">
-                <button onclick="openMenuModal()" class="w-10 h-10 rounded-lg bg-black/40 border border-[var(--border)] flex items-center justify-center text-gray-400 hover:text-[var(--primary)] transition">
-                    <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-black/40 relative backdrop-blur-md">
+                <!-- 3-Dot triggers the Drawer now -->
+                <button onclick="toggleDrawer()" class="w-10 h-10 rounded-lg bg-black/40 border border-[var(--border)] flex items-center justify-center text-gray-400 hover:text-[var(--primary)] transition">
+                    <i class="fa-solid fa-bars text-lg"></i>
                 </button>
                 
                 <h2 class="font-bold text-lg text-white absolute left-1/2 -translate-x-1/2" style="font-family: 'Orbitron', sans-serif;">Inbox</h2>
@@ -141,21 +155,18 @@
             <div class="p-3 border-b border-[var(--border)] bg-black/20">
                 <div class="relative">
                     <i class="fa-solid fa-search absolute left-3 top-3.5 text-[var(--text-muted)] text-sm"></i>
-                    <input type="text" id="search-input" placeholder="Search username to start new chat..." oninput="searchUsers(this.value)" class="input-field pl-9 py-3 text-sm">
+                    <input type="text" id="search-input" placeholder="Search ID to message..." oninput="searchUsers(this.value)" class="input-field pl-9 py-3 text-sm">
                 </div>
             </div>
 
-            <!-- User List (Recent Chats by Default) -->
+            <!-- User List -->
             <div class="flex-1 overflow-y-auto">
-                <!-- Search Results (Shows up when typing) -->
                 <div class="px-4 py-3 text-[10px] font-bold text-[var(--primary)] uppercase tracking-widest mt-2 hidden" id="search-title">Search Results</div>
                 <div id="search-results" class="space-y-1 px-2 pb-4"></div>
 
-                <!-- Recent Chats (Always visible) -->
                 <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest" id="recent-title">Recent Chats</div>
                 <div id="recent-chats-list" class="space-y-1 px-2 pb-4"></div>
 
-                <!-- Online Users -->
                 <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mt-2">Active Now</div>
                 <div id="user-list" class="space-y-1 px-2 pb-4"></div>
             </div>
@@ -163,17 +174,14 @@
 
         <!-- MAIN CHAT AREA -->
         <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-black/30 backdrop-blur-sm absolute md:relative w-full z-20">
-            
-            <!-- Empty State -->
             <div id="empty-chat" class="flex-1 flex flex-col items-center justify-center h-full opacity-60">
                 <div class="w-24 h-24 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center mb-4 shadow-[0_0_30px_var(--primary-glow)] backdrop-blur-md">
-                    <i class="fa-solid fa-comments text-4xl text-[var(--primary)]"></i>
+                    <i class="fa-solid fa-satellite-dish text-4xl text-[var(--primary)] animate-pulse"></i>
                 </div>
                 <h2 class="text-xl font-bold text-white mb-2" style="font-family: 'Orbitron', sans-serif;">FUNKOT Web</h2>
-                <p class="text-sm text-gray-400">Select a chat to start messaging.</p>
+                <p class="text-sm text-gray-400">Select a secure connection to start.</p>
             </div>
 
-            <!-- Chat Header -->
             <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-black/60 z-10 shadow-sm backdrop-blur-md">
                 <div class="flex items-center gap-3">
                     <button onclick="closeChatMobile()" class="md:hidden text-gray-400 hover:text-white mr-1"><i class="fa-solid fa-arrow-left text-lg"></i></button>
@@ -186,47 +194,149 @@
                 <button onclick="clearChat()" class="text-gray-500 hover:text-red-500 transition p-2"><i class="fa-solid fa-trash-can"></i></button>
             </div>
 
-            <!-- Messages -->
-            <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3">
-                <!-- Messages here -->
-            </div>
+            <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
 
-            <!-- Input Area -->
             <div id="input-area" class="hidden p-3 bg-black/60 border-t border-[var(--border)]">
                 <form onsubmit="sendMessage(event)" class="flex gap-2 items-center">
-                    <input type="text" id="message-input" placeholder="Type message..." class="input-field flex-1 py-3 rounded-full px-5">
+                    <input type="text" id="message-input" placeholder="Type secure message..." class="input-field flex-1 py-3 rounded-full px-5">
                     <button type="submit" class="w-10 h-10 flex items-center justify-center bg-[var(--primary)] text-black rounded-full hover:bg-[var(--primary-hover)] shadow-[0_0_15px_var(--primary-glow)]"><i class="fa-solid fa-paper-plane text-sm"></i></button>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MENU MODAL ==================== -->
-    <div id="menu-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[999] hidden flex-col items-center justify-center p-6">
-        <div class="glass-panel w-full max-w-sm rounded-2xl p-6 relative border border-[var(--primary)] shadow-[0_0_30px_rgba(21,191,160,0.2)]">
-            <button onclick="closeMenuModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
-            <h2 class="text-xl font-bold text-[var(--primary)] mb-6 text-center" style="font-family: 'Orbitron', sans-serif;">MENU</h2>
-            
-            <div class="space-y-3">
-                <button onclick="alert('Settings coming soon!')" class="w-full text-left p-4 bg-black/40 border border-[var(--border)] rounded-lg hover:border-[var(--primary)] transition flex items-center gap-4">
-                    <i class="fa-solid fa-user-gear text-[var(--primary)]"></i> <span class="text-sm font-semibold">User Settings</span>
-                </button>
-                <button onclick="alert('Server is running smoothly.')" class="w-full text-left p-4 bg-black/40 border border-[var(--border)] rounded-lg hover:border-[var(--primary)] transition flex items-center gap-4">
-                    <i class="fa-solid fa-server text-[var(--primary)]"></i> <span class="text-sm font-semibold">Server Status</span>
-                </button>
-                <button onclick="logout()" class="w-full text-left p-4 bg-red-500/10 border border-red-500/30 rounded-lg hover:bg-red-500/20 transition flex items-center gap-4 text-red-500 mt-6">
-                    <i class="fa-solid fa-power-off"></i> <span class="text-sm font-semibold">Logout System</span>
-                </button>
+    <!-- ==================== SYSTEM DRAWER (JIBON MODZ STYLE) ==================== -->
+    <div id="drawer-overlay" onclick="toggleDrawer()"></div>
+    
+    <div id="system-drawer">
+        <div class="drawer-header">
+            <div class="drawer-logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div class="drawer-title">
+                    <h2>FUNKOT SYSTEM</h2>
+                    <p>CLIENT CONSOLE</p>
+                </div>
             </div>
+            <button onclick="toggleDrawer()" class="w-8 h-8 flex items-center justify-center border border-gray-600 text-gray-400 hover:text-white hover:border-[var(--primary)] transition"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="welcome-box">
+            <h3>WELCOME</h3>
+            <p>Connected as <span id="drawer-username" class="text-[var(--primary)] font-bold"></span></p>
+        </div>
+
+        <div class="metric-section">
+            <div class="metric-header"><span>SERVER METRICS</span><div></div></div>
+            
+            <div class="metric-row">
+                <div class="label"><i class="fa-solid fa-circle text-green-500 text-[8px]"></i> STATUS</div>
+                <div class="value text-green-500" id="sys-status">ONLINE</div>
+            </div>
+            <div class="metric-row">
+                <div class="label"><i class="fa-solid fa-bolt text-yellow-500"></i> PING</div>
+                <div class="value" id="sys-ping">-- ms</div>
+            </div>
+            <div class="metric-row">
+                <div class="label"><i class="fa-solid fa-chart-line text-blue-400"></i> TRAFFIC</div>
+                <div class="value" id="sys-traffic">-- Mbps</div>
+            </div>
+            <div class="metric-row">
+                <div class="label"><i class="fa-solid fa-memory text-purple-400"></i> RAM</div>
+                <div class="value" id="sys-ram">-- GB</div>
+            </div>
+            <div class="metric-row">
+                <div class="label"><i class="fa-solid fa-hard-drive text-orange-400"></i> STORAGE</div>
+                <div class="value" id="sys-storage">-- GB</div>
+            </div>
+        </div>
+
+        <div class="metric-section">
+            <div class="metric-header"><span>LIVE JSON DATA</span><div></div></div>
+            <div class="json-console" id="json-console">Waiting for data...</div>
+        </div>
+
+        <div class="drawer-footer">
+            <p>SECURE SESSION • ENCRYPTED</p>
+            <button onclick="logout()" class="w-full py-2 bg-red-500/10 border border-red-500/50 text-red-500 font-bold text-xs hover:bg-red-500 hover:text-white transition uppercase tracking-widest mt-2">
+                <i class="fa-solid fa-power-off mr-1"></i> DISCONNECT
+            </button>
         </div>
     </div>
 
     <!-- ==================== SCRIPTS ==================== -->
     <script>
+        // === 3D CYBERPUNK GRID ANIMATION ===
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let offset = 0;
+        let particles = [];
+        for(let i=0; i<50; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                speed: Math.random() * 2 + 1,
+                size: Math.random() * 2 + 1
+            });
+        }
+
+        function drawGrid() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw moving grid
+            ctx.strokeStyle = 'rgba(21, 191, 160, 0.15)';
+            ctx.lineWidth = 1;
+            const gridSize = 60;
+            
+            // Horizontal lines moving down
+            offset = (offset + 1) % gridSize;
+            for (let y = offset; y < height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            // Vertical lines
+            for (let x = 0; x < width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+
+            // Draw floating nodes
+            particles.forEach(p => {
+                p.y -= p.speed;
+                if(p.y < 0) { p.y = height; p.x = Math.random() * width; }
+                
+                ctx.fillStyle = 'rgba(21, 191, 160, 0.6)';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = 'rgba(21, 191, 160, 1)';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+
+            requestAnimationFrame(drawGrid);
+        }
+        drawGrid();
+
+
+        // === APP LOGIC ===
         const socket = io();
         let currentUser = null;
         let selectedUser = null;
-        let recentChats = []; // Stores users you have chatted with
+        let recentChats = [];
 
         function showToast(msg, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -237,22 +347,33 @@
             setTimeout(() => toast.remove(), 3000);
         }
 
-        // Menu Modal Logic
-        function openMenuModal() {
-            document.getElementById('menu-modal').classList.remove('hidden');
-            document.getElementById('menu-modal').classList.add('flex');
+        // Drawer Logic
+        function toggleDrawer() {
+            const drawer = document.getElementById('system-drawer');
+            const overlay = document.getElementById('drawer-overlay');
+            drawer.classList.toggle('open');
+            overlay.classList.toggle('show');
         }
-        function closeMenuModal() {
-            document.getElementById('menu-modal').classList.add('hidden');
-            document.getElementById('menu-modal').classList.remove('flex');
-        }
+
+        // Real-time Metrics
+        socket.on('systemMetrics', (data) => {
+            document.getElementById('sys-status').innerText = data.status;
+            document.getElementById('sys-ping').innerText = data.ping + ' ms';
+            document.getElementById('sys-traffic').innerText = data.traffic;
+            document.getElementById('sys-ram').innerText = data.ramStr;
+            document.getElementById('sys-storage').innerText = data.storage;
+            
+            // JSON Console
+            const jsonStr = JSON.stringify(data.json, null, 2);
+            document.getElementById('json-console').innerText = jsonStr;
+        });
 
         // Auth
         function switchLoginTab(tab) {
             document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
             document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
-            document.getElementById('tab-login').className = tab === 'login' ? 'flex-1 pb-3 text-[var(--primary)] font-semibold text-sm transition border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-semibold text-sm transition border-b-2 border-transparent';
-            document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 pb-3 text-[var(--primary)] font-semibold text-sm transition border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-semibold text-sm transition border-b-2 border-transparent';
+            document.getElementById('tab-login').className = tab === 'login' ? 'flex-1 pb-3 text-[var(--primary)] font-black text-sm tracking-widest transition border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-black text-sm tracking-widest transition border-b-2 border-transparent';
+            document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 pb-3 text-[var(--primary)] font-black text-sm tracking-widest transition border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-black text-sm tracking-widest transition border-b-2 border-transparent';
         }
 
         async function handleRegister(e) {
@@ -280,22 +401,18 @@
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
             document.getElementById('my-avatar').innerText = username.charAt(0).toUpperCase();
-            
-            // Fetch recent chats on load
+            document.getElementById('drawer-username').innerText = username;
             await fetchRecentChats();
-            
             socket.emit('userConnected', username);
         }
 
-        // === NEW: Fetch Recent Chats ===
+        // Fetch Recent Chats
         async function fetchRecentChats() {
             try {
                 const res = await fetch(`/api/recent-chats/${currentUser}`);
                 recentChats = await res.json();
                 renderRecentChats();
-            } catch (err) {
-                console.error("Failed to load recent chats");
-            }
+            } catch (err) {}
         }
 
         function renderRecentChats() {
@@ -304,7 +421,6 @@
                 list.innerHTML = '<p class="text-xs text-[var(--text-muted)] px-3 py-2">No recent chats.</p>';
                 return;
             }
-
             list.innerHTML = recentChats.map(chat => `
                 <div onclick="selectUser('${chat.username}')" class="flex flex-col p-3 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-transparent hover:border-[var(--border)]">
                     <div class="flex items-center gap-3">
@@ -358,7 +474,6 @@
             }
         }
 
-        // Online Users (Just for reference, main inbox is Recent Chats)
         socket.on('updateUserList', (users) => {
             const list = document.getElementById('user-list');
             const others = users.filter(u => u !== currentUser);
@@ -390,7 +505,6 @@
             document.getElementById('chat-header').classList.add('flex');
             document.getElementById('input-area').classList.remove('hidden');
             
-            // Hide search results when user is selected
             document.getElementById('search-input').value = '';
             document.getElementById('search-results').innerHTML = '';
             document.getElementById('search-title').classList.add('hidden');
@@ -401,7 +515,7 @@
                 document.getElementById('chat-area').classList.add('flex');
             }
 
-            document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">Loading chat...</span></div>`;
+            document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">Loading secure chat...</span></div>`;
             
             try {
                 const res = await fetch(`/api/messages?user1=${currentUser}&user2=${user}`);
@@ -409,7 +523,7 @@
                 document.getElementById('messages-container').innerHTML = '';
                 
                 if(msgs.length === 0) {
-                    document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">No previous messages.</span></div>`;
+                    document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">Channel opened. Say hi!</span></div>`;
                 } else {
                     msgs.forEach(msg => appendMessage(msg, msg.sender === currentUser));
                 }
@@ -424,7 +538,6 @@
             }
         }
 
-        // Send / Receive
         function sendMessage(e) {
             e.preventDefault();
             const input = document.getElementById('message-input');
@@ -441,26 +554,18 @@
             } else {
                 showToast(`New message from ${msg.sender}`);
             }
-            
-            // Add to recent chats if not there
             updateRecentChats(msg.sender, msg.text || 'New message');
         });
 
         socket.on('messageSent', (msg) => {
             appendMessage(msg, true);
-            // Add to recent chats
             updateRecentChats(msg.receiver, msg.text);
         });
 
         function updateRecentChats(username, lastMessage) {
             const existing = recentChats.find(c => c.username === username);
-            if(existing) {
-                existing.lastMessage = lastMessage;
-            } else {
-                recentChats.unshift({ username, lastMessage });
-            }
-            // Move to top
-            recentChats.sort((a,b) => b.username === selectedUser ? 1 : -1); 
+            if(existing) existing.lastMessage = lastMessage;
+            else recentChats.unshift({ username, lastMessage });
             renderRecentChats();
         }
 
@@ -492,4 +597,4 @@
         };
     </script>
 </body>
-</html>
+                    </html>
