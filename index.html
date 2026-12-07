@@ -10,13 +10,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
-        /* === TEAL THEME VARIABLES === */
+        /* === TEAL THEME === */
         :root { 
             --primary: #15BFA0; 
             --primary-hover: #11A68B;
-            --primary-glow: rgba(21, 191, 160, 0.3);
-            --bg-base: #080C0B; 
-            --bg-panel: #0F1614; 
+            --primary-glow: rgba(21, 191, 160, 0.4);
+            --bg-base: #050807; 
+            --bg-panel: rgba(15, 22, 20, 0.85); 
             --bg-card: #14201D;
             --border: #1C332D;
             --text-main: #ffffff;
@@ -30,20 +30,19 @@
             touch-action: pan-x pan-y; 
         }
 
-        /* Background Pattern */
-        .bg-pattern { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 0%, #0d1f1a 0%, var(--bg-base) 80%); }
-        .bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(21, 191, 160, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(21, 191, 160, 0.03) 1px, transparent 1px); background-size: 40px 40px; }
+        /* Canvas Background */
+        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 0%, #081412 0%, var(--bg-base) 100%); }
 
         /* Common UI */
-        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(12px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .input-field { background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); color: #fff; border-radius: 6px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; }
+        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(16px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .input-field { background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; }
         .input-field:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
-        .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 6px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 8px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 15px var(--primary-glow); color: #fff; }
 
         /* Chat Bubbles */
-        .chat-sent { background: var(--primary); color: #000; border-radius: 12px 12px 0 12px; }
-        .chat-rec { background: var(--bg-card); border: 1px solid var(--border); color: #fff; border-radius: 12px 12px 12px 0; }
+        .chat-sent { background: var(--primary); color: #000; border-radius: 14px 14px 0 14px; }
+        .chat-rec { background: var(--bg-card); border: 1px solid var(--border); color: #fff; border-radius: 14px 14px 14px 0; }
         .chat-img { max-width: 200px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; }
 
         /* Scrollbar */
@@ -58,26 +57,47 @@
         .toast.error { border-left-color: #ef4444; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
-        /* Hide Scrollbar for Clean Look */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Animated Symbol */
+        .pulse-symbol { animation: pulseGlow 2s infinite alternate; }
+        @keyframes pulseGlow {
+            0% { filter: drop-shadow(0 0 5px var(--primary)); transform: scale(1); }
+            100% { filter: drop-shadow(0 0 20px var(--primary)); transform: scale(1.05); }
+        }
+
+        /* 3-Dot Menu Dropdown */
+        #main-menu { position: absolute; top: 60px; left: 20px; width: 220px; background: var(--bg-panel); backdrop-filter: blur(20px); border: 1px solid var(--primary); border-radius: 12px; z-index: 100; display: none; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.8); overflow: hidden; }
+        #main-menu.open { display: flex; animation: slideDown 0.2s ease; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .menu-item { padding: 12px 16px; font-size: 13px; font-weight: 500; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.2s; border-bottom: 1px solid var(--border); }
+        .menu-item:hover { background: rgba(21, 191, 160, 0.1); color: var(--primary); }
+        .menu-item i { width: 16px; text-align: center; }
+
+        /* Modals */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal.open { display: flex; }
+        .modal-content { background: var(--bg-panel); border: 1px solid var(--primary); border-radius: 12px; width: 100%; max-width: 400px; padding: 24px; position: relative; box-shadow: 0 0 30px rgba(21,191,160,0.2); }
     </style>
 </head>
 <body>
-    <div class="bg-pattern"><div class="bg-grid"></div></div>
+    <canvas id="bg-canvas"></canvas>
     <div id="toast-container"></div>
 
     <!-- ==================== LOGIN SCREEN ==================== -->
-    <div id="login-screen" class="fixed inset-0 z-[999] flex items-center justify-center p-4">
-        <div class="glass-panel p-6 md:p-8 rounded-xl w-full max-w-[400px] relative overflow-hidden">
+    <div id="login-screen" class="fixed inset-0 z-[90] flex items-center justify-center p-4">
+        <div class="glass-panel p-8 rounded-2xl w-full max-w-[400px] relative overflow-hidden">
             <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent"></div>
             
             <div class="text-center mb-8">
-                <div class="w-16 h-16 mx-auto rounded bg-[var(--primary)] flex items-center justify-center mb-4 shadow-[0_0_20px_var(--primary-glow)]">
-                    <i class="fa-solid fa-comments text-2xl text-black"></i>
+                <!-- Animated Unique Symbol -->
+                <div class="w-20 h-20 mx-auto mb-4 pulse-symbol flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="w-full h-full text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="4">
+                        <path d="M50 10 L85 30 L85 70 L50 90 L15 70 L15 30 Z" stroke-linejoin="round" />
+                        <circle cx="50" cy="50" r="15" fill="var(--primary)" fill-opacity="0.2" />
+                        <path d="M50 35 L50 65 M35 50 L65 50" stroke-linecap="round" />
+                    </svg>
                 </div>
                 <h2 class="text-2xl font-bold tracking-wider text-white">FUNKOT</h2>
-                <p class="text-xs text-[var(--text-muted)] mt-1 uppercase tracking-widest">Messenger</p>
+                <p class="text-xs text-[var(--text-muted)] mt-1 uppercase tracking-widest">Secure Messenger</p>
             </div>
 
             <div class="flex border-b border-[var(--border)] mb-6">
@@ -103,22 +123,32 @@
     <div id="app-screen" class="hidden flex h-full w-full relative z-10">
         
         <!-- ===== SIDEBAR (INBOX) ===== -->
-        <div id="sidebar" class="w-full md:w-[350px] glass-panel border-r border-[var(--border)] flex flex-col h-full absolute md:relative z-20 transition-transform duration-300">
+        <div id="sidebar" class="w-full md:w-[350px] glass-panel border-r border-[var(--border)] flex flex-col h-full absolute md:relative z-30 transition-transform duration-300">
             
-            <!-- Header -->
-            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-[#0F1614]">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-[var(--primary)] flex items-center justify-center font-bold text-black border border-[#11A68B] shadow-[0_0_10px_var(--primary-glow)]" id="my-avatar">U</div>
-                    <h2 class="font-bold text-lg text-white">Chats</h2>
+            <!-- Header with 3-Dot Menu replacing Logo -->
+            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-[#0F1614]/80 relative">
+                <button onclick="toggleMainMenu()" class="w-10 h-10 rounded-lg bg-black/40 border border-[var(--border)] flex items-center justify-center text-gray-400 hover:text-[var(--primary)] hover:border-[var(--primary)] transition">
+                    <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
+                </button>
+                
+                <h2 class="font-bold text-lg text-white absolute left-1/2 -translate-x-1/2">Chats</h2>
+                
+                <div class="w-10 h-10 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)]" id="my-avatar">U</div>
+
+                <!-- 3-Dot Dropdown Menu -->
+                <div id="main-menu">
+                    <div class="menu-item" onclick="openModal('settings-modal')"><i class="fa-solid fa-user-gear"></i> User Settings</div>
+                    <div class="menu-item" onclick="openModal('json-modal')"><i class="fa-solid fa-code"></i> Live JSON Data</div>
+                    <div class="menu-item" onclick="openModal('status-modal')"><i class="fa-solid fa-server"></i> Server Status</div>
+                    <div class="menu-item text-red-500 hover:bg-red-500/10 hover:text-red-500" onclick="logout()"><i class="fa-solid fa-power-off"></i> Logout System</div>
                 </div>
-                <button onclick="logout()" class="text-gray-400 hover:text-red-500 transition p-2 rounded-lg bg-black/30 border border-[var(--border)]"><i class="fa-solid fa-power-off"></i></button>
             </div>
 
             <!-- Search -->
-            <div class="p-3 border-b border-[var(--border)] bg-[#0F1614]">
+            <div class="p-3 border-b border-[var(--border)] bg-[#0F1614]/50">
                 <div class="relative">
                     <i class="fa-solid fa-search absolute left-3 top-3 text-[var(--text-muted)] text-sm"></i>
-                    <input type="text" id="search-input" placeholder="Search users..." oninput="searchUsers(this.value)" class="input-field pl-9 py-2.5 text-sm">
+                    <input type="text" id="search-input" placeholder="Search by username..." oninput="searchUsers(this.value)" class="input-field pl-9 py-2.5 text-sm bg-black/50">
                 </div>
             </div>
 
@@ -133,22 +163,22 @@
         </div>
 
         <!-- ===== MAIN CHAT AREA ===== -->
-        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-[#080C0B]/80 backdrop-blur-md absolute md:relative w-full z-30 transition-transform duration-300 translate-x-full md:translate-x-0">
+        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-[#050807]/90 backdrop-blur-md absolute md:relative w-full z-20 transition-transform duration-300 translate-x-full md:translate-x-0">
             
             <!-- Empty State (Desktop) -->
             <div id="empty-chat" class="flex-1 flex flex-col items-center justify-center h-full opacity-50">
-                <div class="w-20 h-20 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center mb-4">
-                    <i class="fa-solid fa-comments text-3xl text-[var(--primary)]"></i>
+                <div class="w-24 h-24 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center mb-4 shadow-[0_0_30px_var(--primary-glow)]">
+                    <i class="fa-solid fa-comments text-4xl text-[var(--primary)]"></i>
                 </div>
-                <h2 class="text-xl font-bold text-white mb-2">Your Messages</h2>
-                <p class="text-sm text-gray-400">Select a user to start chatting</p>
+                <h2 class="text-xl font-bold text-white mb-2">FUNKOT Web</h2>
+                <p class="text-sm text-gray-400">Send and receive messages securely.</p>
             </div>
 
             <!-- Chat Header -->
-            <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-[#0F1614] z-10 shadow-sm">
+            <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-[#0F1614]/90 z-10 shadow-sm">
                 <div class="flex items-center gap-3">
                     <button onclick="closeChatMobile()" class="md:hidden text-gray-400 hover:text-white mr-1"><i class="fa-solid fa-arrow-left text-lg"></i></button>
-                    <div class="w-10 h-10 rounded-full bg-[var(--bg-card)] border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] text-sm" id="chat-avatar">?</div>
+                    <div class="w-10 h-10 rounded-full bg-[var(--bg-card)] border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] text-sm shadow-[0_0_10px_var(--primary-glow)]" id="chat-avatar">?</div>
                     <div>
                         <h2 class="font-bold text-white text-sm" id="chat-with">User</h2>
                         <p class="text-[10px] text-[var(--primary)] font-medium" id="chat-status">Online</p>
@@ -170,7 +200,7 @@
             </div>
 
             <!-- Input Area -->
-            <div id="input-area" class="hidden p-3 bg-[#0F1614] border-t border-[var(--border)] relative">
+            <div id="input-area" class="hidden p-3 bg-[#0F1614]/90 border-t border-[var(--border)] relative">
                 <!-- Recording UI -->
                 <div id="recording-ui" class="hidden items-center justify-between bg-red-500/10 border border-red-500/50 p-2 rounded-lg mb-2">
                     <div class="flex items-center gap-2 text-red-500 animate-pulse font-bold text-xs"><i class="fa-solid fa-circle text-[8px]"></i> Recording...</div>
@@ -178,22 +208,17 @@
                 </div>
 
                 <form onsubmit="sendMessage(event)" class="flex gap-2 items-center">
-                    <!-- Emoji -->
                     <button type="button" onclick="toggleEmoji()" class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--primary)] transition"><i class="fa-regular fa-face-smile text-xl"></i></button>
                     
-                    <!-- Image Upload -->
                     <label class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--primary)] cursor-pointer transition">
                         <i class="fa-solid fa-image text-lg"></i>
                         <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
                     </label>
 
-                    <!-- Text Input -->
                     <input type="text" id="message-input" placeholder="Type a message..." oninput="handleTyping()" class="input-field flex-1 py-2.5 rounded-full px-5 bg-black/40">
                     
-                    <!-- Voice -->
                     <button type="button" id="mic-btn" onclick="startRecording()" class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-500 transition"><i class="fa-solid fa-microphone text-lg"></i></button>
                     
-                    <!-- Send -->
                     <button type="submit" class="w-10 h-10 flex items-center justify-center bg-[var(--primary)] text-black rounded-full hover:bg-[var(--primary-hover)] hover:text-white transition shadow-[0_0_15px_var(--primary-glow)]"><i class="fa-solid fa-paper-plane text-sm"></i></button>
                 </form>
                 
@@ -209,8 +234,133 @@
         </div>
     </div>
 
+    <!-- ==================== MODALS ==================== -->
+    
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-white">User Settings</h3>
+                <button onclick="closeModal('settings-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-gray-400 mb-1 block">Username</label>
+                    <input type="text" id="set-username" readonly class="input-field bg-black/30 text-gray-500">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 mb-1 block">Current Password</label>
+                    <input type="password" id="set-old-pass" placeholder="Enter current password" class="input-field">
+                </div>
+                <div>
+                    <label class="text-xs text-gray-400 mb-1 block">New Password</label>
+                    <input type="password" id="set-new-pass" placeholder="Enter new password" class="input-field">
+                </div>
+                <button onclick="changePassword()" class="btn-primary w-full py-2">Update Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live JSON Modal -->
+    <div id="json-modal" class="modal">
+        <div class="modal-content max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-[var(--primary)]"><i class="fa-solid fa-code"></i> Live JSON Stream</h3>
+                <button onclick="closeModal('json-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="bg-black p-4 rounded border border-[var(--border)] h-64 overflow-y-auto font-mono text-xs text-green-400" id="json-console">
+                Waiting for events...
+            </div>
+        </div>
+    </div>
+
+    <!-- Server Status Modal -->
+    <div id="status-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-white">Server Status</h3>
+                <button onclick="closeModal('status-modal')" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3 font-mono text-sm text-[var(--primary)]">
+                <div class="flex justify-between border-b border-[var(--border)] pb-2"><span>Status:</span> <span>Online</span></div>
+                <div class="flex justify-between border-b border-[var(--border)] pb-2"><span>Ping:</span> <span id="stat-ping">--</span></div>
+                <div class="flex justify-between border-b border-[var(--border)] pb-2"><span>Memory:</span> <span id="stat-mem">--</span></div>
+                <div class="flex justify-between border-b border-[var(--border)] pb-2"><span>Online Users:</span> <span id="stat-users">--</span></div>
+            </div>
+            <button onclick="fetchStatus()" class="btn-primary w-full mt-6 py-2">Refresh Status</button>
+        </div>
+    </div>
+
     <!-- ==================== SCRIPTS ==================== -->
     <script>
+        // === OPTIMIZED CANVAS BACKGROUND ===
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5; // Slow movement
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(21, 191, 160, 0.3)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            let count = Math.floor((canvas.width * canvas.height) / 15000); // Optimized count
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(p => { p.update(); p.draw(); });
+            
+            // Draw lines between close particles
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 120) {
+                        ctx.strokeStyle = `rgba(21, 191, 160, ${1 - dist/120})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+        resizeCanvas();
+        animate();
+
+
+        // === APP LOGIC ===
         const socket = io();
         let currentUser = null;
         let selectedUser = null;
@@ -231,7 +381,57 @@
             setTimeout(() => toast.remove(), 3000);
         }
 
-        // Auth Tabs
+        // Menu & Modals
+        function toggleMainMenu() {
+            document.getElementById('main-menu').classList.toggle('open');
+        }
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('main-menu');
+            const btn = e.target.closest('button[onclick="toggleMainMenu()"]');
+            if (menu && !menu.contains(e.target) && !btn) menu.classList.remove('open');
+        });
+
+        function openModal(id) {
+            document.getElementById('main-menu').classList.remove('open');
+            document.getElementById(id).classList.add('open');
+            
+            if(id === 'settings-modal') document.getElementById('set-username').value = currentUser;
+            if(id === 'status-modal') fetchStatus();
+            if(id === 'json-modal') document.getElementById('json-console').innerHTML += '<br><span class="text-gray-500">--- Opened Console ---</span>';
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        async function fetchStatus() {
+            try {
+                const res = await fetch('/api/server-status');
+                const data = await res.json();
+                document.getElementById('stat-ping').innerText = data.ping;
+                document.getElementById('stat-mem').innerText = data.memory;
+                document.getElementById('stat-users').innerText = data.onlineUsers;
+            } catch (e) {}
+        }
+
+        async function changePassword() {
+            const oldPass = document.getElementById('set-old-pass').value;
+            const newPass = document.getElementById('set-new-pass').value;
+            if(!oldPass || !newPass) return showToast('Fill all fields', 'error');
+
+            const res = await fetch('/api/change-password', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: currentUser, oldPassword: oldPass, newPassword: newPass }) });
+            const data = await res.json();
+            if(res.ok) { showToast(data.message); closeModal('settings-modal'); } else showToast(data.error, 'error');
+        }
+
+        // Live JSON Log
+        socket.on('liveLog', (data) => {
+            const consoleBox = document.getElementById('json-console');
+            if(consoleBox) {
+                const time = new Date().toLocaleTimeString();
+                consoleBox.innerHTML += `<br>[${time}] ${JSON.stringify(data)}`;
+                consoleBox.scrollTop = consoleBox.scrollHeight;
+            }
+        });
+
+        // Auth
         function switchLoginTab(tab) {
             document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
             document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
@@ -239,7 +439,6 @@
             document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 pb-3 text-[var(--primary)] font-semibold text-sm transition border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-semibold text-sm transition border-b-2 border-transparent';
         }
 
-        // Auth Actions
         async function handleRegister(e) {
             e.preventDefault();
             const res = await fetch('/api/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: document.getElementById('reg-username').value, password: document.getElementById('reg-password').value })});
@@ -251,12 +450,10 @@
             e.preventDefault();
             const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: document.getElementById('login-username').value, password: document.getElementById('login-password').value })});
             const data = await res.json();
-            
             if(res.ok) {
-                localStorage.setItem('token', data.token); 
-                localStorage.setItem('username', data.username);
+                localStorage.setItem('token', data.token); localStorage.setItem('username', data.username);
                 currentUser = data.username;
-                showToast('Authentication Successful');
+                showToast('Login Successful');
                 setTimeout(() => initApp(data.username), 500);
             } else showToast(data.error, 'error');
         }
@@ -266,7 +463,6 @@
         function initApp(username) {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            
             document.getElementById('my-avatar').innerText = username.charAt(0).toUpperCase();
             socket.emit('userConnected', username);
         }
@@ -282,6 +478,11 @@
             const res = await fetch(`/api/search-users?q=${query}`);
             const users = await res.json();
             
+            if(users.filter(u => u.username !== currentUser).length === 0) {
+                searchContainer.innerHTML = '<p class="text-xs text-gray-500 px-3 py-2">No users found.</p>';
+                return;
+            }
+
             searchContainer.innerHTML = users.filter(u => u.username !== currentUser).map(user => `
                 <div onclick="selectUser('${user.username}')" class="flex items-center gap-3 p-2.5 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-transparent hover:border-[var(--border)]">
                     <div class="w-10 h-10 bg-[var(--bg-card)] rounded-full flex items-center justify-center font-bold text-[var(--primary)] border border-[var(--border)]">${user.username.charAt(0).toUpperCase()}</div>
@@ -330,23 +531,19 @@
             document.getElementById('chat-header').classList.add('flex');
             document.getElementById('input-area').classList.remove('hidden');
             
-            // Reset unread
             unreadCounts[user] = 0;
             if(onlineUsersList.length > 0) socket.emit('userConnected', currentUser); 
 
-            // Slide in chat area on mobile
             document.getElementById('chat-area').classList.remove('translate-x-full');
-            
             document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">Loading history...</span></div>`;
             
-            // Fetch History
             try {
                 const res = await fetch(`/api/messages?user1=${currentUser}&user2=${user}`);
                 const msgs = await res.json();
                 document.getElementById('messages-container').innerHTML = '';
                 
                 if(msgs.length === 0) {
-                    document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">No messages yet. Say hi!</span></div>`;
+                    document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">No previous messages.</span></div>`;
                 } else {
                     msgs.forEach(msg => appendMessage(msg, msg.sender === currentUser));
                 }
@@ -354,30 +551,21 @@
         }
 
         function closeChatMobile() {
-            if(window.innerWidth < 768) {
-                document.getElementById('chat-area').classList.add('translate-x-full');
-            }
+            if(window.innerWidth < 768) document.getElementById('chat-area').classList.add('translate-x-full');
         }
 
         function toggleEmoji() { document.getElementById('emoji-picker').classList.toggle('hidden'); }
         function addEmoji(emoji) { document.getElementById('message-input').value += emoji; toggleEmoji(); }
 
-        // Typing Indicator
+        // Typing
         function handleTyping() {
             if (!selectedUser) return;
             socket.emit('typing', { sender: currentUser, receiver: selectedUser });
             clearTimeout(typingTimeout);
-            typingTimeout = setTimeout(() => {
-                socket.emit('stopTyping', { sender: currentUser, receiver: selectedUser });
-            }, 2000);
+            typingTimeout = setTimeout(() => socket.emit('stopTyping', { sender: currentUser, receiver: selectedUser }), 2000);
         }
-
-        socket.on('userTyping', (user) => {
-            if (user === selectedUser) document.getElementById('typing-indicator').classList.remove('hidden');
-        });
-        socket.on('userStoppedTyping', (user) => {
-            if (user === selectedUser) document.getElementById('typing-indicator').classList.add('hidden');
-        });
+        socket.on('userTyping', (user) => { if (user === selectedUser) document.getElementById('typing-indicator').classList.remove('hidden'); });
+        socket.on('userStoppedTyping', (user) => { if (user === selectedUser) document.getElementById('typing-indicator').classList.add('hidden'); });
 
         // Send / Receive
         function sendMessage(e) {
@@ -478,7 +666,7 @@
             } catch (err) { showToast('Failed to clear chat', 'error'); }
         }
 
-        // Auto Login
+        // On Load
         window.onload = () => {
             const token = localStorage.getItem('token');
             const username = localStorage.getItem('username');
