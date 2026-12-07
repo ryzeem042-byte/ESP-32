@@ -5,6 +5,7 @@ const { Server } = require('socket.io');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto'); // কি জেনারেট করার জন্য
 
 require('dotenv').config();
 
@@ -22,11 +23,12 @@ mongoose.connect(MONGO_URI).then(() => console.log('✅ DB Connected')).catch(er
 
 const JWT_SECRET = 'super_secret_funkot_key_123';
 
-// === Schema ===
+// === Schemas ===
 const User = mongoose.model('User', new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    bio: { type: String, default: "Available" }
+    bio: { type: String, default: "Available" },
+    role: { type: String, default: "user" } // 'user' or 'developer'
 }, { timestamps: true }));
 
 const Message = mongoose.model('Message', new mongoose.Schema({
@@ -35,17 +37,39 @@ const Message = mongoose.model('Message', new mongoose.Schema({
     text: { type: String, default: '' },
     type: { type: String, enum: ['text', 'image', 'audio'], default: 'text' },
     mediaUrl: { type: String, default: '' },
-    status: { type: String, enum: ['sent', 'delivered'], default: 'sent' }, // New: Message Status
+    status: { type: String, enum: ['sent', 'delivered'], default: 'sent' },
     reactions: { type: Array, default: [] }
 }, { timestamps: true }));
 
-// === APIs ===
+// Auth System Schemas
+const AppSchema = new mongoose.Schema({
+    appName: { type: String, required: true, unique: true },
+    appSecret: { type: String, required: true },
+    version: { type: String, default: "1.0" },
+    owner: { type: String, required: true }
+});
+const AppModel = mongoose.model('App', AppSchema);
+
+const LicenseSchema = new mongoose.Schema({
+    appName: { type: String, required: true },
+    key: { type: String, required: true, unique: true },
+    hwid: { type: String, default: null },
+    durationDays: { type: Number, default: 30 },
+    expiresAt: { type: Date, default: null },
+    status: { type: String, enum: ['active', 'banned', 'unused'], default: 'unused' }
+}, { timestamps: true });
+const License = mongoose.model('License', LicenseSchema);
+
+
+// === Chat APIs ===
 app.post('/api/register', async (req, res) => {
     try {
         const { username, password } = req.body;
         if (await User.findOne({ username })) return res.status(400).json({ error: 'Username taken' });
         const hashedPassword = await bcrypt.hash(password, 10);
-        await new User({ username, password: hashedPassword }).save();
+        // First user is dev, others are users
+        const isFirstUser = (await User.countDocuments()) === 0;
+        await new User({ username, password: hashedPassword, role: isFirstUser ? 'developer' : 'user' }).save();
         res.status(201).json({ message: 'Account created' });
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
@@ -55,141 +79,82 @@ app.post('/api/login', async (req, res) => {
         const { username, password } = req.body;
         const user = await User.findOne({ username });
         if (!user || !(await bcrypt.compare(password, user.password))) return res.status(400).json({ error: 'Invalid credentials' });
-        const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '1d' });
-        res.json({ token, username: user.username, bio: user.bio });
+        const token = jwt.sign({ username: user.username, role: user.role }, JWT_SECRET, { expiresIn: '1d' });
+        res.json({ token, username: user.username, bio: user.bio, role: user.role });
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-app.post('/api/change-password', async (req, res) => {
+// ... (Keep the rest of the Chat APIs: change-password, update-profile, search-users, messages, clear-chat, server-status) ...
+
+// === Auth System APIs (Developer Side) ===
+app.post('/api/auth/create-app', async (req, res) => {
     try {
-        const { username, oldPassword, newPassword } = req.body;
-        const user = await User.findOne({ username });
-        if (!user || !(await bcrypt.compare(oldPassword, user.password))) return res.status(400).json({ error: 'Incorrect old password' });
-        user.password = await bcrypt.hash(newPassword, 10);
-        await user.save();
-        res.json({ message: 'Password updated successfully!' });
-    } catch (err) { res.status(500).json({ error: 'Server error' }); }
+        const { appName, owner } = req.body;
+        const appSecret = crypto.randomBytes(16).toString('hex');
+        await new AppModel({ appName, appSecret, owner }).save();
+        res.json({ message: 'App created!', appSecret });
+    } catch (err) { res.status(400).json({ error: 'App name might be taken.' }); }
 });
 
-app.post('/api/update-profile', async (req, res) => {
+app.post('/api/auth/generate-keys', async (req, res) => {
     try {
-        const { username, newUsername, bio } = req.body;
-        const user = await User.findOne({ username });
-        if (!user) return res.status(404).json({ error: 'User not found' });
-        if (newUsername && newUsername !== username) {
-            if (await User.findOne({ username: newUsername })) return res.status(400).json({ error: 'New username taken' });
-            user.username = newUsername;
+        const { appName, quantity, durationDays, owner } = req.body;
+        const keys = [];
+        for(let i=0; i<quantity; i++){
+            const key = `${appName.toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+            await new License({ appName, key, durationDays }).save();
+            keys.push(key);
         }
-        if (bio !== undefined) user.bio = bio;
-        await user.save();
-        res.json({ message: 'Profile updated!', newUsername: user.username });
+        res.json({ message: 'Keys generated!', keys });
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-app.get('/api/server-status', (req, res) => {
-    res.json({
-        status: 'Online',
-        uptime: process.uptime(),
-        ping: Math.floor(Math.random() * 20) + 10 + 'ms',
-        memory: (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2) + ' MB',
-        onlineUsers: Object.keys(onlineUsers).length,
-        activeConnections: io.engine.clientsCount
-    });
-});
-
-app.get('/api/search-users', async (req, res) => {
+app.get('/api/auth/keys/:appName', async (req, res) => {
     try {
-        const query = req.query.q;
-        if (!query) return res.json([]);
-        const users = await User.find({ username: { $regex: query, $options: 'i' } }).select('username bio -_id').limit(10);
-        res.json(users);
+        const keys = await License.find({ appName: req.params.appName }).sort({ createdAt: -1 });
+        res.json(keys);
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-// New: Get Chat History
-app.get('/api/messages', async (req, res) => {
+app.post('/api/auth/reset-hwid', async (req, res) => {
     try {
-        const { user1, user2 } = req.query;
-        const messages = await Message.find({
-            $or: [
-                { sender: user1, receiver: user2 },
-                { sender: user2, receiver: user1 }
-            ]
-        }).sort({ createdAt: 1 }); // Oldest first
-        res.json(messages);
+        const { key } = req.body;
+        await License.updateOne({ key }, { hwid: null, status: 'unused' });
+        res.json({ message: 'HWID Reset successful' });
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-// New: Clear Chat
-app.post('/api/clear-chat', async (req, res) => {
+// === CLIENT APP AUTHENTICATION API (For C++, Python, etc.) ===
+app.post('/api/auth/client-login', async (req, res) => {
     try {
-        const { user1, user2 } = req.body;
-        await Message.deleteMany({
-            $or: [
-                { sender: user1, receiver: user2 },
-                { sender: user2, receiver: user1 }
-            ]
-        });
-        res.json({ success: true, message: 'Chat cleared' });
-    } catch (err) { res.status(500).json({ error: 'Server error' }); }
-});
-
-
-// === Socket.io ===
-let onlineUsers = {}; 
-
-io.on('connection', (socket) => {
-    socket.on('userConnected', (username) => {
-        onlineUsers[username] = socket.id;
-        io.emit('updateUserList', Object.keys(onlineUsers));
-        io.emit('liveLog', { event: 'user_connected', user: username, onlineUsers: Object.keys(onlineUsers) });
-    });
-
-    socket.on('typing', (data) => {
-        const receiverSocketId = onlineUsers[data.receiver];
-        if (receiverSocketId) io.to(receiverSocketId).emit('userTyping', data.sender);
-    });
-
-    socket.on('stopTyping', (data) => {
-        const receiverSocketId = onlineUsers[data.receiver];
-        if (receiverSocketId) io.to(receiverSocketId).emit('userStoppedTyping', data.sender);
-    });
-
-    socket.on('sendMessage', async (data) => {
-        const isReceiverOnline = !!onlineUsers[data.receiver];
-        const newMsg = new Message({ ...data, status: isReceiverOnline ? 'delivered' : 'sent' });
-        await newMsg.save();
+        const { appName, key, hwid } = req.body;
         
-        io.emit('liveLog', { event: 'message_sent', data: newMsg });
+        const license = await License.findOne({ appName, key });
+        if (!license) return res.status(404).json({ status: "error", message: "Invalid License Key" });
+        if (license.status === 'banned') return res.status(403).json({ status: "error", message: "This key is banned" });
 
-        const receiverSocketId = onlineUsers[data.receiver];
-        if (receiverSocketId) io.to(receiverSocketId).emit('receiveMessage', newMsg);
-        socket.emit('messageSent', newMsg);
-    });
-
-    socket.on('addReaction', async (data) => {
-        const msg = await Message.findById(data.messageId);
-        if (msg) {
-            msg.reactions = msg.reactions.filter(r => r.user !== data.username);
-            if (data.emoji) msg.reactions.push({ user: data.username, emoji: data.emoji });
-            await msg.save();
-            io.emit('reactionUpdated', { messageId: msg._id, reactions: msg.reactions });
+        // HWID Logic
+        if (license.hwid === null) {
+            // First time use, lock to HWID
+            license.hwid = hwid;
+            license.status = 'active';
+            license.expiresAt = new Date(Date.now() + license.durationDays * 24 * 60 * 60 * 1000);
+            await license.save();
+        } else if (license.hwid !== hwid) {
+            return res.status(403).json({ status: "error", message: "HWID Mismatch. Key is locked to another PC." });
         }
-    });
 
-    socket.on('disconnect', () => {
-        let disconnectedUser = null;
-        for (let user in onlineUsers) {
-            if (onlineUsers[user] === socket.id) {
-                disconnectedUser = user;
-                delete onlineUsers[user];
-                break;
-            }
+        // Expiry check
+        if (license.expiresAt && new Date() > license.expiresAt) {
+            return res.status(403).json({ status: "error", message: "License expired" });
         }
-        io.emit('updateUserList', Object.keys(onlineUsers));
-        if(disconnectedUser) io.emit('liveLog', { event: 'user_disconnected', user: disconnectedUser });
-    });
+
+        res.json({ status: "success", message: "Authenticated!", expiresAt: license.expiresAt });
+    } catch (err) { res.status(500).json({ status: "error", message: "Server error" }); }
 });
+
+
+// ... (Keep Socket.io logic) ...
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log(`🚀 FUNKOT SERVER on port ${PORT}`));
