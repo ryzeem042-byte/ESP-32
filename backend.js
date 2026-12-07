@@ -27,8 +27,8 @@ const User = mongoose.model('User', new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true },
     bio: { type: String, default: "Available" },
-    ownerId: { type: String, unique: true }, // KeyAuth Style Owner ID
-    role: { type: String, default: "developer" } // Default dev for this app
+    ownerId: { type: String, unique: true, sparse: true }, 
+    role: { type: String, default: "developer" } 
 }, { timestamps: true }));
 
 const Message = mongoose.model('Message', new mongoose.Schema({
@@ -70,6 +70,13 @@ app.post('/api/login', async (req, res) => {
         const { username, password } = req.body;
         const user = await User.findOne({ username });
         if (!user || !(await bcrypt.compare(password, user.password))) return res.status(400).json({ error: 'Invalid credentials' });
+        
+        // Fallback: If old account doesn't have ownerId, create one now
+        if (!user.ownerId) {
+            user.ownerId = 'OWNER-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+            await user.save();
+        }
+
         const token = jwt.sign({ username: user.username, ownerId: user.ownerId }, JWT_SECRET, { expiresIn: '1d' });
         res.json({ token, username: user.username, ownerId: user.ownerId });
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
@@ -86,10 +93,15 @@ app.get('/api/auth/apps/:ownerId', async (req, res) => {
 app.post('/api/auth/create-app', async (req, res) => {
     try {
         const { appName, ownerId } = req.body;
+        if (!ownerId) return res.status(400).json({ error: 'Owner ID missing. Please re-login.' });
+        
         const appSecret = crypto.randomBytes(16).toString('hex');
         const newApp = await new AppModel({ appName, appSecret, ownerId }).save();
         res.json({ message: 'App created!', app: newApp });
-    } catch (err) { res.status(400).json({ error: 'App name might be taken.' }); }
+    } catch (err) { 
+        console.log(err);
+        res.status(400).json({ error: 'App name already taken.' }); 
+    }
 });
 
 app.post('/api/auth/generate-keys', async (req, res) => {
@@ -127,12 +139,12 @@ app.post('/api/auth/delete-key', async (req, res) => {
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-// === CLIENT APP AUTHENTICATION (For EXE / C++) ===
+// === CLIENT APP AUTHENTICATION ===
 app.post('/api/auth/client-login', async (req, res) => {
     try {
         const { appName, key, hwid } = req.body;
-        
         const license = await License.findOne({ appName, key });
+        
         if (!license) return res.status(404).json({ status: "error", message: "Invalid License Key" });
         if (license.status === 'banned') return res.status(403).json({ status: "error", message: "This key is banned" });
 
@@ -153,10 +165,10 @@ app.post('/api/auth/client-login', async (req, res) => {
     } catch (err) { res.status(500).json({ status: "error", message: "Server error" }); }
 });
 
-// Socket.io (Keep as is for chat)
+// Socket.io
 io.on('connection', (socket) => {
     socket.on('userConnected', (username) => { io.emit('updateUserList', [username]); });
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`🚀 FUNKOT SERVER on port ${PORT}`));
+server.listen(PORT, () => console.log(`🚀 SERVER on port ${PORT}`));
