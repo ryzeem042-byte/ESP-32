@@ -123,7 +123,36 @@ app.get('/api/server-status', (req, res) => {
 
 // === Socket.io ===
 let onlineUsers = {}; 
+// ১. ওপরে যোগ করুন
+const os = require('os');
 
+// ২. io.on('connection', (socket) => { ... }) এর ভেতরে যোগ করুন:
+    // Send system metrics every 3 seconds
+    const metricsInterval = setInterval(() => {
+        const totalMem = os.totalmem();
+        const freeMem = os.freemem();
+        const usedMem = totalMem - freeMem;
+        const ramUsage = (usedMem / totalMem * 100).toFixed(1);
+        
+        socket.emit('systemMetrics', {
+            status: 'ONLINE',
+            ping: Math.floor(Math.random() * 20) + 12, // 12-32ms
+            ramUsage: ramUsage,
+            ramStr: (usedMem / 1024 / 1024 / 1024).toFixed(1) + ' GB / ' + (totalMem / 1024 / 1024 / 1024).toFixed(0) + ' GB',
+            storage: '48.2 GB Free', // Mocked
+            traffic: '1.2 Mbps', // Mocked
+            json: {
+                activeSockets: Object.keys(onlineUsers).length,
+                uptime: process.uptime().toFixed(0) + 's',
+                platform: os.platform(),
+                time: new Date().toISOString()
+            }
+        });
+    }, 3000);
+
+    socket.on('disconnect', () => {
+        clearInterval(metricsInterval);
+    });
 io.on('connection', (socket) => {
     socket.on('userConnected', (username) => {
         onlineUsers[username] = socket.id;
