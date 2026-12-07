@@ -7,16 +7,17 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Unique Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <style>
         :root { 
             --primary: #15BFA0; 
             --primary-hover: #11A68B;
-            --primary-glow: rgba(21, 191, 160, 0.8);
+            --primary-glow: rgba(21, 191, 160, 0.6);
             --bg-base: #020504; 
-            --bg-panel: rgba(8, 15, 13, 0.7); 
-            --bg-card: rgba(20, 32, 29, 0.9);
+            --bg-panel: rgba(8, 15, 13, 0.85); 
+            --bg-card: rgba(20, 32, 29, 0.95);
             --border: #1C332D;
             --text-main: #ffffff;
             --text-muted: #8B9E99;
@@ -24,25 +25,42 @@
 
         html, body { 
             height: 100dvh; width: 100vw; overflow: hidden; margin: 0; padding: 0; 
-            font-family: 'Inter', sans-serif; 
+            font-family: 'Outfit', sans-serif; 
             background-color: var(--bg-base); color: var(--text-main); 
             touch-action: pan-x pan-y; 
         }
 
-        /* Canvas Background */
-        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        /* === FLUID AURORA BACKGROUND ANIMATION (No Particles) === */
+        .aurora-bg {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+            background: radial-gradient(circle at center, #061410 0%, #020504 100%);
+        }
+        .aurora-blob {
+            position: absolute; width: 60vw; height: 60vw; border-radius: 50%;
+            filter: blur(80px); opacity: 0.4; mix-blend-mode: screen;
+            animation: floatBlob 20s infinite alternate ease-in-out;
+        }
+        .blob-1 { background: #15BFA0; top: -10%; left: -10%; animation-delay: 0s; }
+        .blob-2 { background: #0B5E50; bottom: -20%; right: -10%; animation-delay: -5s; }
+        .blob-3 { background: #11A68B; top: 40%; left: 30%; width: 40vw; height: 40vw; animation-duration: 25s; animation-delay: -10s; }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(10vw, 15vh) scale(1.1); }
+            66% { transform: translate(-10vw, 5vh) scale(0.9); }
+            100% { transform: translate(5vw, -10vh) scale(1.2); }
+        }
 
         /* Common UI */
-        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border); }
-        .input-field { background: rgba(0, 0, 0, 0.6); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; }
+        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+        .input-field { background: rgba(0, 0, 0, 0.6); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; font-family: 'Outfit', sans-serif; }
         .input-field:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
-        .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 8px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 8px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Outfit', sans-serif; }
         .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 15px var(--primary-glow); color: #fff; }
 
         /* Chat Bubbles */
         .chat-sent { background: var(--primary); color: #000; border-radius: 14px 14px 0 14px; box-shadow: 0 4px 15px rgba(21, 191, 160, 0.3); }
         .chat-rec { background: var(--bg-card); border: 1px solid var(--border); color: #fff; border-radius: 14px 14px 14px 0; backdrop-filter: blur(10px); }
-        .chat-img { max-width: 200px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; }
 
         /* Scrollbar */
         ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -58,16 +76,19 @@
     </style>
 </head>
 <body>
-    <canvas id="bg-canvas"></canvas>
+    <!-- Aurora Background -->
+    <div class="aurora-bg">
+        <div class="aurora-blob blob-1"></div>
+        <div class="aurora-blob blob-2"></div>
+        <div class="aurora-blob blob-3"></div>
+    </div>
     
     <div id="toast-container"></div>
 
     <!-- ==================== LOGIN SCREEN ==================== -->
     <div id="login-screen" class="fixed inset-0 z-[90] flex items-center justify-center p-4">
-        <div class="glass-panel p-8 rounded-2xl w-full max-w-[400px] relative overflow-hidden shadow-2xl">
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent"></div>
-            
-            <div class="text-center mb-8">
+        <div class="glass-panel p-8 rounded-2xl w-full max-w-[400px] relative overflow-hidden">
+            <div class="text-center mb-8 relative z-10">
                 <div class="w-20 h-20 mx-auto mb-4 flex items-center justify-center drop-shadow-[0_0_15px_var(--primary-glow)] animate-pulse">
                     <svg viewBox="0 0 100 100" class="w-full h-full text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="4">
                         <path d="M50 10 L85 30 L85 70 L50 90 L15 70 L15 30 Z" stroke-linejoin="round" />
@@ -75,8 +96,9 @@
                         <path d="M50 35 L50 65 M35 50 L65 50" stroke-linecap="round" />
                     </svg>
                 </div>
-                <h2 class="text-2xl font-bold tracking-wider text-white">FUNKOT</h2>
-                <p class="text-xs text-[var(--text-muted)] mt-1 uppercase tracking-widest">Secure Messenger</p>
+                <!-- Unique Font applied here -->
+                <h2 class="text-3xl font-bold tracking-widest text-white" style="font-family: 'Orbitron', sans-serif;">FUNKOT</h2>
+                <p class="text-xs text-[var(--primary)] mt-2 uppercase tracking-widest font-semibold">Secure Messenger</p>
             </div>
 
             <div class="flex border-b border-[var(--border)] mb-6 relative z-10">
@@ -101,53 +123,58 @@
     <!-- ==================== MAIN APP SCREEN ==================== -->
     <div id="app-screen" class="hidden h-full w-full relative z-10 flex">
         
-        <!-- SIDEBAR (INBOX) - Visible on Mobile by default -->
+        <!-- SIDEBAR (INBOX / RECENT CHATS) -->
         <div id="sidebar" class="w-full md:w-[350px] glass-panel flex flex-col h-full absolute md:relative z-30 transition-transform duration-300">
             
             <!-- Header -->
-            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-[#0F1614]/80 relative backdrop-blur-md">
-                <!-- 3-Dot Button triggers Modal -->
+            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-black/40 relative">
                 <button onclick="openMenuModal()" class="w-10 h-10 rounded-lg bg-black/40 border border-[var(--border)] flex items-center justify-center text-gray-400 hover:text-[var(--primary)] transition">
                     <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
                 </button>
                 
-                <h2 class="font-bold text-lg text-white absolute left-1/2 -translate-x-1/2">Chats</h2>
+                <h2 class="font-bold text-lg text-white absolute left-1/2 -translate-x-1/2" style="font-family: 'Orbitron', sans-serif;">Inbox</h2>
                 
                 <div class="w-10 h-10 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] shadow-[0_0_10px_var(--primary-glow)]" id="my-avatar">U</div>
             </div>
 
             <!-- Search -->
-            <div class="p-3 border-b border-[var(--border)] bg-[#0F1614]/50">
+            <div class="p-3 border-b border-[var(--border)] bg-black/20">
                 <div class="relative">
                     <i class="fa-solid fa-search absolute left-3 top-3.5 text-[var(--text-muted)] text-sm"></i>
-                    <input type="text" id="search-input" placeholder="Search by username..." oninput="searchUsers(this.value)" class="input-field pl-9 py-3 text-sm">
+                    <input type="text" id="search-input" placeholder="Search username to start new chat..." oninput="searchUsers(this.value)" class="input-field pl-9 py-3 text-sm">
                 </div>
             </div>
 
-            <!-- User List -->
+            <!-- User List (Recent Chats by Default) -->
             <div class="flex-1 overflow-y-auto">
-                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Active Now</div>
-                <div id="user-list" class="space-y-1 px-2 pb-4"></div>
-                
-                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mt-2 hidden border-t border-[var(--border)]" id="search-title">Search Results</div>
+                <!-- Search Results (Shows up when typing) -->
+                <div class="px-4 py-3 text-[10px] font-bold text-[var(--primary)] uppercase tracking-widest mt-2 hidden" id="search-title">Search Results</div>
                 <div id="search-results" class="space-y-1 px-2 pb-4"></div>
+
+                <!-- Recent Chats (Always visible) -->
+                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest" id="recent-title">Recent Chats</div>
+                <div id="recent-chats-list" class="space-y-1 px-2 pb-4"></div>
+
+                <!-- Online Users -->
+                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mt-2">Active Now</div>
+                <div id="user-list" class="space-y-1 px-2 pb-4"></div>
             </div>
         </div>
 
-        <!-- MAIN CHAT AREA - Hidden on Mobile until user is selected -->
-        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-[#050807]/60 backdrop-blur-sm absolute md:relative w-full z-20">
+        <!-- MAIN CHAT AREA -->
+        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-black/30 backdrop-blur-sm absolute md:relative w-full z-20">
             
             <!-- Empty State -->
-            <div id="empty-chat" class="flex-1 flex flex-col items-center justify-center h-full opacity-50 relative z-10">
+            <div id="empty-chat" class="flex-1 flex flex-col items-center justify-center h-full opacity-60">
                 <div class="w-24 h-24 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center mb-4 shadow-[0_0_30px_var(--primary-glow)] backdrop-blur-md">
                     <i class="fa-solid fa-comments text-4xl text-[var(--primary)]"></i>
                 </div>
-                <h2 class="text-xl font-bold text-white mb-2">FUNKOT Web</h2>
-                <p class="text-sm text-gray-400">Send and receive messages securely.</p>
+                <h2 class="text-xl font-bold text-white mb-2" style="font-family: 'Orbitron', sans-serif;">FUNKOT Web</h2>
+                <p class="text-sm text-gray-400">Select a chat to start messaging.</p>
             </div>
 
             <!-- Chat Header -->
-            <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-[#0F1614]/90 z-10 shadow-sm backdrop-blur-md">
+            <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-black/60 z-10 shadow-sm backdrop-blur-md">
                 <div class="flex items-center gap-3">
                     <button onclick="closeChatMobile()" class="md:hidden text-gray-400 hover:text-white mr-1"><i class="fa-solid fa-arrow-left text-lg"></i></button>
                     <div class="w-10 h-10 rounded-full bg-[var(--bg-card)] border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] text-sm" id="chat-avatar">?</div>
@@ -160,49 +187,29 @@
             </div>
 
             <!-- Messages -->
-            <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 relative z-10">
+            <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3">
                 <!-- Messages here -->
             </div>
 
-            <!-- Typing -->
-            <div id="typing-indicator" class="hidden px-6 py-1 text-[11px] text-[var(--primary)] font-medium animate-pulse relative z-10">Typing...</div>
-
             <!-- Input Area -->
-            <div id="input-area" class="hidden p-3 bg-[#0F1614]/90 border-t border-[var(--border)] relative z-10 backdrop-blur-md">
+            <div id="input-area" class="hidden p-3 bg-black/60 border-t border-[var(--border)]">
                 <form onsubmit="sendMessage(event)" class="flex gap-2 items-center">
-                    <button type="button" onclick="toggleEmoji()" class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--primary)] transition"><i class="fa-regular fa-face-smile text-xl"></i></button>
-                    <label class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--primary)] cursor-pointer transition">
-                        <i class="fa-solid fa-image text-lg"></i>
-                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
-                    </label>
-                    <input type="text" id="message-input" placeholder="Type message..." oninput="handleTyping()" class="input-field flex-1 py-3 rounded-full px-5">
-                    <button type="button" id="mic-btn" onclick="startRecording()" class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-500 transition"><i class="fa-solid fa-microphone text-lg"></i></button>
+                    <input type="text" id="message-input" placeholder="Type message..." class="input-field flex-1 py-3 rounded-full px-5">
                     <button type="submit" class="w-10 h-10 flex items-center justify-center bg-[var(--primary)] text-black rounded-full hover:bg-[var(--primary-hover)] shadow-[0_0_15px_var(--primary-glow)]"><i class="fa-solid fa-paper-plane text-sm"></i></button>
                 </form>
-                
-                <div id="emoji-picker" class="hidden absolute bottom-16 left-4 bg-[var(--bg-panel)] border border-[var(--border)] p-3 rounded-xl flex gap-3 z-50 shadow-2xl backdrop-blur-xl">
-                    <span onclick="addEmoji('😀')" class="cursor-pointer text-2xl hover:scale-125">😀</span>
-                    <span onclick="addEmoji('😂')" class="cursor-pointer text-2xl hover:scale-125">😂</span>
-                    <span onclick="addEmoji('❤️')" class="cursor-pointer text-2xl hover:scale-125">❤️</span>
-                    <span onclick="addEmoji('🔥')" class="cursor-pointer text-2xl hover:scale-125">🔥</span>
-                    <span onclick="addEmoji('👍')" class="cursor-pointer text-2xl hover:scale-125">👍</span>
-                </div>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MENU MODAL (FULL SCREEN) ==================== -->
+    <!-- ==================== MENU MODAL ==================== -->
     <div id="menu-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[999] hidden flex-col items-center justify-center p-6">
         <div class="glass-panel w-full max-w-sm rounded-2xl p-6 relative border border-[var(--primary)] shadow-[0_0_30px_rgba(21,191,160,0.2)]">
             <button onclick="closeMenuModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
-            <h2 class="text-xl font-bold text-[var(--primary)] mb-6 text-center">System Menu</h2>
+            <h2 class="text-xl font-bold text-[var(--primary)] mb-6 text-center" style="font-family: 'Orbitron', sans-serif;">MENU</h2>
             
             <div class="space-y-3">
-                <button onclick="alert('User Settings feature coming soon!')" class="w-full text-left p-4 bg-black/40 border border-[var(--border)] rounded-lg hover:border-[var(--primary)] transition flex items-center gap-4">
+                <button onclick="alert('Settings coming soon!')" class="w-full text-left p-4 bg-black/40 border border-[var(--border)] rounded-lg hover:border-[var(--primary)] transition flex items-center gap-4">
                     <i class="fa-solid fa-user-gear text-[var(--primary)]"></i> <span class="text-sm font-semibold">User Settings</span>
-                </button>
-                <button onclick="alert('Live JSON Stream active in console.')" class="w-full text-left p-4 bg-black/40 border border-[var(--border)] rounded-lg hover:border-[var(--primary)] transition flex items-center gap-4">
-                    <i class="fa-solid fa-code text-[var(--primary)]"></i> <span class="text-sm font-semibold">Live JSON Data</span>
                 </button>
                 <button onclick="alert('Server is running smoothly.')" class="w-full text-left p-4 bg-black/40 border border-[var(--border)] rounded-lg hover:border-[var(--primary)] transition flex items-center gap-4">
                     <i class="fa-solid fa-server text-[var(--primary)]"></i> <span class="text-sm font-semibold">Server Status</span>
@@ -216,103 +223,10 @@
 
     <!-- ==================== SCRIPTS ==================== -->
     <script>
-        // === SCATTER LINE GLOW ANIMATION ===
-        const canvas = document.getElementById('bg-canvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-        let mouse = { x: null, y: null, radius: 150 };
-
-        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
-        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
-        window.addEventListener('touchmove', (e) => { if(e.touches.length > 0) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; } }, {passive: true});
-        window.addEventListener('touchend', () => { mouse.x = null; mouse.y = null; });
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            initParticles();
-        }
-        window.addEventListener('resize', resizeCanvas);
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.6;
-                this.vy = (Math.random() - 0.5) * 0.6;
-                this.size = Math.random() * 2 + 1.5;
-            }
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-
-                if (mouse.x != null) {
-                    let dx = mouse.x - this.x;
-                    let dy = mouse.y - this.y;
-                    let distance = Math.sqrt(dx * dx + dy * dy);
-                    if (distance < mouse.radius) {
-                        let forceDirectionX = dx / distance;
-                        let forceDirectionY = dy / distance;
-                        let force = (mouse.radius - distance) / mouse.radius;
-                        this.x -= forceDirectionX * force * 2;
-                        this.y -= forceDirectionY * force * 2;
-                    }
-                }
-            }
-            draw() {
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = 'rgba(21, 191, 160, 1)';
-                ctx.fillStyle = '#15BFA0';
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.shadowBlur = 0; 
-            }
-        }
-
-        function initParticles() {
-            particles = [];
-            let count = Math.floor((canvas.width * canvas.height) / 12000);
-            for (let i = 0; i < count; i++) particles.push(new Particle());
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            ctx.clearRect(0, 0, canvas.width, canvas.height); 
-            
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
-            
-            for (let i = 0; i < particles.length; i++) {
-                for (let j = i + 1; j < particles.length; j++) {
-                    let dx = particles[i].x - particles[j].x;
-                    let dy = particles[i].y - particles[j].y;
-                    let dist = Math.sqrt(dx*dx + dy*dy);
-                    
-                    if (dist < 130) {
-                        let opacity = 1 - (dist / 130);
-                        ctx.strokeStyle = `rgba(21, 191, 160, ${opacity * 0.7})`;
-                        ctx.lineWidth = 1.2;
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.stroke();
-                    }
-                }
-            }
-        }
-        resizeCanvas();
-        animate();
-
-
-        // === APP LOGIC ===
         const socket = io();
         let currentUser = null;
         let selectedUser = null;
+        let recentChats = []; // Stores users you have chatted with
 
         function showToast(msg, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -325,14 +239,12 @@
 
         // Menu Modal Logic
         function openMenuModal() {
-            const modal = document.getElementById('menu-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            document.getElementById('menu-modal').classList.remove('hidden');
+            document.getElementById('menu-modal').classList.add('flex');
         }
         function closeMenuModal() {
-            const modal = document.getElementById('menu-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            document.getElementById('menu-modal').classList.add('hidden');
+            document.getElementById('menu-modal').classList.remove('flex');
         }
 
         // Auth
@@ -364,12 +276,48 @@
 
         function logout() { localStorage.clear(); location.reload(); }
 
-        function initApp(username) {
+        async function initApp(username) {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            document.getElementById('app-screen').classList.add('flex');
             document.getElementById('my-avatar').innerText = username.charAt(0).toUpperCase();
+            
+            // Fetch recent chats on load
+            await fetchRecentChats();
+            
             socket.emit('userConnected', username);
+        }
+
+        // === NEW: Fetch Recent Chats ===
+        async function fetchRecentChats() {
+            try {
+                const res = await fetch(`/api/recent-chats/${currentUser}`);
+                recentChats = await res.json();
+                renderRecentChats();
+            } catch (err) {
+                console.error("Failed to load recent chats");
+            }
+        }
+
+        function renderRecentChats() {
+            const list = document.getElementById('recent-chats-list');
+            if(recentChats.length === 0) {
+                list.innerHTML = '<p class="text-xs text-[var(--text-muted)] px-3 py-2">No recent chats.</p>';
+                return;
+            }
+
+            list.innerHTML = recentChats.map(chat => `
+                <div onclick="selectUser('${chat.username}')" class="flex flex-col p-3 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-transparent hover:border-[var(--border)]">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-[var(--primary)]/10 border border-[var(--primary)]/30 rounded-full flex items-center justify-center font-bold text-[var(--primary)] relative">
+                            ${chat.username.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-sm font-semibold text-white">${chat.username}</h3>
+                            <p class="text-[11px] text-[var(--text-muted)] truncate">${chat.lastMessage}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
         }
 
         // Search Users
@@ -389,7 +337,6 @@
             try {
                 const res = await fetch(`/api/search-users?q=${query}`);
                 const users = await res.json();
-                
                 const filteredUsers = users.filter(u => u.username !== currentUser);
 
                 if(filteredUsers.length === 0) {
@@ -411,6 +358,7 @@
             }
         }
 
+        // Online Users (Just for reference, main inbox is Recent Chats)
         socket.on('updateUserList', (users) => {
             const list = document.getElementById('user-list');
             const others = users.filter(u => u !== currentUser);
@@ -431,7 +379,7 @@
             `).join('');
         });
 
-        // Chat Logic (Mobile Fixed)
+        // Chat Logic
         async function selectUser(user) {
             selectedUser = user;
             document.getElementById('chat-with').innerText = user;
@@ -442,7 +390,11 @@
             document.getElementById('chat-header').classList.add('flex');
             document.getElementById('input-area').classList.remove('hidden');
             
-            // Mobile view fix: hide sidebar, show chat area
+            // Hide search results when user is selected
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-results').innerHTML = '';
+            document.getElementById('search-title').classList.add('hidden');
+
             if(window.innerWidth < 768) {
                 document.getElementById('sidebar').classList.add('hidden');
                 document.getElementById('chat-area').classList.remove('hidden');
@@ -472,7 +424,7 @@
             }
         }
 
-        // Messaging
+        // Send / Receive
         function sendMessage(e) {
             e.preventDefault();
             const input = document.getElementById('message-input');
@@ -486,9 +438,31 @@
         socket.on('receiveMessage', (msg) => {
             if (msg.sender === selectedUser) {
                 appendMessage(msg, false);
+            } else {
+                showToast(`New message from ${msg.sender}`);
             }
+            
+            // Add to recent chats if not there
+            updateRecentChats(msg.sender, msg.text || 'New message');
         });
-        socket.on('messageSent', (msg) => appendMessage(msg, true));
+
+        socket.on('messageSent', (msg) => {
+            appendMessage(msg, true);
+            // Add to recent chats
+            updateRecentChats(msg.receiver, msg.text);
+        });
+
+        function updateRecentChats(username, lastMessage) {
+            const existing = recentChats.find(c => c.username === username);
+            if(existing) {
+                existing.lastMessage = lastMessage;
+            } else {
+                recentChats.unshift({ username, lastMessage });
+            }
+            // Move to top
+            recentChats.sort((a,b) => b.username === selectedUser ? 1 : -1); 
+            renderRecentChats();
+        }
 
         function appendMessage(msg, isSent) {
             const container = document.getElementById('messages-container');
