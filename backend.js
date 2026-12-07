@@ -5,7 +5,6 @@ const { Server } = require('socket.io');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
 
 require('dotenv').config();
 
@@ -26,41 +25,26 @@ const JWT_SECRET = 'super_secret_funkot_key_123';
 const User = mongoose.model('User', new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    bio: { type: String, default: "Available" },
-    ownerId: { type: String, unique: true, sparse: true }, 
-    role: { type: String, default: "developer" } 
+    bio: { type: String, default: "Available" }
 }, { timestamps: true }));
 
 const Message = mongoose.model('Message', new mongoose.Schema({
-    sender: String, receiver: String, text: String, type: String, mediaUrl: String, status: String, reactions: Array
+    sender: { type: String, required: true },
+    receiver: { type: String, required: true },
+    text: { type: String, default: '' },
+    type: { type: String, enum: ['text', 'image', 'audio'], default: 'text' },
+    mediaUrl: { type: String, default: '' },
+    status: { type: String, enum: ['sent', 'delivered'], default: 'sent' },
+    reactions: { type: Array, default: [] }
 }, { timestamps: true }));
 
-const AppSchema = new mongoose.Schema({
-    appName: { type: String, required: true, unique: true },
-    appSecret: { type: String, required: true },
-    version: { type: String, default: "1.0" },
-    ownerId: { type: String, required: true }
-});
-const AppModel = mongoose.model('App', AppSchema);
-
-const LicenseSchema = new mongoose.Schema({
-    appName: { type: String, required: true },
-    key: { type: String, required: true, unique: true },
-    hwid: { type: String, default: null },
-    durationDays: { type: Number, default: 30 },
-    expiresAt: { type: Date, default: null },
-    status: { type: String, enum: ['active', 'banned', 'unused'], default: 'unused' }
-}, { timestamps: true });
-const License = mongoose.model('License', LicenseSchema);
-
-// === Auth APIs ===
+// === APIs ===
 app.post('/api/register', async (req, res) => {
     try {
         const { username, password } = req.body;
         if (await User.findOne({ username })) return res.status(400).json({ error: 'Username taken' });
         const hashedPassword = await bcrypt.hash(password, 10);
-        const newOwnerId = 'OWNER-' + crypto.randomBytes(4).toString('hex').toUpperCase();
-        await new User({ username, password: hashedPassword, ownerId: newOwnerId }).save();
+        await new User({ username, password: hashedPassword }).save();
         res.status(201).json({ message: 'Account created' });
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
@@ -70,104 +54,109 @@ app.post('/api/login', async (req, res) => {
         const { username, password } = req.body;
         const user = await User.findOne({ username });
         if (!user || !(await bcrypt.compare(password, user.password))) return res.status(400).json({ error: 'Invalid credentials' });
-        
-        // Fallback: If old account doesn't have ownerId, create one now
-        if (!user.ownerId) {
-            user.ownerId = 'OWNER-' + crypto.randomBytes(4).toString('hex').toUpperCase();
-            await user.save();
-        }
-
-        const token = jwt.sign({ username: user.username, ownerId: user.ownerId }, JWT_SECRET, { expiresIn: '1d' });
-        res.json({ token, username: user.username, ownerId: user.ownerId });
+        const token = jwt.sign({ username: user.username }, JWT_SECRET, { expiresIn: '1d' });
+        res.json({ token, username: user.username, bio: user.bio });
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-// === AUTH MANAGER APIS ===
-app.get('/api/auth/apps/:ownerId', async (req, res) => {
+// Search API (Fixed)
+app.get('/api/search-users', async (req, res) => {
     try {
-        const apps = await AppModel.find({ ownerId: req.params.ownerId });
-        res.json(apps);
+        const query = req.query.q;
+        if (!query) return res.json([]);
+        // Case-insensitive regex search
+        const users = await User.find({ username: { $regex: query, $options: 'i' } }).select('username bio -_id').limit(10);
+        res.json(users);
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-app.post('/api/auth/create-app', async (req, res) => {
+// Get Chat History
+app.get('/api/messages', async (req, res) => {
     try {
-        const { appName, ownerId } = req.body;
-        if (!ownerId) return res.status(400).json({ error: 'Owner ID missing. Please re-login.' });
-        
-        const appSecret = crypto.randomBytes(16).toString('hex');
-        const newApp = await new AppModel({ appName, appSecret, ownerId }).save();
-        res.json({ message: 'App created!', app: newApp });
-    } catch (err) { 
-        console.log(err);
-        res.status(400).json({ error: 'App name already taken.' }); 
-    }
-});
-
-app.post('/api/auth/generate-keys', async (req, res) => {
-    try {
-        const { appName, quantity, durationDays } = req.body;
-        const keys = [];
-        for(let i=0; i<quantity; i++){
-            const key = `${appName.toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-            await new License({ appName, key, durationDays }).save();
-            keys.push(key);
-        }
-        res.json({ message: 'Keys generated!', keys });
+        const { user1, user2 } = req.query;
+        const messages = await Message.find({
+            $or: [
+                { sender: user1, receiver: user2 },
+                { sender: user2, receiver: user1 }
+            ]
+        }).sort({ createdAt: 1 });
+        res.json(messages);
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-app.get('/api/auth/keys/:appName', async (req, res) => {
+// Clear Chat
+app.post('/api/clear-chat', async (req, res) => {
     try {
-        const keys = await License.find({ appName: req.params.appName }).sort({ createdAt: -1 });
-        res.json(keys);
+        const { user1, user2 } = req.body;
+        await Message.deleteMany({
+            $or: [
+                { sender: user1, receiver: user2 },
+                { sender: user2, receiver: user1 }
+            ]
+        });
+        res.json({ success: true, message: 'Chat cleared' });
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-app.post('/api/auth/reset-hwid', async (req, res) => {
+// Change Password
+app.post('/api/change-password', async (req, res) => {
     try {
-        const { key } = req.body;
-        await License.updateOne({ key }, { hwid: null, status: 'unused', expiresAt: null });
-        res.json({ message: 'HWID Reset successful' });
+        const { username, oldPassword, newPassword } = req.body;
+        const user = await User.findOne({ username });
+        if (!user || !(await bcrypt.compare(oldPassword, user.password))) return res.status(400).json({ error: 'Incorrect old password' });
+        user.password = await bcrypt.hash(newPassword, 10);
+        await user.save();
+        res.json({ message: 'Password updated successfully!' });
     } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-app.post('/api/auth/delete-key', async (req, res) => {
-    try {
-        await License.deleteOne({ key: req.body.key });
-        res.json({ message: 'Key deleted' });
-    } catch (err) { res.status(500).json({ error: 'Server error' }); }
+// Server Status
+app.get('/api/server-status', (req, res) => {
+    res.json({
+        status: 'Online',
+        uptime: process.uptime(),
+        ping: Math.floor(Math.random() * 20) + 10 + 'ms',
+        memory: (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2) + ' MB',
+        onlineUsers: Object.keys(onlineUsers).length
+    });
 });
 
-// === CLIENT APP AUTHENTICATION ===
-app.post('/api/auth/client-login', async (req, res) => {
-    try {
-        const { appName, key, hwid } = req.body;
-        const license = await License.findOne({ appName, key });
-        
-        if (!license) return res.status(404).json({ status: "error", message: "Invalid License Key" });
-        if (license.status === 'banned') return res.status(403).json({ status: "error", message: "This key is banned" });
+// === Socket.io ===
+let onlineUsers = {}; 
 
-        if (license.hwid === null) {
-            license.hwid = hwid;
-            license.status = 'active';
-            license.expiresAt = new Date(Date.now() + license.durationDays * 24 * 60 * 60 * 1000);
-            await license.save();
-        } else if (license.hwid !== hwid) {
-            return res.status(403).json({ status: "error", message: "HWID Mismatch. Locked to another PC." });
-        }
-
-        if (license.expiresAt && new Date() > license.expiresAt) {
-            return res.status(403).json({ status: "error", message: "License expired" });
-        }
-
-        res.json({ status: "success", message: "Authenticated!", expiresAt: license.expiresAt });
-    } catch (err) { res.status(500).json({ status: "error", message: "Server error" }); }
-});
-
-// Socket.io
 io.on('connection', (socket) => {
-    socket.on('userConnected', (username) => { io.emit('updateUserList', [username]); });
+    socket.on('userConnected', (username) => {
+        onlineUsers[username] = socket.id;
+        io.emit('updateUserList', Object.keys(onlineUsers));
+    });
+
+    socket.on('typing', (data) => {
+        const receiverSocketId = onlineUsers[data.receiver];
+        if (receiverSocketId) io.to(receiverSocketId).emit('userTyping', data.sender);
+    });
+
+    socket.on('stopTyping', (data) => {
+        const receiverSocketId = onlineUsers[data.receiver];
+        if (receiverSocketId) io.to(receiverSocketId).emit('userStoppedTyping', data.sender);
+    });
+
+    socket.on('sendMessage', async (data) => {
+        const newMsg = new Message(data);
+        await newMsg.save();
+        const receiverSocketId = onlineUsers[data.receiver];
+        if (receiverSocketId) io.to(receiverSocketId).emit('receiveMessage', newMsg);
+        socket.emit('messageSent', newMsg);
+    });
+
+    socket.on('disconnect', () => {
+        for (let user in onlineUsers) {
+            if (onlineUsers[user] === socket.id) {
+                delete onlineUsers[user];
+                break;
+            }
+        }
+        io.emit('updateUserList', Object.keys(onlineUsers));
+    });
 });
 
 const PORT = process.env.PORT || 3000;
