@@ -10,13 +10,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
-        /* === TEAL THEME === */
         :root { 
             --primary: #15BFA0; 
             --primary-hover: #11A68B;
-            --primary-glow: rgba(21, 191, 160, 0.4);
+            --primary-glow: rgba(21, 191, 160, 0.6);
             --bg-base: #050807; 
-            --bg-panel: rgba(15, 22, 20, 0.85); 
+            --bg-panel: rgba(10, 15, 14, 0.75); 
             --bg-card: #14201D;
             --border: #1C332D;
             --text-main: #ffffff;
@@ -30,12 +29,12 @@
             touch-action: pan-x pan-y; 
         }
 
-        /* Canvas Background */
-        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 0%, #081412 0%, var(--bg-base) 100%); }
+        /* Canvas Background - Transparent to show animation */
+        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
         /* Common UI */
-        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(16px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .input-field { background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; }
+        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .input-field { background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; }
         .input-field:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
         .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 8px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 15px var(--primary-glow); color: #fff; }
@@ -61,7 +60,7 @@
         .pulse-symbol { animation: pulseGlow 2s infinite alternate; }
         @keyframes pulseGlow {
             0% { filter: drop-shadow(0 0 5px var(--primary)); transform: scale(1); }
-            100% { filter: drop-shadow(0 0 20px var(--primary)); transform: scale(1.05); }
+            100% { filter: drop-shadow(0 0 25px var(--primary)); transform: scale(1.05); }
         }
 
         /* 3-Dot Menu Dropdown */
@@ -73,13 +72,15 @@
         .menu-item i { width: 16px; text-align: center; }
 
         /* Modals */
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
         .modal.open { display: flex; }
         .modal-content { background: var(--bg-panel); border: 1px solid var(--primary); border-radius: 12px; width: 100%; max-width: 400px; padding: 24px; position: relative; box-shadow: 0 0 30px rgba(21,191,160,0.2); }
     </style>
 </head>
 <body>
+    <!-- Canvas Background -->
     <canvas id="bg-canvas"></canvas>
+    
     <div id="toast-container"></div>
 
     <!-- ==================== LOGIN SCREEN ==================== -->
@@ -88,7 +89,7 @@
             <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent"></div>
             
             <div class="text-center mb-8">
-                <!-- Animated Unique Symbol -->
+                <!-- Unique Animated Symbol -->
                 <div class="w-20 h-20 mx-auto mb-4 pulse-symbol flex items-center justify-center">
                     <svg viewBox="0 0 100 100" class="w-full h-full text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="4">
                         <path d="M50 10 L85 30 L85 70 L50 90 L15 70 L15 30 Z" stroke-linejoin="round" />
@@ -100,18 +101,18 @@
                 <p class="text-xs text-[var(--text-muted)] mt-1 uppercase tracking-widest">Secure Messenger</p>
             </div>
 
-            <div class="flex border-b border-[var(--border)] mb-6">
+            <div class="flex border-b border-[var(--border)] mb-6 relative z-10">
                 <button id="tab-login" class="flex-1 pb-3 text-[var(--primary)] font-semibold text-sm transition border-b-2 border-[var(--primary)]" onclick="switchLoginTab('login')">Login</button>
                 <button id="tab-register" class="flex-1 pb-3 text-gray-500 font-semibold text-sm transition border-b-2 border-transparent" onclick="switchLoginTab('register')">Register</button>
             </div>
 
-            <form id="form-login" class="space-y-4" onsubmit="handleLogin(event)">
+            <form id="form-login" class="space-y-4 relative z-10" onsubmit="handleLogin(event)">
                 <input type="text" id="login-username" placeholder="Username" required class="input-field">
                 <input type="password" id="login-password" placeholder="Password" required class="input-field">
                 <button type="submit" class="btn-primary w-full py-3 mt-2">Sign In</button>
             </form>
 
-            <form id="form-register" class="space-y-4 hidden" onsubmit="handleRegister(event)">
+            <form id="form-register" class="space-y-4 hidden relative z-10" onsubmit="handleRegister(event)">
                 <input type="text" id="reg-username" placeholder="New Username" required class="input-field">
                 <input type="password" id="reg-password" placeholder="New Password" required class="input-field">
                 <button type="submit" class="btn-primary w-full py-3 mt-2">Create Account</button>
@@ -125,15 +126,15 @@
         <!-- ===== SIDEBAR (INBOX) ===== -->
         <div id="sidebar" class="w-full md:w-[350px] glass-panel border-r border-[var(--border)] flex flex-col h-full absolute md:relative z-30 transition-transform duration-300">
             
-            <!-- Header with 3-Dot Menu replacing Logo -->
-            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-[#0F1614]/80 relative">
+            <!-- Header -->
+            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-[#0F1614]/80 relative backdrop-blur-md">
                 <button onclick="toggleMainMenu()" class="w-10 h-10 rounded-lg bg-black/40 border border-[var(--border)] flex items-center justify-center text-gray-400 hover:text-[var(--primary)] hover:border-[var(--primary)] transition">
                     <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
                 </button>
                 
                 <h2 class="font-bold text-lg text-white absolute left-1/2 -translate-x-1/2">Chats</h2>
                 
-                <div class="w-10 h-10 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)]" id="my-avatar">U</div>
+                <div class="w-10 h-10 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] shadow-[0_0_10px_var(--primary-glow)]" id="my-avatar">U</div>
 
                 <!-- 3-Dot Dropdown Menu -->
                 <div id="main-menu">
@@ -147,26 +148,26 @@
             <!-- Search -->
             <div class="p-3 border-b border-[var(--border)] bg-[#0F1614]/50">
                 <div class="relative">
-                    <i class="fa-solid fa-search absolute left-3 top-3 text-[var(--text-muted)] text-sm"></i>
-                    <input type="text" id="search-input" placeholder="Search by username..." oninput="searchUsers(this.value)" class="input-field pl-9 py-2.5 text-sm bg-black/50">
+                    <i class="fa-solid fa-search absolute left-3 top-3.5 text-[var(--text-muted)] text-sm"></i>
+                    <input type="text" id="search-input" placeholder="Search by username..." oninput="searchUsers(this.value)" class="input-field pl-9 py-3 text-sm bg-black/50 border-[#1C332D]">
                 </div>
             </div>
 
             <!-- User List -->
-            <div class="flex-1 overflow-y-auto no-scrollbar">
+            <div class="flex-1 overflow-y-auto no-scrollbar relative">
                 <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Active Now</div>
-                <div id="user-list" class="space-y-1 px-2"></div>
+                <div id="user-list" class="space-y-1 px-2 pb-4"></div>
                 
-                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mt-2 hidden" id="search-title">Search Results</div>
-                <div id="search-results" class="space-y-1 px-2"></div>
+                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mt-2 hidden border-t border-[var(--border)]" id="search-title">Search Results</div>
+                <div id="search-results" class="space-y-1 px-2 pb-4"></div>
             </div>
         </div>
 
         <!-- ===== MAIN CHAT AREA ===== -->
-        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-[#050807]/90 backdrop-blur-md absolute md:relative w-full z-20 transition-transform duration-300 translate-x-full md:translate-x-0">
+        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-[#050807]/60 backdrop-blur-sm absolute md:relative w-full z-20 transition-transform duration-300 translate-x-full md:translate-x-0">
             
             <!-- Empty State (Desktop) -->
-            <div id="empty-chat" class="flex-1 flex flex-col items-center justify-center h-full opacity-50">
+            <div id="empty-chat" class="flex-1 flex flex-col items-center justify-center h-full opacity-50 relative z-10">
                 <div class="w-24 h-24 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center mb-4 shadow-[0_0_30px_var(--primary-glow)]">
                     <i class="fa-solid fa-comments text-4xl text-[var(--primary)]"></i>
                 </div>
@@ -175,7 +176,7 @@
             </div>
 
             <!-- Chat Header -->
-            <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-[#0F1614]/90 z-10 shadow-sm">
+            <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-[#0F1614]/90 z-10 shadow-sm backdrop-blur-md">
                 <div class="flex items-center gap-3">
                     <button onclick="closeChatMobile()" class="md:hidden text-gray-400 hover:text-white mr-1"><i class="fa-solid fa-arrow-left text-lg"></i></button>
                     <div class="w-10 h-10 rounded-full bg-[var(--bg-card)] border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] text-sm shadow-[0_0_10px_var(--primary-glow)]" id="chat-avatar">?</div>
@@ -190,17 +191,17 @@
             </div>
 
             <!-- Messages -->
-            <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 no-scrollbar">
+            <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 no-scrollbar relative z-10">
                 <!-- Messages will appear here -->
             </div>
 
             <!-- Typing Indicator -->
-            <div id="typing-indicator" class="hidden px-6 py-1 text-[11px] text-[var(--primary)] font-medium animate-pulse">
+            <div id="typing-indicator" class="hidden px-6 py-1 text-[11px] text-[var(--primary)] font-medium animate-pulse relative z-10">
                 Typing...
             </div>
 
             <!-- Input Area -->
-            <div id="input-area" class="hidden p-3 bg-[#0F1614]/90 border-t border-[var(--border)] relative">
+            <div id="input-area" class="hidden p-3 bg-[#0F1614]/90 border-t border-[var(--border)] relative z-10 backdrop-blur-md">
                 <!-- Recording UI -->
                 <div id="recording-ui" class="hidden items-center justify-between bg-red-500/10 border border-red-500/50 p-2 rounded-lg mb-2">
                     <div class="flex items-center gap-2 text-red-500 animate-pulse font-bold text-xs"><i class="fa-solid fa-circle text-[8px]"></i> Recording...</div>
@@ -215,7 +216,7 @@
                         <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
                     </label>
 
-                    <input type="text" id="message-input" placeholder="Type a message..." oninput="handleTyping()" class="input-field flex-1 py-2.5 rounded-full px-5 bg-black/40">
+                    <input type="text" id="message-input" placeholder="Type a message..." oninput="handleTyping()" class="input-field flex-1 py-3 rounded-full px-5 bg-black/50">
                     
                     <button type="button" id="mic-btn" onclick="startRecording()" class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-500 transition"><i class="fa-solid fa-microphone text-lg"></i></button>
                     
@@ -223,7 +224,7 @@
                 </form>
                 
                 <!-- Emoji Picker -->
-                <div id="emoji-picker" class="hidden absolute bottom-16 left-4 bg-[var(--bg-panel)] border border-[var(--border)] p-3 rounded-xl flex gap-3 flex-wrap max-w-[250px] z-50 shadow-2xl">
+                <div id="emoji-picker" class="hidden absolute bottom-16 left-4 bg-[var(--bg-panel)] border border-[var(--border)] p-3 rounded-xl flex gap-3 flex-wrap max-w-[250px] z-50 shadow-2xl backdrop-blur-xl">
                     <span onclick="addEmoji('😀')" class="cursor-pointer text-2xl hover:scale-125 transition">😀</span>
                     <span onclick="addEmoji('😂')" class="cursor-pointer text-2xl hover:scale-125 transition">😂</span>
                     <span onclick="addEmoji('❤️')" class="cursor-pointer text-2xl hover:scale-125 transition">❤️</span>
@@ -293,11 +294,18 @@
 
     <!-- ==================== SCRIPTS ==================== -->
     <script>
-        // === OPTIMIZED CANVAS BACKGROUND ===
+        // === ADVANCED GLOWING PARTICLE ANIMATION ===
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
-        
+        let mouse = { x: null, y: null, radius: 150 };
+
+        // Track mouse/touch for interaction
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+        window.addEventListener('touchmove', (e) => { if(e.touches.length > 0) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; } });
+        window.addEventListener('touchend', () => { mouse.x = null; mouse.y = null; });
+
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -309,44 +317,72 @@
             constructor() {
                 this.x = Math.random() * canvas.width;
                 this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 0.5; // Slow movement
-                this.vy = (Math.random() - 0.5) * 0.5;
+                this.vx = (Math.random() - 0.5) * 1;
+                this.vy = (Math.random() - 0.5) * 1;
                 this.size = Math.random() * 2 + 1;
             }
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
+
+                // Bounce off walls
                 if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
                 if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+                // Mouse repelling effect
+                if (mouse.x != null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius) {
+                        let forceDirectionX = dx / distance;
+                        let forceDirectionY = dy / distance;
+                        let force = (mouse.radius - distance) / mouse.radius;
+                        this.x -= forceDirectionX * force * 3;
+                        this.y -= forceDirectionY * force * 3;
+                    }
+                }
             }
             draw() {
-                ctx.fillStyle = 'rgba(21, 191, 160, 0.3)';
+                // Glowing effect
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = 'rgba(21, 191, 160, 0.8)'; // Teal glow
+                ctx.fillStyle = 'rgba(21, 191, 160, 0.6)';
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.shadowBlur = 0; // Reset shadow for lines
             }
         }
 
         function initParticles() {
             particles = [];
-            let count = Math.floor((canvas.width * canvas.height) / 15000); // Optimized count
+            let count = Math.floor((canvas.width * canvas.height) / 10000); // Responsive count
             for (let i = 0; i < count; i++) particles.push(new Particle());
         }
 
         function animate() {
             requestAnimationFrame(animate);
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
             
-            particles.forEach(p => { p.update(); p.draw(); });
+            // Trail effect (instead of clearRect)
+            ctx.fillStyle = 'rgba(5, 8, 7, 0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            // Draw lines between close particles
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            
+            // Draw lines between particles
             for (let i = 0; i < particles.length; i++) {
                 for (let j = i + 1; j < particles.length; j++) {
                     let dx = particles[i].x - particles[j].x;
                     let dy = particles[i].y - particles[j].y;
                     let dist = Math.sqrt(dx*dx + dy*dy);
+                    
                     if (dist < 120) {
-                        ctx.strokeStyle = `rgba(21, 191, 160, ${1 - dist/120})`;
+                        let opacity = 1 - (dist / 120);
+                        ctx.strokeStyle = `rgba(21, 191, 160, ${opacity * 0.5})`;
                         ctx.lineWidth = 1;
                         ctx.beginPath();
                         ctx.moveTo(particles[i].x, particles[i].y);
@@ -472,26 +508,39 @@
             const searchContainer = document.getElementById('search-results');
             const searchTitle = document.getElementById('search-title');
             
-            if(query.length < 1) { searchContainer.innerHTML = ''; searchTitle.classList.add('hidden'); return; }
-            searchTitle.classList.remove('hidden');
-            
-            const res = await fetch(`/api/search-users?q=${query}`);
-            const users = await res.json();
-            
-            if(users.filter(u => u.username !== currentUser).length === 0) {
-                searchContainer.innerHTML = '<p class="text-xs text-gray-500 px-3 py-2">No users found.</p>';
-                return;
+            if(query.length < 1) { 
+                searchContainer.innerHTML = ''; 
+                searchTitle.classList.add('hidden'); 
+                return; 
             }
+            
+            searchTitle.classList.remove('hidden');
+            searchContainer.innerHTML = '<p class="text-xs text-gray-500 px-3 py-2"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Searching...</p>';
+            
+            try {
+                const res = await fetch(`/api/search-users?q=${query}`);
+                const users = await res.json();
+                
+                // Filter out current user
+                const filteredUsers = users.filter(u => u.username !== currentUser);
 
-            searchContainer.innerHTML = users.filter(u => u.username !== currentUser).map(user => `
-                <div onclick="selectUser('${user.username}')" class="flex items-center gap-3 p-2.5 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-transparent hover:border-[var(--border)]">
-                    <div class="w-10 h-10 bg-[var(--bg-card)] rounded-full flex items-center justify-center font-bold text-[var(--primary)] border border-[var(--border)]">${user.username.charAt(0).toUpperCase()}</div>
-                    <div>
-                        <h3 class="text-sm font-semibold text-white">${user.username}</h3>
-                        <p class="text-[11px] text-[var(--text-muted)] truncate w-40">${user.bio || 'Available'}</p>
+                if(filteredUsers.length === 0) {
+                    searchContainer.innerHTML = '<p class="text-xs text-gray-500 px-3 py-2">No users found.</p>';
+                    return;
+                }
+
+                searchContainer.innerHTML = filteredUsers.map(user => `
+                    <div onclick="selectUser('${user.username}')" class="flex items-center gap-3 p-2.5 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-transparent hover:border-[var(--border)]">
+                        <div class="w-10 h-10 bg-[var(--bg-card)] rounded-full flex items-center justify-center font-bold text-[var(--primary)] border border-[var(--border)]">${user.username.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-white">${user.username}</h3>
+                            <p class="text-[11px] text-[var(--text-muted)] truncate w-40">${user.bio || 'Available'}</p>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
+            } catch (err) {
+                searchContainer.innerHTML = '<p class="text-xs text-red-500 px-3 py-2">Search failed. Check connection.</p>';
+            }
         }
 
         socket.on('updateUserList', (users) => {
