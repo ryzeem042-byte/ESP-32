@@ -3,154 +3,552 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>FUNKOT AUTH</title>
+    <title>FUNKOT AUTH SYSTEM</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     
     <style>
-        /* === PREMIUM PINK SAAS THEME === */
         :root { 
-            --primary: #EC4899; /* Pink 500 */
-            --primary-hover: #DB2777; /* Pink 600 */
-            --bg-base: #09090b; /* Zinc 950 */
-            --bg-card: #18181b; /* Zinc 900 */
-            --bg-card-hover: #27272a; /* Zinc 800 */
-            --border: #27272a;
-            --text-main: #f4f4f5;
-            --text-muted: #a1a1aa;
+            --primary: #FF007F; /* Neon Pink */
+            --primary-glow: rgba(255, 0, 127, 0.5);
+            --secondary: #7B00FF; /* Cyber Purple */
+            --bg-dark: #05050A;
+            --panel-bg: rgba(15, 15, 25, 0.6);
+            --border-color: rgba(255, 0, 127, 0.25);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
         }
 
         html, body { 
             height: 100dvh; width: 100vw; overflow: hidden; margin: 0; padding: 0; 
-            font-family: 'Inter', sans-serif; 
-            background-color: var(--bg-base); color: var(--text-main); 
-            touch-action: pan-x pan-y; 
+            font-family: 'Rajdhani', sans-serif; 
+            background-color: var(--bg-dark); color: var(--text-main); 
+            touch-action: pan-x pan-y; user-select: none;
         }
-        
-        /* Subtle Ambient Background */
-        .bg-glow { position: fixed; top: -20%; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(236,72,153,0.15) 0%, transparent 60%); pointer-events: none; z-index: 0; }
 
-        /* Base UI Elements */
-        .btn { background: var(--primary); color: #fff; font-weight: 500; transition: all 0.2s; border-radius: 8px; padding: 10px 16px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; border: none; }
-        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3); }
-        .btn:active { transform: translateY(0); }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-        .btn-outline:hover { background: var(--bg-card-hover); border-color: var(--text-muted); box-shadow: none; }
-        
-        .input { background: #000; border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.2s; width: 100%; }
-        .input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2); }
+        /* Background Canvas */
+        #particle-canvas {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background: radial-gradient(circle at 50% 50%, #0a0510 0%, var(--bg-dark) 100%);
+        }
 
-        /* Cards */
-        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: 0.2s; }
-        .card:hover { border-color: #3f3f46; }
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(255,0,127,0.05);
+        }
 
-        /* Status Badges */
-        .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-        .badge-active { background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2); }
-        .badge-unused { background: rgba(234, 179, 8, 0.15); color: #eab308; border: 1px solid rgba(234, 179, 8, 0.2); }
-        .badge-expired { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+        /* Cut-corner design for premium feel */
+        .cyber-card {
+            clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+            transition: all 0.3s ease;
+        }
+        .cyber-card:hover { border-color: rgba(255, 0, 127, 0.5); box-shadow: 0 0 25px rgba(255, 0, 127, 0.15); }
 
-        /* App Layout */
-        #app-wrapper { width: 100vw; height: 100dvh; position: relative; display: flex; flex-direction: column; z-index: 10; }
-        @media (min-width: 768px) { #app-wrapper { max-width: 800px; height: 95dvh; border-radius: 16px; margin: auto; border: 1px solid var(--border); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); background: var(--bg-base); } }
+        /* Inputs */
+        .cyber-input { background: rgba(0, 0, 0, 0.5); border: 1px solid #333; color: #fff; transition: all 0.3s; border-radius: 4px; }
+        .cyber-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
+
+        /* Buttons */
+        .cyber-btn { 
+            background: linear-gradient(45deg, var(--secondary), var(--primary)); 
+            color: #fff; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;
+            position: relative; overflow: hidden; transition: all 0.3s; border: none; border-radius: 4px;
+        }
+        .cyber-btn:hover { box-shadow: 0 0 20px var(--primary-glow); transform: scale(1.02); }
+
+        /* Nav Links */
+        .nav-item { display: flex; items-center: center; gap: 12px; padding: 12px 16px; border-radius: 8px; color: var(--text-muted); transition: all 0.3s; cursor: pointer; border-left: 3px solid transparent; }
+        .nav-item:hover { background: rgba(255,0,127,0.05); color: var(--text-main); }
+        .nav-item.active { background: rgba(255,0,127,0.1); color: var(--primary); border-left-color: var(--primary); font-weight: 600; }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #52525b; }
-
-        /* Custom Professional Dropdown */
-        .select-menu { position: relative; width: 100%; }
-        .select-btn { display: flex; justify-content: space-between; align-items: center; background: #000; border: 1px solid var(--border); padding: 12px 14px; border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 14px; }
-        .select-btn:hover { border-color: var(--text-muted); }
-        .select-options { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; z-index: 50; max-height: 200px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transform: translateY(-10px); transition: 0.2s; }
-        .select-options.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
-        .select-option { padding: 12px 14px; cursor: pointer; transition: 0.1s; font-size: 14px; }
-        .select-option:hover { background: var(--primary); color: #fff; }
-
-        /* Tabs */
-        .tab { flex: 1; text-align: center; padding: 12px; font-weight: 500; font-size: 14px; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: 0.2s; }
-        .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-        .tab:hover:not(.active) { color: var(--text-main); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; opacity: 0.5; }
 
         /* Toast */
-        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
-        .toast { background: var(--bg-card); border-left: 4px solid var(--primary); color: #fff; padding: 14px 20px; border-radius: 8px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 12px; animation: slideDown 0.3s ease forwards; opacity: 0; transform: translateY(-20px); }
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast { background: rgba(15,15,25,0.95); border-left: 4px solid var(--primary); color: #fff; padding: 12px 20px; border-radius: 4px; font-size: 14px; font-family: 'Share Tech Mono', monospace; box-shadow: 0 4px 12px rgba(0,0,0,0.5); animation: slideIn 0.3s ease; }
         .toast.error { border-left-color: #ef4444; }
-        @keyframes slideDown { to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
-        /* Auth Manager Full Screen Overlay */
-        #auth-manager { position: absolute; inset: 0; background: var(--bg-base); z-index: 200; display: none; flex-direction: column; overflow-y: auto; }
-        #auth-manager.open { display: flex; }
+        /* Custom Dropdown */
+        .dropdown-menu { position: absolute; top: 100%; left: 0; right: 0; background: #111; border: 1px solid var(--border-color); border-radius: 4px; margin-top: 4px; display: none; z-index: 50; max-height: 200px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.8); }
+        .dropdown-menu.open { display: block; }
+        .dropdown-item { padding: 10px 16px; cursor: pointer; transition: 0.2s; font-size: 14px; border-bottom: 1px solid #222; }
+        .dropdown-item:hover { background: var(--primary); color: #fff; }
+
+        /* Animations */
+        @keyframes glowText { 0%, 100% { text-shadow: 0 0 5px var(--primary-glow); } 50% { text-shadow: 0 0 20px var(--primary), 0 0 30px var(--primary-glow); } }
+        .glow-text { animation: glowText 3s infinite; }
     </style>
 </head>
 <body>
-    <div class="bg-glow"></div>
+    <!-- Live Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
     <div id="toast-container"></div>
 
-    <!-- ==================== AUTH MANAGER (SAAS DASHBOARD) ==================== -->
-    <div id="auth-manager">
-        <!-- Header -->
-        <div class="sticky top-0 z-20 bg-[#09090b]/90 backdrop-blur-md border-b border-[#27272a] px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-pink-500/10 flex items-center justify-center border border-pink-500/20">
-                    <i class="fa-solid fa-code text-[#EC4899]"></i>
+    <!-- ==================== MAIN LAYOUT ==================== -->
+    <div id="auth-screen" class="relative z-10 flex h-full w-full">
+        
+        <!-- SIDEBAR -->
+        <div class="w-64 glass-panel border-r border-[var(--border-color)] flex-col h-full hidden md:flex relative z-20">
+            <div class="p-6 flex items-center gap-3 border-b border-[#222]">
+                <div class="w-10 h-10 rounded bg-gradient-to-br from-[var(--secondary)] to-[var(--primary)] flex items-center justify-center shadow-[0_0_15px_var(--primary-glow)]">
+                    <i class="fa-solid fa-shield-halved text-white text-lg"></i>
                 </div>
-                <div>
-                    <h1 class="text-lg font-bold text-white tracking-tight">Auth Console</h1>
-                    <p class="text-xs text-gray-400">Manage applications and licenses</p>
+                <h1 class="text-xl font-bold tracking-widest text-white glow-text">FUNKOT</h1>
+            </div>
+
+            <div class="flex-1 py-6 px-3 space-y-2">
+                <div class="nav-item active" onclick="switchTab('dashboard')">
+                    <i class="fa-solid fa-layer-group w-5"></i> <span>Dashboard</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('chat')">
+                    <i class="fa-solid fa-comments w-5"></i> <span>Secure Chat</span>
                 </div>
             </div>
-            <button onclick="toggleAuthManager()" class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-[#27272a] text-gray-400 hover:text-white transition">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
+
+            <div class="p-4 border-t border-[#222]">
+                <button onclick="logout()" class="w-full py-2 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white border border-red-500/30 rounded transition text-sm font-bold tracking-wider">
+                    <i class="fa-solid fa-power-off mr-2"></i> DISCONNECT
+                </button>
+            </div>
         </div>
 
-        <!-- Body -->
-        <div class="p-6 max-w-4xl mx-auto w-full flex-1">
-            <!-- Owner ID -->
-            <div class="mb-8">
-                <label class="text-xs font-semibold text-gray-400 mb-2 block uppercase tracking-wider">System Owner ID</label>
-                <div class="flex items-center gap-2 bg-[#18181b] border border-[#27272a] p-2 rounded-xl">
-                    <input type="text" id="disp-owner-id" readonly class="bg-transparent border-none text-pink-400 font-medium w-full outline-none pl-2 text-sm" value="Loading...">
-                    <button onclick="copyText('disp-owner-id')" class="bg-[#27272a] hover:bg-[#3f3f46] text-white px-4 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2">
-                        <i class="fa-regular fa-copy"></i> Copy
-                    </button>
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 flex flex-col h-full relative z-10 overflow-hidden">
+            
+            <!-- Mobile Header -->
+            <div class="md:hidden glass-panel p-4 flex justify-between items-center border-b border-[var(--border-color)]">
+                <h1 class="text-lg font-bold text-white glow-text">FUNKOT</h1>
+                <button onclick="logout()" class="text-red-500"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+
+            <!-- DASHBOARD VIEW -->
+            <div id="view-dashboard" class="flex-1 overflow-y-auto p-4 md:p-8">
+                <div class="max-w-5xl mx-auto space-y-6">
+                    
+                    <!-- Header & Owner ID -->
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 class="text-3xl font-bold text-white mb-1">Auth Dashboard</h2>
+                            <p class="text-[var(--text-muted)] text-sm">Manage your applications and API keys</p>
+                        </div>
+                        <div class="glass-panel p-2 rounded flex items-center gap-2">
+                            <span class="text-xs text-gray-400 font-mono pl-2">OWNER ID:</span>
+                            <input type="text" id="disp-owner-id" readonly class="bg-transparent text-[var(--primary)] font-mono text-sm outline-none w-32" value="Loading...">
+                            <button onclick="copyText('disp-owner-id')" class="bg-[#222] hover:bg-[var(--primary)] text-white p-2 rounded transition"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Left: Apps Management -->
+                        <div class="glass-panel p-6 cyber-card">
+                            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-cubes text-[var(--primary)]"></i> Applications</h3>
+                            
+                            <form onsubmit="createApp(event)" class="flex gap-2 mb-6">
+                                <input type="text" id="new-app-name" placeholder="New App Name" required class="cyber-input flex-1 px-3 py-2 text-sm">
+                                <button type="submit" class="cyber-btn px-4 py-2 text-xs">Create</button>
+                            </form>
+
+                            <div id="app-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-2">
+                                <!-- Apps list -->
+                            </div>
+                        </div>
+
+                        <!-- Right: Key Management -->
+                        <div class="glass-panel p-6 cyber-card">
+                            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-key text-[var(--primary)]"></i> License Keys</h3>
+                            
+                            <div class="space-y-3 mb-6">
+                                <div class="relative">
+                                    <div onclick="toggleDropdown()" class="cyber-input px-3 py-2 text-sm flex justify-between items-center cursor-pointer">
+                                        <span id="selected-app-text" class="text-gray-400">-- Select App --</span>
+                                        <i class="fa-solid fa-chevron-down text-xs text-[var(--primary)]"></i>
+                                    </div>
+                                    <div class="dropdown-menu" id="dropdown-options">
+                                        <!-- Options populated here -->
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="number" id="gen-qty" value="1" min="1" class="cyber-input w-20 px-3 py-2 text-sm text-center">
+                                    <select id="gen-duration" class="cyber-input flex-1 px-3 py-2 text-sm bg-[#0a0a0f]">
+                                        <option value="1">1 Day</option>
+                                        <option value="7">7 Days</option>
+                                        <option value="30" selected>30 Days</option>
+                                        <option value="365">1 Year</option>
+                                    </select>
+                                    <button onclick="generateKeys()" class="cyber-btn px-4 py-2 text-xs">Generate</button>
+                                </div>
+                            </div>
+
+                            <div id="keys-display" class="space-y-2 max-h-[250px] overflow-y-auto pr-2">
+                                <div class="text-center text-gray-500 text-sm py-8">Select an app to view keys.</div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
-            <!-- Tabs -->
-            <div class="flex border-b border-[#27272a] mb-6">
-                <div class="tab active" id="btn-tab-apps" onclick="switchAuthTab('apps')">Applications</div>
-                <div class="tab" id="btn-tab-keys" onclick="switchAuthTab('keys')">License Keys</div>
-            </div>
-
-            <!-- APPS TAB -->
-            <div id="tab-apps">
-                <div class="flex flex-col sm:flex-row gap-3 mb-6">
-                    <input type="text" id="new-app-name" placeholder="Enter new application name..." class="input flex-1">
-                    <button onclick="createApp(event)" class="btn whitespace-nowrap"><i class="fa-solid fa-plus"></i> Create App</button>
-                </div>
-
-                <div id="app-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Apps rendered here -->
+            <!-- CHAT VIEW (Hidden by default) -->
+            <div id="view-chat" class="flex-1 hidden flex-col relative bg-[#05050A]/80 backdrop-blur-md">
+                <div class="flex-1 flex items-center justify-center text-center opacity-50 p-6">
+                    <div>
+                        <i class="fa-solid fa-satellite-dish text-6xl mb-4 text-[var(--primary)] animate-pulse"></i>
+                        <h2 class="text-2xl font-bold text-white mb-2">Secure Channel</h2>
+                        <p class="text-sm font-mono text-gray-400">Chat module is under construction.</p>
+                    </div>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- KEYS TAB -->
-            <div id="tab-keys" class="hidden">
-                <div class="card p-5 mb-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
-                        <div class="sm:col-span-5">
-                            <label class="text-xs font-semibold text-gray-400 mb-2 block uppercase tracking-wider">Select Application</label>
-                            <!-- Custom Dropdown -->
-                            <div class="select-menu">
-                                <div class="select-btn" onclick="toggleDropdown()">
-                                    <span id="selected-app-text" class="text-gray-400">-- Choose App --</span>
-                                    <i class="fa-solid fa-chevron-down text-gray-500 text-xs"></i>
+    <!-- ==================== LOGIN OVERLAY ==================== -->
+    <div id="login-overlay" class="fixed inset-0 z-[999] flex items-center justify-center bg-[#05050A]/90 backdrop-blur-xl">
+        <div class="glass-panel p-8 cyber-card w-full max-w-sm relative">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-[var(--secondary)] to-[var(--primary)] flex items-center justify-center shadow-[0_0_30px_var(--primary-glow)] mb-4">
+                    <i class="fa-solid fa-fingerprint text-3xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold tracking-wider text-white glow-text">FUNKOT AUTH</h2>
+                <p class="text-xs text-gray-400 font-mono mt-1">ENTERPRISE SECURITY</p>
+            </div>
+
+            <div class="flex border-b border-[#333] mb-6">
+                <button id="tab-login" class="flex-1 pb-2 text-[var(--primary)] font-bold uppercase border-b-2 border-[var(--primary)] transition" onclick="switchLoginTab('login')">Login</button>
+                <button id="tab-register" class="flex-1 pb-2 text-gray-500 font-bold uppercase border-b-2 border-transparent transition" onclick="switchLoginTab('register')">Register</button>
+            </div>
+
+            <form id="form-login" class="space-y-4" onsubmit="handleLogin(event)">
+                <input type="text" id="login-username" placeholder="Username" required class="cyber-input w-full px-4 py-3 text-sm">
+                <input type="password" id="login-password" placeholder="Password" required class="cyber-input w-full px-4 py-3 text-sm">
+                <button type="submit" class="cyber-btn w-full py-3 text-sm mt-2">Authenticate</button>
+            </form>
+
+            <form id="form-register" class="space-y-4 hidden" onsubmit="handleRegister(event)">
+                <input type="text" id="reg-username" placeholder="New Username" required class="cyber-input w-full px-4 py-3 text-sm">
+                <input type="password" id="reg-password" placeholder="New Password" required class="cyber-input w-full px-4 py-3 text-sm">
+                <button type="submit" class="cyber-btn w-full py-3 text-sm mt-2">Create Identity</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // === PARTICLE CANVAS ANIMATION ===
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null, radius: 150 };
+
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 1;
+                this.speedY = (Math.random() - 0.5) * 1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(255, 0, 127, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            let count = (canvas.width * canvas.height) / 10000;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function connectParticles() {
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    let dx = particles[a].x - particles[b].x;
+                    let dy = particles[a].y - particles[b].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 120) {
+                        let opacity = 1 - (distance / 120);
+                        ctx.strokeStyle = `rgba(255, 0, 127, ${opacity * 0.4})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            requestAnimationFrame(animateParticles);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            connectParticles();
+        }
+        animateParticles();
+
+
+        // === APP LOGIC ===
+        const socket = io();
+        let currentUser = null;
+        let currentOwnerId = null;
+        let selectedAppName = "";
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fa-solid ${type==='success'?'fa-circle-check':'fa-circle-exclamation'} mr-2"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function copyText(id) {
+            const val = document.getElementById(id).value || document.getElementById(id).innerText;
+            navigator.clipboard.writeText(val).then(() => showToast('Copied!'));
+        }
+
+        // Custom Dropdown
+        function toggleDropdown() {
+            document.getElementById('dropdown-options').classList.toggle('open');
+        }
+        document.addEventListener('click', (e) => {
+            const menu = document.querySelector('.dropdown-menu');
+            const trigger = document.querySelector('.cyber-input.flex.justify-between');
+            if (menu && trigger && !menu.contains(e.target) && !trigger.contains(e.target)) {
+                menu.classList.remove('open');
+            }
+        });
+
+        function selectAppOption(appName) {
+            selectedAppName = appName;
+            const span = document.getElementById('selected-app-text');
+            span.innerText = appName;
+            span.classList.remove('text-gray-400');
+            span.classList.add('text-white');
+            document.getElementById('dropdown-options').classList.remove('open');
+            loadKeys(appName);
+        }
+
+        // Load Apps
+        async function loadApps() {
+            if (!currentOwnerId) return;
+            const res = await fetch(`/api/auth/apps/${currentOwnerId}`);
+            const apps = await res.json();
+            
+            // Render App List
+            const appList = document.getElementById('app-list');
+            if (apps.length === 0) {
+                appList.innerHTML = '<div class="text-center text-gray-500 text-sm py-4 border border-dashed border-[#333] rounded">No apps created.</div>';
+            } else {
+                appList.innerHTML = apps.map(a => `
+                    <div class="bg-[#111] p-3 rounded border border-[#333]">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="text-white font-bold text-sm">${a.appName}</h4>
+                            <span class="text-xs text-[var(--primary)] bg-[var(--primary)]/10 px-2 py-0.5 rounded">v${a.version}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="secret-${a.appName}" value="${a.appSecret}" readonly class="bg-black text-xs text-gray-400 p-1.5 rounded w-full outline-none border border-[#222]">
+                            <button onclick="copyText('secret-${a.appName}')" class="text-[var(--primary)] hover:text-white transition"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Dropdown
+            const dropdown = document.getElementById('dropdown-options');
+            if (apps.length === 0) {
+                dropdown.innerHTML = '<div class="dropdown-item text-gray-500">No apps available</div>';
+            } else {
+                dropdown.innerHTML = apps.map(a => `
+                    <div class="dropdown-item" onclick="selectAppOption('${a.appName}')">${a.appName}</div>
+                `).join('');
+            }
+
+            if (selectedAppName && apps.find(a => a.appName === selectedAppName)) {
+                selectAppOption(selectedAppName);
+            }
+        }
+
+        async function createApp(e) {
+            e.preventDefault();
+            const appName = document.getElementById('new-app-name').value;
+            if (!currentOwnerId) return showToast('Relogin required', 'error');
+
+            const res = await fetch('/api/auth/create-app', { 
+                method: 'POST', headers: {'Content-Type':'application/json'}, 
+                body: JSON.stringify({ appName, ownerId: currentOwnerId }) 
+            });
+            const data = await res.json();
+            
+            if(res.ok) {
+                showToast(`App '${appName}' created!`);
+                document.getElementById('new-app-name').value = '';
+                loadApps();
+            } else {
+                showToast(data.error, 'error');
+            }
+        }
+
+        async function generateKeys() {
+            if (!selectedAppName) return showToast('Select an app first', 'error');
+            const quantity = parseInt(document.getElementById('gen-qty').value);
+            const durationDays = parseInt(document.getElementById('gen-duration').value);
+
+            const res = await fetch('/api/auth/generate-keys', { 
+                method: 'POST', headers: {'Content-Type':'application/json'}, 
+                body: JSON.stringify({ appName: selectedAppName, quantity, durationDays }) 
+            });
+            if(res.ok) {
+                showToast(`${quantity} Keys generated!`);
+                loadKeys(selectedAppName);
+            }
+        }
+
+        async function loadKeys(appName) {
+            if (!appName) return;
+            const res = await fetch(`/api/auth/keys/${appName}`);
+            const keys = await res.json();
+            
+            const container = document.getElementById('keys-display');
+            if(keys.length === 0) { 
+                container.innerHTML = '<div class="text-center text-gray-500 text-sm py-4">No keys generated.</div>'; 
+                return; 
+            }
+            
+            container.innerHTML = keys.map(k => {
+                let statusColor = 'text-yellow-500 border-yellow-500/30 bg-yellow-500/10';
+                if (k.status === 'active') statusColor = 'text-green-500 border-green-500/30 bg-green-500/10';
+                if (k.expiresAt && new Date(k.expiresAt) < new Date()) statusColor = 'text-red-500 border-red-500/30 bg-red-500/10';
+
+                return `
+                <div class="bg-[#111] p-3 rounded border border-[#333] flex justify-between items-center mb-2">
+                    <div>
+                        <div class="text-white font-mono text-sm mb-1 select-all">${k.key}</div>
+                        <div class="text-[10px] text-gray-500 font-mono">HWID: ${k.hwid ? 'Locked' : 'Unlocked'}</div>
+                    </div>
+                    <div class="flex flex-col items-end gap-1">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${statusColor}">${k.status.toUpperCase()}</span>
+                        <div class="flex gap-2 mt-1">
+                            <button onclick="resetKeyHwid('${k.key}', '${appName}')" class="text-gray-400 hover:text-[var(--primary)] transition" title="Reset HWID"><i class="fa-solid fa-rotate-right"></i></button>
+                            <button onclick="deleteKey('${k.key}', '${appName}')" class="text-gray-400 hover:text-red-500 transition" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        async function resetKeyHwid(key, appName) {
+            const res = await fetch('/api/auth/reset-hwid', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ key }) });
+            if(res.ok) { showToast('HWID Reset'); loadKeys(appName); }
+        }
+
+        async function deleteKey(key, appName) {
+            if(!confirm('Delete this key?')) return;
+            const res = await fetch('/api/auth/delete-key', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ key }) });
+            if(res.ok) { showToast('Key deleted'); loadKeys(appName); }
+        }
+
+        // Navigation
+        function switchTab(tab) {
+            document.getElementById('view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
+            document.getElementById('view-chat').classList.toggle('hidden', tab !== 'chat');
+            document.getElementById('view-chat').classList.toggle('flex', tab === 'chat');
+            
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if (tab === 'dashboard') document.querySelectorAll('.nav-item')[0].classList.add('active');
+            else document.querySelectorAll('.nav-item')[1].classList.add('active');
+        }
+
+        // Auth Login/Register
+        function switchLoginTab(tab) {
+            document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+            document.getElementById('tab-login').className = tab === 'login' ? 'flex-1 pb-2 text-[var(--primary)] font-bold uppercase border-b-2 border-[var(--primary)] transition' : 'flex-1 pb-2 text-gray-500 font-bold uppercase border-b-2 border-transparent transition';
+            document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 pb-2 text-[var(--primary)] font-bold uppercase border-b-2 border-[var(--primary)] transition' : 'flex-1 pb-2 text-gray-500 font-bold uppercase border-b-2 border-transparent transition';
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const res = await fetch('/api/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: document.getElementById('reg-username').value, password: document.getElementById('reg-password').value })});
+            const data = await res.json();
+            if(res.ok) { showToast('Account created!'); switchLoginTab('login'); } else showToast(data.error, 'error');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: document.getElementById('login-username').value, password: document.getElementById('login-password').value })});
+            const data = await res.json();
+            
+            if(res.ok) {
+                localStorage.setItem('token', data.token); 
+                localStorage.setItem('username', data.username);
+                localStorage.setItem('ownerId', data.ownerId);
+                currentUser = data.username;
+                currentOwnerId = data.ownerId;
+                
+                showToast('Authentication Successful');
+                setTimeout(() => initApp(data.username), 600);
+            } else showToast(data.error, 'error');
+        }
+
+        function initApp(username) {
+            document.getElementById('login-overlay').classList.add('hidden');
+            document.getElementById('disp-owner-id').value = currentOwnerId;
+            socket.emit('userConnected', username);
+            loadApps();
+        }
+
+        function logout() { localStorage.clear(); location.reload(); }
+
+        window.onload = () => {
+            const token = localStorage.getItem('token');
+            const username = localStorage.getItem('username');
+            const ownerId = localStorage.getItem('ownerId');
+            if (token && username) {
+                currentUser = username;
+                currentOwnerId = ownerId;
+                initApp(username);
+            }
+        };
+    </script>
+</body>
+</html>/i>
                                 </div>
                                 <div class="select-options" id="dropdown-options">
                                     <!-- Options populated here -->
