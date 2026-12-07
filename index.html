@@ -3,395 +3,209 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>FUNKOT AUTH | Enterprise</title>
+    <title>FUNKOT AUTH</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     
     <style>
+        /* === TEAL THEME VARIABLES === */
         :root { 
-            --primary: #800020; /* Maroon */
-            --primary-light: #A52A2A;
-            --primary-glow: rgba(128, 0, 32, 0.6);
-            --gold: #D4AF37;
-            --bg-base: #050203; 
-            --bg-panel: rgba(15, 5, 6, 0.7); 
-            --border-color: rgba(128, 0, 32, 0.3);
-            --text-main: #f4f4f5;
-            --text-muted: #a1a1aa;
+            --primary: #15BFA0; 
+            --primary-hover: #11A68B;
+            --primary-glow: rgba(21, 191, 160, 0.3);
+            --bg-base: #080C0B; 
+            --bg-panel: #0F1614; 
+            --bg-card: #14201D;
+            --border: #1C332D;
+            --text-main: #ffffff;
+            --text-muted: #8B9E99;
         }
 
         html, body { 
-            height: 100dvh; width: 100vw; overflow: hidden; margin: 0; padding: 0; 
-            font-family: 'Outfit', sans-serif; 
+            height: 100dvh; width: 100vw; overflow-x: hidden; margin: 0; padding: 0; 
+            font-family: 'Inter', sans-serif; 
             background-color: var(--bg-base); color: var(--text-main); 
-            touch-action: pan-x pan-y; user-select: none; 
+            touch-action: pan-x pan-y; 
         }
 
-        /* === ADVANCED BACKGROUND ANIMATIONS === */
-        .bg-container {
-            position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-            background: radial-gradient(circle at 50% 0%, #1a0508 0%, var(--bg-base) 80%);
-        }
+        /* Background Pattern */
+        .bg-pattern { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 0%, #0d1f1a 0%, var(--bg-base) 80%); }
+        .bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(21, 191, 160, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(21, 191, 160, 0.03) 1px, transparent 1px); background-size: 40px 40px; }
 
-        /* 3D Moving Grid */
-        .cyber-grid {
-            position: absolute; bottom: -50%; left: -50%; width: 200%; height: 200%;
-            background-image: 
-                linear-gradient(rgba(128, 0, 32, 0.1) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(128, 0, 32, 0.1) 1px, transparent 1px);
-            background-size: 60px 60px;
-            transform: perspective(800px) rotateX(60deg) translateY(0) translateZ(-200px);
-            animation: gridMove 10s linear infinite;
-        }
-        @keyframes gridMove {
-            0% { transform: perspective(800px) rotateX(60deg) translateY(0) translateZ(-200px); }
-            100% { transform: perspective(800px) rotateX(60deg) translateY(60px) translateZ(-200px); }
-        }
-
-        /* Data Stream Lines */
-        .data-stream {
-            position: absolute; top: -100%; width: 2px; height: 100px;
-            background: linear-gradient(to bottom, transparent, var(--gold), transparent);
-            opacity: 0.5; animation: streamFall 4s linear infinite;
-        }
-        @keyframes streamFall { 0% { top: -100px; opacity: 0; } 10% { opacity: 0.5; } 90% { opacity: 0.5; } 100% { top: 100vh; opacity: 0; } }
-
-        /* === PREMIUM UI ELEMENTS === */
-        .glass-panel {
-            background: var(--bg-panel);
-            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border-color);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.5), inset 0 0 20px rgba(128,0,32,0.05);
-        }
-
-        /* Premium Logo Container */
-        .premium-logo {
-            background: linear-gradient(135deg, rgba(128, 0, 32, 0.8), rgba(30, 5, 5, 0.9));
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            box-shadow: 0 0 20px var(--primary-glow), inset 0 0 10px rgba(255,255,255,0.1);
-            position: relative;
-            overflow: hidden;
-        }
-        .premium-logo::after {
-            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
-            transform: rotate(45deg); animation: shine 4s infinite;
-        }
-        @keyframes shine { 0% { transform: translateX(-100%) rotate(45deg); } 100% { transform: translateX(100%) rotate(45deg); } }
-
-        /* Inputs */
-        .input-field { 
-            background: rgba(0, 0, 0, 0.5); border: 1px solid #331515; color: #fff; 
-            border-radius: 8px; padding: 12px 16px; font-size: 14px; outline: none; transition: 0.3s; 
-        }
-        .input-field:focus { border-color: var(--primary-light); box-shadow: 0 0 15px var(--primary-glow); background: rgba(20, 5, 5, 0.8); }
+        /* UI Elements */
+        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(12px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         
-        /* Buttons */
-        .btn-primary { 
-            background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; 
-            font-weight: 600; border-radius: 8px; padding: 12px 24px; transition: 0.3s; 
-            border: 1px solid #5c1a1a; cursor: pointer; position: relative; overflow: hidden;
-        }
-        .btn-primary:hover { box-shadow: 0 0 20px var(--primary-glow); transform: translateY(-2px); }
-        .btn-primary::before {
-            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: 0.5s;
-        }
-        .btn-primary:hover::before { left: 100%; }
+        .input-field { background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); color: #fff; border-radius: 6px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; }
+        .input-field:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
+        
+        .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 6px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 15px var(--primary-glow); color: #fff; }
 
-        /* Sidebar Nav */
-        .sidebar-item { display: flex; align-items: center; gap: 14px; padding: 14px 24px; color: var(--text-muted); cursor: pointer; transition: 0.3s; border-left: 3px solid transparent; font-size: 15px; font-weight: 500; }
-        .sidebar-item:hover { color: #fff; background: rgba(128, 0, 32, 0.1); }
-        .sidebar-item.active { color: var(--gold); background: rgba(128, 0, 32, 0.15); border-left-color: var(--gold); }
-        .sidebar-item i { width: 24px; text-align: center; font-size: 18px; }
-
-        /* Modern Table */
+        /* Tables (Responsive) */
         .data-table { width: 100%; border-collapse: collapse; }
-        .data-table th { text-align: left; padding: 16px; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); font-weight: 600; }
-        .data-table td { padding: 16px; border-bottom: 1px solid #1a0a0a; font-size: 14px; vertical-align: middle; }
-        .data-table tr { transition: 0.2s; }
-        .data-table tr:hover { background: rgba(128, 0, 32, 0.05); }
-        .data-table tr:hover td:first-child { border-left: 2px solid var(--primary-light); }
+        .data-table th { text-align: left; padding: 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); border-bottom: 1px solid var(--border); font-weight: 700; white-space: nowrap; }
+        .data-table td { padding: 12px; border-bottom: 1px solid #14201D; font-size: 13px; vertical-align: middle; }
+        .data-table tr:hover td { background: rgba(21, 191, 160, 0.05); }
 
         /* Status Badges */
-        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: inline-flex; align-items: center; gap: 6px; }
-        .status-active { background: rgba(34, 197, 94, 0.1); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.2); }
-        .status-unused { background: rgba(234, 179, 8, 0.1); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.2); }
-        .status-expired { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
-        .status-banned { background: rgba(107, 114, 128, 0.2); color: #9ca3af; border: 1px solid rgba(107, 114, 128, 0.3); }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+        .badge-active { background: rgba(21, 191, 160, 0.15); color: var(--primary); border: 1px solid rgba(21, 191, 160, 0.3); }
+        .badge-unused { background: rgba(234, 179, 8, 0.1); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.2); }
+        .badge-expired { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
 
-        /* Custom Scrollbar */
+        /* Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #331515; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #1C332D; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
         /* Toast */
-        #toast-container { position: fixed; top: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
-        .toast { background: rgba(20, 5, 5, 0.95); border-left: 4px solid var(--primary); color: #fff; padding: 16px 24px; border-radius: 8px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); backdrop-filter: blur(10px); animation: slideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid #331515; border-left-width: 4px; }
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        .toast { background: var(--bg-card); border-left: 4px solid var(--primary); color: #fff; padding: 14px 20px; border-radius: 6px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: slideIn 0.3s ease; border: 1px solid var(--border); }
         .toast.error { border-left-color: #ef4444; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     </style>
 </head>
 <body>
-    <!-- ADVANCED BACKGROUND -->
-    <div class="bg-container">
-        <div class="cyber-grid"></div>
-        <div class="data-stream" style="left: 20%; animation-delay: 0s;"></div>
-        <div class="data-stream" style="left: 50%; animation-delay: 1.5s;"></div>
-        <div class="data-stream" style="left: 80%; animation-delay: 3s;"></div>
-    </div>
-
+    <div class="bg-pattern"><div class="bg-grid"></div></div>
     <div id="toast-container"></div>
 
-    <!-- LOGIN OVERLAY -->
-    <div id="login-overlay" class="fixed inset-0 z-[999] flex items-center justify-center bg-[#050203]/80 backdrop-blur-md p-4">
-        <div class="glass-panel p-8 md:p-10 rounded-2xl w-full max-w-[420px] relative overflow-hidden shadow-[0_0_50px_rgba(128,0,32,0.3)]">
-            <!-- Top Glow Line -->
-            <div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent opacity-70"></div>
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-[999] flex items-center justify-center p-4">
+        <div class="glass-panel p-6 md:p-8 rounded-xl w-full max-w-[400px] relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent"></div>
             
-            <div class="text-center mb-10">
-                <div class="w-20 h-20 mx-auto rounded-[20px] premium-logo flex items-center justify-center mb-6">
-                    <i class="fa-solid fa-shield-cat text-4xl text-[var(--gold)] drop-shadow-[0_0_10px_var(--gold)]"></i>
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 mx-auto rounded bg-[var(--primary)] flex items-center justify-center mb-4 shadow-[0_0_20px_var(--primary-glow)]">
+                    <i class="fa-solid fa-shield-halved text-2xl text-black"></i>
                 </div>
-                <h2 class="text-3xl font-extrabold tracking-widest text-white mb-2">FUNKOT</h2>
-                <p class="text-xs text-[var(--gold)] font-semibold tracking-[0.3em] uppercase">Auth System</p>
+                <h2 class="text-2xl font-bold tracking-wider text-white">FUNKOT AUTH</h2>
+                <p class="text-xs text-[var(--text-muted)] mt-1 uppercase tracking-widest">System Access</p>
             </div>
 
-            <div class="flex border-b border-[#331515] mb-8 relative">
-                <button id="tab-login" class="flex-1 pb-4 text-white font-bold text-sm transition relative z-10" onclick="switchLoginTab('login')">SIGN IN</button>
-                <button id="tab-register" class="flex-1 pb-4 text-gray-500 font-bold text-sm transition relative z-10" onclick="switchLoginTab('register')">REGISTER</button>
-                <div id="tab-indicator" class="absolute bottom-0 left-0 w-1/2 h-[2px] bg-[var(--gold)] transition-all duration-300 shadow-[0_0_10px_var(--gold)]"></div>
+            <div class="flex border-b border-[var(--border)] mb-6">
+                <button id="tab-login" class="flex-1 pb-3 text-[var(--primary)] font-semibold text-sm transition border-b-2 border-[var(--primary)]" onclick="switchLoginTab('login')">Login</button>
+                <button id="tab-register" class="flex-1 pb-3 text-gray-500 font-semibold text-sm transition border-b-2 border-transparent" onclick="switchLoginTab('register')">Register</button>
             </div>
 
-            <form id="form-login" class="space-y-5" onsubmit="handleLogin(event)">
-                <div>
-                    <label class="text-xs text-gray-400 font-medium mb-1 block">USERNAME</label>
-                    <input type="text" id="login-username" placeholder="Enter your username" required class="input-field w-full">
-                </div>
-                <div>
-                    <label class="text-xs text-gray-400 font-medium mb-1 block">PASSWORD</label>
-                    <input type="password" id="login-password" placeholder="••••••••" required class="input-field w-full">
-                </div>
-                <button type="submit" class="btn-primary w-full py-3.5 mt-4 text-sm tracking-widest">AUTHENTICATE</button>
+            <form id="form-login" class="space-y-4" onsubmit="handleLogin(event)">
+                <input type="text" id="login-username" placeholder="Username" required class="input-field">
+                <input type="password" id="login-password" placeholder="Password" required class="input-field">
+                <button type="submit" class="btn-primary w-full py-3 mt-2">Sign In</button>
             </form>
 
-            <form id="form-register" class="space-y-5 hidden" onsubmit="handleRegister(event)">
-                <div>
-                    <label class="text-xs text-gray-400 font-medium mb-1 block">NEW USERNAME</label>
-                    <input type="text" id="reg-username" placeholder="Choose a username" required class="input-field w-full">
-                </div>
-                <div>
-                    <label class="text-xs text-gray-400 font-medium mb-1 block">NEW PASSWORD</label>
-                    <input type="password" id="reg-password" placeholder="Create a strong password" required class="input-field w-full">
-                </div>
-                <button type="submit" class="btn-primary w-full py-3.5 mt-4 text-sm tracking-widest">CREATE IDENTITY</button>
+            <form id="form-register" class="space-y-4 hidden" onsubmit="handleRegister(event)">
+                <input type="text" id="reg-username" placeholder="New Username" required class="input-field">
+                <input type="password" id="reg-password" placeholder="New Password" required class="input-field">
+                <button type="submit" class="btn-primary w-full py-3 mt-2">Create Account</button>
             </form>
         </div>
     </div>
 
-    <!-- MAIN DASHBOARD APP -->
-    <div id="app-container" class="hidden flex h-full w-full relative z-10">
+    <!-- ==================== MAIN DASHBOARD ==================== -->
+    <div id="app-screen" class="hidden flex-col h-full w-full relative z-10 overflow-y-auto">
         
-        <!-- SIDEBAR -->
-        <div class="w-[280px] glass-panel border-r border-[var(--border-color)] flex flex-col h-full hidden md:flex relative z-20 shadow-[10px_0_30px_rgba(0,0,0,0.5)]">
-            <div class="p-6 flex items-center gap-4 border-b border-[#221010] bg-black/20">
-                <div class="w-12 h-12 rounded-xl premium-logo flex items-center justify-center">
-                    <i class="fa-solid fa-shield-cat text-xl text-[var(--gold)]"></i>
+        <!-- TOP NAVBAR -->
+        <div class="glass-panel border-b border-[var(--border)] px-4 py-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4 sticky top-0 z-50">
+            <div class="flex items-center gap-3 w-full md:w-auto">
+                <div class="w-10 h-10 rounded bg-[var(--primary)] flex items-center justify-center">
+                    <i class="fa-solid fa-shield-halved text-black"></i>
                 </div>
-                <div>
-                    <h1 class="text-xl font-extrabold text-white tracking-wider">FUNKOT</h1>
-                    <p class="text-[10px] text-[var(--gold)] tracking-[0.2em] uppercase font-bold">Enterprise</p>
-                </div>
+                <h1 class="text-xl font-bold text-white tracking-wide">FUNKOT</h1>
             </div>
-
-            <div class="flex-1 py-8 space-y-2">
-                <p class="px-6 text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2">Main Menu</p>
-                <div class="sidebar-item active" data-target="view-dashboard" onclick="switchView('view-dashboard', this)">
-                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+            
+            <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                <div class="flex items-center gap-2 bg-black/50 border border-[var(--border)] rounded-lg px-3 py-2 flex-1 md:flex-none">
+                    <span class="text-[10px] text-[var(--text-muted)] font-bold uppercase hidden sm:block">Owner ID:</span>
+                    <input type="text" id="disp-owner-id" readonly class="bg-transparent text-[var(--primary)] font-mono text-xs outline-none w-full md:w-40">
+                    <button onclick="copyText('disp-owner-id')" class="text-gray-400 hover:text-white transition"><i class="fa-regular fa-copy"></i></button>
                 </div>
-                <div class="sidebar-item" data-target="view-apps" onclick="switchView('view-apps', this)">
-                    <i class="fa-solid fa-cubes"></i> Applications
-                </div>
-                <div class="sidebar-item" data-target="view-licenses" onclick="switchView('view-licenses', this)">
-                    <i class="fa-solid fa-key"></i> Licenses
-                </div>
-                <div class="sidebar-item" data-target="view-users" onclick="switchView('view-users', this)">
-                    <i class="fa-solid fa-users"></i> Auth Users
-                </div>
-            </div>
-
-            <div class="p-5 border-t border-[#221010] bg-black/20">
-                <div class="bg-[#110505] p-4 rounded-xl border border-[#331515] mb-5 relative overflow-hidden group">
-                    <div class="absolute inset-0 bg-gradient-to-r from-[var(--primary)]/10 to-transparent opacity-0 group-hover:opacity-100 transition duration-500"></div>
-                    <p class="text-[10px] text-gray-500 uppercase tracking-widest mb-1 font-bold">System Owner ID</p>
-                    <div class="flex justify-between items-center relative z-10">
-                        <span id="disp-owner-id" class="text-xs font-mono text-[var(--gold)] truncate w-36">...</span>
-                        <button onclick="copyText('disp-owner-id')" class="text-gray-400 hover:text-white transition"><i class="fa-regular fa-copy"></i></button>
-                    </div>
-                </div>
-                <button onclick="logout()" class="w-full py-3 bg-[#1a0505] text-gray-400 hover:text-white border border-[#331515] hover:border-red-900/50 hover:bg-red-900/20 rounded-xl transition text-sm font-bold tracking-wider flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-power-off"></i> DISCONNECT
-                </button>
+                <button onclick="logout()" class="text-gray-400 hover:text-red-500 transition p-2 border border-[var(--border)] rounded-lg bg-black/50"><i class="fa-solid fa-power-off"></i></button>
             </div>
         </div>
 
-        <!-- MAIN CONTENT AREA -->
-        <div class="flex-1 flex flex-col h-full relative z-10 overflow-hidden bg-black/40 backdrop-blur-sm">
+        <!-- DASHBOARD CONTENT -->
+        <div class="p-4 md:p-8 max-w-[1400px] mx-auto w-full flex-1">
             
-            <!-- MOBILE HEADER -->
-            <div class="md:hidden glass-panel p-4 flex justify-between items-center border-b border-[var(--border-color)] z-30">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg premium-logo flex items-center justify-center"><i class="fa-solid fa-shield-cat text-[var(--gold)] text-sm"></i></div>
-                    <h1 class="text-lg font-extrabold text-white tracking-wider">FUNKOT</h1>
-                </div>
-                <button onclick="logout()" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-power-off text-lg"></i></button>
-            </div>
-
-            <!-- CONTENT SCROLL AREA -->
-            <div class="flex-1 overflow-y-auto p-5 md:p-10">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 md:gap-8">
                 
-                <!-- ==================== DASHBOARD VIEW ==================== -->
-                <div id="view-dashboard" class="view-section max-w-6xl mx-auto">
-                    <div class="mb-10">
-                        <h2 class="text-3xl font-extrabold text-white mb-2 tracking-wide">Overview</h2>
-                        <p class="text-sm text-gray-400">Welcome back, <span class="text-[var(--gold)] font-bold" id="disp-username"></span>. Here is your system summary.</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
-                        <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-[var(--gold)] relative overflow-hidden group">
-                            <div class="absolute right-0 top-0 opacity-10 group-hover:opacity-20 transition duration-500"><i class="fa-solid fa-cubes text-8xl -mt-4 -mr-4"></i></div>
-                            <p class="text-xs text-gray-400 uppercase tracking-widest font-bold mb-2 relative z-10">Total Apps</p>
-                            <h3 class="text-4xl font-extrabold text-white relative z-10" id="stat-apps">0</h3>
-                        </div>
-                        <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-[var(--primary-light)] relative overflow-hidden group">
-                            <div class="absolute right-0 top-0 opacity-10 group-hover:opacity-20 transition duration-500"><i class="fa-solid fa-key text-8xl -mt-4 -mr-4"></i></div>
-                            <p class="text-xs text-gray-400 uppercase tracking-widest font-bold mb-2 relative z-10">Total Keys</p>
-                            <h3 class="text-4xl font-extrabold text-white relative z-10" id="stat-keys">0</h3>
-                        </div>
-                        <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-green-500 relative overflow-hidden group">
-                            <div class="absolute right-0 top-0 opacity-10 group-hover:opacity-20 transition duration-500"><i class="fa-solid fa-check-circle text-8xl -mt-4 -mr-4"></i></div>
-                            <p class="text-xs text-gray-400 uppercase tracking-widest font-bold mb-2 relative z-10">Active Keys</p>
-                            <h3 class="text-4xl font-extrabold text-white relative z-10" id="stat-active">0</h3>
-                        </div>
-                        <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-red-500 relative overflow-hidden group">
-                            <div class="absolute right-0 top-0 opacity-10 group-hover:opacity-20 transition duration-500"><i class="fa-solid fa-triangle-exclamation text-8xl -mt-4 -mr-4"></i></div>
-                            <p class="text-xs text-gray-400 uppercase tracking-widest font-bold mb-2 relative z-10">Expired / Banned</p>
-                            <h3 class="text-4xl font-extrabold text-white relative z-10" id="stat-dead">0</h3>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ==================== APPS VIEW ==================== -->
-                <div id="view-apps" class="view-section hidden max-w-6xl mx-auto">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-                        <div>
-                            <h2 class="text-2xl font-bold text-white mb-1">Applications</h2>
-                            <p class="text-sm text-gray-400">Manage your software clients and secrets</p>
-                        </div>
-                        <form onsubmit="createApp(event)" class="flex gap-3 w-full md:w-auto">
-                            <input type="text" id="new-app-name" placeholder="Enter app name..." required class="input-field flex-1 md:w-64">
-                            <button type="submit" class="btn-primary whitespace-nowrap"><i class="fa-solid fa-plus mr-2"></i> Create</button>
+                <!-- ==================== LEFT COLUMN: APPS ==================== -->
+                <div class="space-y-6">
+                    <!-- Create App Card -->
+                    <div class="glass-panel p-4 md:p-6 rounded-xl border-t-2 border-t-[var(--primary)]">
+                        <h2 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-plus-circle text-[var(--primary)] mr-2"></i> Create Application</h2>
+                        <form onsubmit="createApp(event)" class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="new-app-name" placeholder="Enter app name..." required class="input-field flex-1">
+                            <button type="submit" class="btn-primary whitespace-nowrap py-3 sm:py-2">Create</button>
                         </form>
                     </div>
 
-                    <div class="glass-panel rounded-2xl overflow-hidden border border-[var(--border-color)]">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>App Name</th>
-                                    <th>Secret Key</th>
-                                    <th>Version</th>
-                                    <th class="text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="apps-table-body">
-                                <!-- App rows -->
-                            </tbody>
-                        </table>
+                    <!-- App List -->
+                    <div class="glass-panel rounded-xl overflow-hidden">
+                        <div class="px-4 py-3 md:px-6 md:py-4 border-b border-[var(--border)] bg-[#0F1614]">
+                            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Your Applications</h2>
+                        </div>
+                        <div id="app-list" class="p-3 md:p-4 space-y-3">
+                            <!-- Apps populated here -->
+                        </div>
                     </div>
                 </div>
 
-                <!-- ==================== LICENSES VIEW ==================== -->
-                <div id="view-licenses" class="view-section hidden max-w-6xl mx-auto">
-                    <div class="mb-8">
-                        <h2 class="text-2xl font-bold text-white mb-1">License Keys</h2>
-                        <p class="text-sm text-gray-400">Generate and manage user access keys</p>
-                    </div>
-
-                    <div class="glass-panel p-6 rounded-2xl mb-8 border border-[var(--border-color)]">
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
-                            <div class="md:col-span-4">
-                                <label class="text-[10px] text-gray-400 mb-2 block font-bold uppercase tracking-wider">Select Application</label>
-                                <select id="license-app-select" class="input-field w-full bg-[#0a0505]" onchange="loadKeys(this.value)">
-                                    <option value="">-- Choose App --</option>
+                <!-- ==================== RIGHT COLUMN: LICENSES ==================== -->
+                <div class="space-y-6">
+                    <!-- Generate Keys Card -->
+                    <div class="glass-panel p-4 md:p-6 rounded-xl border-t-2 border-t-[var(--primary)]">
+                        <h2 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-key text-[var(--primary)] mr-2"></i> Generate Keys</h2>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-5">
+                                <label class="text-[10px] text-[var(--text-muted)] font-bold uppercase mb-1 block">Select App</label>
+                                <select id="license-app-select" class="input-field bg-[#080C0B]" onchange="loadKeys(this.value)">
+                                    <option value="">-- Choose --</option>
                                 </select>
                             </div>
-                            <div class="md:col-span-2">
-                                <label class="text-[10px] text-gray-400 mb-2 block font-bold uppercase tracking-wider">Quantity</label>
-                                <input type="number" id="gen-qty" value="1" min="1" max="100" class="input-field w-full text-center">
+                            <div class="sm:col-span-2">
+                                <label class="text-[10px] text-[var(--text-muted)] font-bold uppercase mb-1 block">Qty</label>
+                                <input type="number" id="gen-qty" value="1" min="1" class="input-field text-center">
                             </div>
-                            <div class="md:col-span-3">
-                                <label class="text-[10px] text-gray-400 mb-2 block font-bold uppercase tracking-wider">Duration</label>
-                                <select id="gen-duration" class="input-field w-full bg-[#0a0505]">
+                            <div class="sm:col-span-3">
+                                <label class="text-[10px] text-[var(--text-muted)] font-bold uppercase mb-1 block">Duration</label>
+                                <select id="gen-duration" class="input-field bg-[#080C0B]">
                                     <option value="1">1 Day</option>
                                     <option value="7">7 Days</option>
                                     <option value="30" selected>30 Days</option>
                                     <option value="365">1 Year</option>
-                                    <option value="9999">Lifetime</option>
                                 </select>
                             </div>
-                            <div class="md:col-span-3">
-                                <button onclick="generateKeys()" class="btn-primary w-full"><i class="fa-solid fa-bolt mr-2"></i> Generate</button>
+                            <div class="sm:col-span-2">
+                                <button onclick="generateKeys()" class="btn-primary w-full py-3 sm:py-2" title="Generate"><i class="fa-solid fa-bolt"></i></button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="glass-panel rounded-2xl overflow-hidden border border-[var(--border-color)] flex flex-col">
-                        <!-- Toolbar -->
-                        <div class="p-5 border-b border-[#221010] flex flex-col md:flex-row gap-4 justify-between items-center bg-[#110505]">
-                            <div class="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
-                                <button onclick="filterKeys('all')" class="btn-ghost active-filter text-white bg-[#331515] border-[#5c1a1a]" id="filter-all">All Keys</button>
-                                <button onclick="filterKeys('active')" class="btn-ghost" id="filter-active">Active</button>
-                                <button onclick="filterKeys('unused')" class="btn-ghost" id="filter-unused">Unused</button>
-                            </div>
-                            <div class="relative w-full md:w-72">
-                                <i class="fa-solid fa-search absolute left-4 top-3.5 text-gray-500 text-sm"></i>
-                                <input type="text" id="key-search" placeholder="Search keys or HWID..." oninput="renderKeys()" class="input-field w-full pl-10 py-2.5 text-sm">
-                            </div>
+                    <!-- Keys List -->
+                    <div class="glass-panel rounded-xl overflow-hidden flex flex-col h-[450px]">
+                        <div class="px-4 py-3 md:px-6 md:py-4 border-b border-[var(--border)] bg-[#0F1614] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                            <h2 class="text-sm font-bold text-white uppercase tracking-wider">License Keys</h2>
+                            <input type="text" id="key-search" placeholder="Search..." oninput="renderKeys()" class="bg-black/50 border border-[var(--border)] rounded px-3 py-1.5 text-xs text-white outline-none w-full sm:w-40 focus:border-[var(--primary)]">
                         </div>
                         
-                        <div class="overflow-x-auto">
+                        <div class="flex-1 overflow-x-auto">
                             <table class="data-table">
-                                <thead>
+                                <thead class="sticky top-0 bg-[#0F1614] z-10">
                                     <tr>
-                                        <th>License Key</th>
+                                        <th>Key</th>
                                         <th>Status</th>
-                                        <th>HWID Lock</th>
-                                        <th>Expiry</th>
                                         <th class="text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody id="keys-table-body">
-                                    <!-- Keys -->
+                                    <!-- Keys populated here -->
                                 </tbody>
                             </table>
                         </div>
-                    </div>
-                </div>
-
-                <!-- ==================== USERS VIEW ==================== -->
-                <div id="view-users" class="view-section hidden max-w-6xl mx-auto">
-                    <div class="mb-6">
-                        <h2 class="text-2xl font-bold text-white mb-1">Auth Users</h2>
-                        <p class="text-sm text-gray-400">Manage users and their active sessions</p>
-                    </div>
-                    <div class="glass-panel p-16 rounded-2xl text-center text-gray-500 border border-dashed border-[var(--border-color)]">
-                        <i class="fa-solid fa-users-slash text-5xl mb-4 opacity-30 text-[var(--gold)]"></i>
-                        <h3 class="text-lg font-bold text-white mb-1">Module Under Construction</h3>
-                        <p class="text-sm">The user database module will be available soon.</p>
                     </div>
                 </div>
 
@@ -401,63 +215,44 @@
 
     <!-- ==================== SCRIPTS ==================== -->
     <script>
-        // === APP LOGIC ===
-        let currentUser = null;
         let currentOwnerId = null;
         let allApps = [];
         let allKeys = [];
-        let currentFilter = 'all';
 
+        // Toast
         function showToast(msg, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
-            const icon = type === 'success' ? 'fa-circle-check text-green-500' : 'fa-circle-exclamation text-red-500';
-            toast.innerHTML = `<i class="fa-solid ${icon} mr-3 text-lg"></i> <span class="font-medium">${msg}</span>`;
+            const icon = type === 'success' ? 'fa-circle-check text-[var(--primary)]' : 'fa-circle-exclamation text-red-500';
+            toast.innerHTML = `<i class="fa-solid ${icon} mr-2"></i> ${msg}`;
             container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
+            setTimeout(() => toast.remove(), 3000);
         }
 
         function copyText(id) {
             const text = document.getElementById(id).value || document.getElementById(id).innerText;
-            navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
+            navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
         }
 
-        function switchView(viewId, el) {
-            document.querySelectorAll('.view-section').forEach(v => {
-                v.classList.add('hidden');
-                v.classList.remove('animate-[fadeIn_0.3s_ease]');
-            });
-            const target = document.getElementById(viewId);
-            target.classList.remove('hidden');
-            target.classList.add('animate-[fadeIn_0.3s_ease]');
-            
-            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
-            if(el) el.classList.add('active');
+        function copyRaw(text) {
+            navigator.clipboard.writeText(text).then(() => showToast('Secret copied!'));
         }
 
-        // --- Auth Logic ---
+        // Auth Tabs
         function switchLoginTab(tab) {
-            const indicator = document.getElementById('tab-indicator');
             document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
             document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
-            
-            if(tab === 'login') {
-                document.getElementById('tab-login').className = 'flex-1 pb-4 text-white font-bold text-sm transition relative z-10';
-                document.getElementById('tab-register').className = 'flex-1 pb-4 text-gray-500 font-bold text-sm transition relative z-10';
-                indicator.style.transform = 'translateX(0)';
-            } else {
-                document.getElementById('tab-login').className = 'flex-1 pb-4 text-gray-500 font-bold text-sm transition relative z-10';
-                document.getElementById('tab-register').className = 'flex-1 pb-4 text-white font-bold text-sm transition relative z-10';
-                indicator.style.transform = 'translateX(100%)';
-            }
+            document.getElementById('tab-login').className = tab === 'login' ? 'flex-1 pb-3 text-[var(--primary)] font-semibold text-sm transition border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-semibold text-sm transition border-b-2 border-transparent';
+            document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 pb-3 text-[var(--primary)] font-semibold text-sm transition border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-semibold text-sm transition border-b-2 border-transparent';
         }
 
+        // Auth Actions
         async function handleRegister(e) {
             e.preventDefault();
             const res = await fetch('/api/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: document.getElementById('reg-username').value, password: document.getElementById('reg-password').value })});
             const data = await res.json();
-            if(res.ok) { showToast('Account created successfully!'); switchLoginTab('login'); } else showToast(data.error, 'error');
+            if(res.ok) { showToast('Account created!'); switchLoginTab('login'); } else showToast(data.error, 'error');
         }
 
         async function handleLogin(e) {
@@ -469,55 +264,51 @@
                 localStorage.setItem('token', data.token); 
                 localStorage.setItem('username', data.username);
                 localStorage.setItem('ownerId', data.ownerId);
-                currentUser = data.username;
                 currentOwnerId = data.ownerId;
-                showToast('Authentication Successful');
-                setTimeout(() => initApp(data.username), 600);
+                showToast('Login Successful');
+                setTimeout(() => initApp(data.username), 500);
             } else showToast(data.error, 'error');
         }
 
         function logout() { localStorage.clear(); location.reload(); }
 
         function initApp(username) {
-            document.getElementById('login-overlay').classList.add('hidden');
-            document.getElementById('app-container').classList.remove('hidden');
-            document.getElementById('disp-owner-id').innerText = currentOwnerId;
-            document.getElementById('disp-username').innerText = username;
-            
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('app-screen').classList.add('flex');
+            document.getElementById('disp-owner-id').value = currentOwnerId;
             loadApps();
         }
 
-        // --- Data Fetching & Rendering ---
+        // App Management
         async function loadApps() {
             if (!currentOwnerId) return;
             const res = await fetch(`/api/auth/apps/${currentOwnerId}`);
             allApps = await res.json();
             
-            const tbody = document.getElementById('apps-table-body');
+            const appList = document.getElementById('app-list');
             if(allApps.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-gray-500 py-10"><i class="fa-solid fa-cube text-4xl mb-3 opacity-20 block"></i>No apps created yet.</td></tr>';
+                appList.innerHTML = '<div class="text-center text-gray-500 text-sm py-4">No apps created yet.</div>';
             } else {
-                tbody.innerHTML = allApps.map(a => `
-                    <tr>
-                        <td class="font-bold text-white"><i class="fa-solid fa-cube text-[var(--primary-light)] mr-3"></i> ${a.appName}</td>
-                        <td>
-                            <div class="flex items-center gap-3">
-                                <span class="font-mono text-xs text-[var(--gold)] bg-[#221010] px-3 py-1.5 rounded border border-[#331515]">${a.appSecret.substring(0, 12)}...</span>
-                                <button onclick="copyText('secret-${a.appName}')" class="text-gray-500 hover:text-white transition bg-[#221010] p-2 rounded hover:bg-[var(--primary)]" title="Copy Secret"><i class="fa-regular fa-copy"></i></button>
-                                <span id="secret-${a.appName}" class="hidden">${a.appSecret}</span>
+                appList.innerHTML = allApps.map(a => `
+                    <div class="bg-[#14201D] border border-[var(--border)] p-3 md:p-4 rounded-lg flex flex-col gap-3">
+                        <div class="flex justify-between items-start">
+                            <h3 class="text-white font-bold text-sm"><i class="fa-solid fa-cube text-[var(--primary)] mr-2"></i>${a.appName}</h3>
+                            <button onclick="deleteApp('${a.appName}')" class="text-gray-500 hover:text-red-500 transition" title="Delete App"><i class="fa-solid fa-trash text-sm"></i></button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] text-gray-400 uppercase">Secret:</span>
+                            <div class="flex items-center gap-2 bg-black/40 px-2 py-1 rounded border border-[#1C332D] flex-1 min-w-0">
+                                <span class="font-mono text-xs text-[var(--primary)] truncate">${a.appSecret}</span>
+                                <button onclick="copyRaw('${a.appSecret}')" class="text-gray-400 hover:text-white shrink-0"><i class="fa-regular fa-copy text-xs"></i></button>
                             </div>
-                        </td>
-                        <td class="text-gray-400 font-mono text-xs">v${a.version}</td>
-                        <td class="text-right">
-                            <button onclick="deleteApp('${a.appName}')" class="text-gray-500 hover:text-red-500 transition p-2 hover:bg-red-500/10 rounded" title="Delete App"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>
+                        </div>
+                    </div>
                 `).join('');
             }
 
             const select = document.getElementById('license-app-select');
-            select.innerHTML = '<option value="">-- Choose App --</option>' + allApps.map(a => `<option value="${a.appName}">${a.appName}</option>`).join('');
-            document.getElementById('stat-apps').innerText = allApps.length;
+            select.innerHTML = '<option value="">-- Choose --</option>' + allApps.map(a => `<option value="${a.appName}">${a.appName}</option>`).join('');
         }
 
         async function createApp(e) {
@@ -532,7 +323,7 @@
             const data = await res.json();
             
             if(res.ok) {
-                showToast(`App '${appName}' created successfully!`);
+                showToast(`App '${appName}' created!`);
                 document.getElementById('new-app-name').value = '';
                 loadApps();
             } else {
@@ -541,26 +332,15 @@
         }
 
         async function deleteApp(appName) {
-            if(!confirm(`WARNING: Deleting ${appName} will also delete all its keys. Continue?`)) return;
-            showToast('App deletion API missing in backend.', 'error');
+            if(!confirm(`Delete ${appName}?`)) return;
+            showToast('API not implemented for delete.', 'error');
         }
 
-        // --- Keys Logic ---
+        // Key Management
         async function loadKeys(appName) {
             if (!appName) { document.getElementById('keys-table-body').innerHTML = ''; return; }
             const res = await fetch(`/api/auth/keys/${appName}`);
             allKeys = await res.json();
-            
-            renderKeys();
-            updateKeyStats();
-        }
-
-        function filterKeys(type) {
-            currentFilter = type;
-            document.querySelectorAll('.btn-ghost').forEach(b => {
-                b.classList.remove('active-filter', 'text-white', 'bg-[#331515]', 'border-[#5c1a1a]');
-            });
-            document.getElementById(`filter-${type}`).classList.add('active-filter', 'text-white', 'bg-[#331515]', 'border-[#5c1a1a]');
             renderKeys();
         }
 
@@ -568,63 +348,33 @@
             const query = document.getElementById('key-search').value.toLowerCase();
             const tbody = document.getElementById('keys-table-body');
             
-            let filtered = allKeys.filter(k => {
-                const matchesSearch = k.key.toLowerCase().includes(query) || (k.hwid && k.hwid.toLowerCase().includes(query));
-                let matchesFilter = true;
-                if (currentFilter === 'active') matchesFilter = (k.status === 'active');
-                else if (currentFilter === 'unused') matchesFilter = (k.status === 'unused');
-                else if (currentFilter === 'banned') matchesFilter = (k.status === 'banned');
-                else if (currentFilter === 'expired') matchesFilter = (k.expiresAt && new Date(k.expiresAt) < new Date());
-                return matchesSearch && matchesFilter;
-            });
+            let filtered = allKeys.filter(k => k.key.toLowerCase().includes(query) || (k.hwid && k.hwid.toLowerCase().includes(query)));
 
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-500 py-10"><i class="fa-solid fa-key text-4xl mb-3 opacity-20 block"></i>No keys found.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" class="text-center text-gray-500 py-6">No keys found.</td></tr>';
                 return;
             }
 
             tbody.innerHTML = filtered.map(k => {
-                let statusBadge = `<span class="status-badge status-unused"><i class="fa-solid fa-clock"></i> Unused</span>`;
-                if (k.status === 'active') statusBadge = `<span class="status-badge status-active"><i class="fa-solid fa-check-circle"></i> Active</span>`;
-                if (k.status === 'banned') statusBadge = `<span class="status-badge status-banned"><i class="fa-solid fa-ban"></i> Banned</span>`;
-                if (k.expiresAt && new Date(k.expiresAt) < new Date() && k.status !== 'banned') {
-                    statusBadge = `<span class="status-badge status-expired"><i class="fa-solid fa-triangle-exclamation"></i> Expired</span>`;
-                }
-
-                const hwidDisplay = k.hwid ? `<span class="font-mono text-xs text-[var(--gold)] bg-[#221010] px-2 py-1 rounded border border-[#331515]" title="${k.hwid}">${k.hwid.substring(0,8)}...</span>` : '<span class="text-gray-600 text-xs italic">Unlocked</span>';
-                const expiryDate = k.expiresAt ? new Date(k.expiresAt).toLocaleDateString() : '<span class="text-gray-500">-</span>';
+                let statusBadge = `<span class="badge badge-unused">Unused</span>`;
+                if (k.status === 'active') statusBadge = `<span class="badge badge-active">Active</span>`;
+                if (k.expiresAt && new Date(k.expiresAt) < new Date()) statusBadge = `<span class="badge badge-expired">Expired</span>`;
 
                 return `
                 <tr>
                     <td>
-                        <div class="flex items-center gap-3">
-                            <span class="font-mono text-sm text-white tracking-wider">${k.key}</span>
-                            <button onclick="copyRaw('${k.key}')" class="text-gray-500 hover:text-[var(--gold)] transition"><i class="fa-regular fa-copy"></i></button>
-                        </div>
+                        <div class="font-mono text-xs text-white break-all">${k.key}</div>
+                        <div class="text-[10px] text-gray-500 mt-1">${k.hwid ? 'HWID Locked' : 'No HWID'}</div>
                     </td>
                     <td>${statusBadge}</td>
-                    <td>${hwidDisplay}</td>
-                    <td class="text-xs text-gray-400 font-mono">${expiryDate}</td>
                     <td class="text-right">
                         <div class="flex justify-end gap-2">
-                            <button onclick="toggleBan('${k.key}', '${k.status}')" class="text-gray-500 hover:text-orange-500 transition bg-[#221010] p-2 rounded hover:bg-orange-500/20" title="${k.status === 'banned' ? 'Unban' : 'Ban'}">
-                                <i class="fa-solid fa-${k.status === 'banned' ? 'unlock' : 'ban'}"></i>
-                            </button>
-                            <button onclick="resetHwid('${k.key}')" class="text-gray-500 hover:text-[var(--gold)] transition bg-[#221010] p-2 rounded hover:bg-[var(--gold)]/20" title="Reset HWID"><i class="fa-solid fa-rotate-right"></i></button>
-                            <button onclick="deleteKey('${k.key}')" class="text-gray-500 hover:text-red-500 transition bg-[#221010] p-2 rounded hover:bg-red-500/20" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="resetHwid('${k.key}')" class="text-gray-400 hover:text-yellow-500 transition bg-black/30 p-1.5 rounded" title="Reset HWID"><i class="fa-solid fa-rotate-right text-xs"></i></button>
+                            <button onclick="deleteKey('${k.key}')" class="text-gray-400 hover:text-red-500 transition bg-black/30 p-1.5 rounded" title="Delete"><i class="fa-solid fa-trash text-xs"></i></button>
                         </div>
                     </td>
                 </tr>
             `}).join('');
-        }
-
-        function updateKeyStats() {
-            const total = allKeys.length;
-            const active = allKeys.filter(k => k.status === 'active' && (!k.expiresAt || new Date(k.expiresAt) > new Date())).length;
-            const dead = total - active;
-            document.getElementById('stat-keys').innerText = total;
-            document.getElementById('stat-active').innerText = active;
-            document.getElementById('stat-dead').innerText = dead;
         }
 
         async function generateKeys() {
@@ -638,7 +388,7 @@
                 body: JSON.stringify({ appName, quantity: qty, durationDays: dur }) 
             });
             if(res.ok) {
-                showToast(`${qty} Keys generated successfully!`);
+                showToast(`${qty} Keys Generated!`);
                 loadKeys(appName);
             }
         }
@@ -646,31 +396,22 @@
         async function resetHwid(key) {
             const appName = document.getElementById('license-app-select').value;
             const res = await fetch('/api/auth/reset-hwid', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ key }) });
-            if(res.ok) { showToast('HWID Reset Successful'); loadKeys(appName); }
-        }
-
-        async function toggleBan(key, currentStatus) {
-            showToast('Ban/Unban API not yet implemented in backend', 'error');
+            if(res.ok) { showToast('HWID Reset Done'); loadKeys(appName); }
         }
 
         async function deleteKey(key) {
             const appName = document.getElementById('license-app-select').value;
-            if(!confirm('Delete this key permanently?')) return;
+            if(!confirm('Delete this key?')) return;
             const res = await fetch('/api/auth/delete-key', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ key }) });
-            if(res.ok) { showToast('Key deleted'); loadKeys(appName); }
+            if(res.ok) { showToast('Key Deleted'); loadKeys(appName); }
         }
 
-        function copyRaw(text) {
-            navigator.clipboard.writeText(text).then(() => showToast('Key copied!'));
-        }
-
-        // Check Login on Load
+        // On Load
         window.onload = () => {
             const token = localStorage.getItem('token');
             const username = localStorage.getItem('username');
             const ownerId = localStorage.getItem('ownerId');
             if (token && username) {
-                currentUser = username;
                 currentOwnerId = ownerId;
                 initApp(username);
             }
