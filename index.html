@@ -15,7 +15,7 @@
             --primary-hover: #11A68B;
             --primary-glow: rgba(21, 191, 160, 0.6);
             --bg-base: #020504; 
-            --bg-panel: rgba(8, 15, 13, 0.85); 
+            --bg-panel: rgba(8, 15, 13, 0.75); 
             --bg-card: rgba(20, 32, 29, 0.95);
             --border: #1C332D;
             --text-main: #ffffff;
@@ -29,105 +29,86 @@
             touch-action: pan-x pan-y; 
         }
 
-        /* 3D Cyberpunk Grid Background */
-        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at center, #061410 0%, #020504 100%); }
+        /* Canvas Background */
+        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
         /* Common UI */
-        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
-        .input-field { background: rgba(0, 0, 0, 0.6); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; font-family: 'Outfit', sans-serif; }
+        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border); }
+        .input-field { background: rgba(0, 0, 0, 0.6); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; }
         .input-field:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
-        .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 8px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Outfit', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
-        .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 20px var(--primary-glow); color: #fff; }
+        .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 8px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;}
+        .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 15px var(--primary-glow); color: #fff; }
 
         /* Chat Bubbles */
         .chat-sent { background: var(--primary); color: #000; border-radius: 14px 14px 0 14px; box-shadow: 0 4px 15px rgba(21, 191, 160, 0.3); }
-        .chat-rec { background: var(--bg-card); border: 1px solid var(--border); color: #fff; border-radius: 14px 14px 14px 0; backdrop-filter: blur(10px); }
+        .chat-rec { background: var(--bg-card); border: 1px solid var(--border); color: #fff; border-radius: 14px 14px 14px 0; }
 
-        /* Scrollbar */
-        ::-webkit-scrollbar { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
-
-        /* Toast */
-        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
-        .toast { background: var(--bg-card); border-left: 4px solid var(--primary); color: #fff; padding: 14px 20px; border-radius: 6px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: slideIn 0.3s ease; border: 1px solid var(--border); }
-        .toast.error { border-left-color: #ef4444; }
-        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-
-        /* === JIBON MODZ STYLE SIDEBAR DRAWER === */
+        /* === PREMIUM DRAWER === */
         #system-drawer {
-            position: fixed; top: 0; left: -100%; width: 320px; height: 100dvh;
-            background: rgba(5, 8, 7, 0.95); backdrop-filter: blur(25px);
+            position: fixed; top: 0; left: -100%; width: 280px; height: 100dvh; /* Width reduced */
+            background: rgba(4, 8, 7, 0.95); backdrop-filter: blur(25px);
             border-right: 1px solid var(--primary); z-index: 999;
             transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex; flex-direction: column; box-shadow: 10px 0 50px rgba(0,0,0,0.9);
         }
         #system-drawer.open { left: 0; }
         
-        #drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px); z-index: 998; display: none; }
+        #drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 998; display: none; }
         #drawer-overlay.show { display: block; }
 
-        .drawer-header { padding: 20px; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; }
-        .drawer-logo { display: flex; align-items: center; gap: 12px; }
-        .drawer-logo i { font-size: 24px; color: var(--primary); }
-        .drawer-title h2 { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; letter-spacing: 1px; color: #fff; }
-        .drawer-title p { font-size: 9px; color: var(--primary); letter-spacing: 2px; text-transform: uppercase; font-weight: 700; }
+        .drawer-header { padding: 15px; border-bottom: 1px solid #1a2e27; display: flex; justify-content: space-between; align-items: center; }
+        .drawer-logo { display: flex; align-items: center; gap: 10px; }
+        .drawer-logo i { font-size: 20px; color: var(--primary); }
+        .drawer-title h2 { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 900; color: #fff; }
+        .drawer-title p { font-size: 8px; color: var(--primary); letter-spacing: 1px; }
 
-        .welcome-box { margin: 15px; padding: 15px; border: 1px dashed var(--border); background: rgba(21,191,160,0.05); text-align: center; }
-        .welcome-box h3 { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
-        .welcome-box p { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
-        
+        /* Profile Section */
+        .profile-section { padding: 20px 15px; text-align: center; border-bottom: 1px solid #1a2e27; background: linear-gradient(180deg, rgba(21,191,160,0.05) 0%, transparent 100%); }
+        .profile-avatar-container { position: relative; width: 70px; height: 70px; margin: 0 auto 10px; }
+        .profile-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); box-shadow: 0 0 15px var(--primary-glow); }
+        .profile-avatar-placeholder { width: 100%; height: 100%; border-radius: 50%; background: #11211d; border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: var(--primary); }
+        .upload-btn { position: absolute; bottom: 0; right: 0; background: var(--primary); color: #000; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 10px; border: 2px solid #040807; }
+        .profile-name { font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+        .profile-country { font-size: 10px; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+        /* Metrics */
         .metric-section { padding: 0 15px; margin-top: 15px; }
-        .metric-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-        .metric-header span { font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
-        .metric-header div { flex: 1; height: 1px; background: var(--border); }
+        .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #1a2e27; font-size: 11px; }
+        .metric-row .label { color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+        .metric-row .value { font-family: monospace; font-weight: 700; color: var(--primary); }
         
-        .metric-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 12px; }
-        .metric-row .label { color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
-        .metric-row .value { font-family: monospace; font-weight: 700; color: var(--primary); text-shadow: 0 0 5px var(--primary-glow); }
-        
-        .json-console { margin: 15px; background: #000; border: 1px solid var(--border); padding: 10px; border-radius: 4px; font-family: monospace; font-size: 10px; color: #22c55e; max-height: 120px; overflow-y: auto; white-space: pre-wrap; }
-        
-        .drawer-footer { margin-top: auto; padding: 15px; border-top: 1px dashed var(--border); text-align: center; }
-        .drawer-footer p { font-size: 9px; color: #555; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; }
+        .json-console { margin: 10px 15px; background: #000; border: 1px solid #1a2e27; padding: 8px; border-radius: 4px; font-family: monospace; font-size: 9px; color: #22c55e; max-height: 100px; overflow-y: auto; }
+
+        .drawer-footer { margin-top: auto; padding: 15px; border-top: 1px solid #1a2e27; text-align: center; }
     </style>
 </head>
 <body>
-    <!-- 3D Cyberpunk Grid Background -->
     <canvas id="bg-canvas"></canvas>
-    
     <div id="toast-container"></div>
 
-    <!-- ==================== LOGIN SCREEN ==================== -->
+    <!-- LOGIN SCREEN -->
     <div id="login-screen" class="fixed inset-0 z-[90] flex items-center justify-center p-4">
-        <div class="glass-panel p-8 rounded-2xl w-full max-w-[400px] relative overflow-hidden">
-            <div class="text-center mb-8 relative z-10">
+        <div class="glass-panel p-8 rounded-2xl w-full max-w-[400px]">
+            <div class="text-center mb-8">
                 <div class="w-20 h-20 mx-auto mb-4 flex items-center justify-center drop-shadow-[0_0_15px_var(--primary-glow)] animate-pulse">
                     <svg viewBox="0 0 100 100" class="w-full h-full text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="4">
                         <path d="M50 10 L85 30 L85 70 L50 90 L15 70 L15 30 Z" stroke-linejoin="round" />
                         <circle cx="50" cy="50" r="15" fill="var(--primary)" fill-opacity="0.3" />
-                        <path d="M50 35 L50 65 M35 50 L65 50" stroke-linecap="round" />
                     </svg>
                 </div>
                 <h2 class="text-4xl font-black tracking-widest text-white" style="font-family: 'Orbitron', sans-serif;">FUNKOT</h2>
-                <!-- Changed Text as requested -->
                 <p class="text-[10px] text-[var(--primary)] mt-2 uppercase tracking-widest font-bold">END - TO - END SECURE NETWORK</p>
             </div>
-
-            <div class="flex border-b border-[var(--border)] mb-6 relative z-10">
-                <!-- CAPITAL TABS -->
-                <button id="tab-login" class="flex-1 pb-3 text-[var(--primary)] font-black text-sm tracking-widest transition border-b-2 border-[var(--primary)]" onclick="switchLoginTab('login')">LOGIN</button>
-                <button id="tab-register" class="flex-1 pb-3 text-gray-500 font-black text-sm tracking-widest transition border-b-2 border-transparent" onclick="switchLoginTab('register')">REGISTER</button>
+            <div class="flex border-b border-[var(--border)] mb-6">
+                <button id="tab-login" class="flex-1 pb-3 text-[var(--primary)] font-black text-sm tracking-widest border-b-2 border-[var(--primary)]" onclick="switchLoginTab('login')">LOGIN</button>
+                <button id="tab-register" class="flex-1 pb-3 text-gray-500 font-black text-sm tracking-widest border-b-2 border-transparent" onclick="switchLoginTab('register')">REGISTER</button>
             </div>
-
-            <form id="form-login" class="space-y-4 relative z-10" onsubmit="handleLogin(event)">
+            <form id="form-login" class="space-y-4" onsubmit="handleLogin(event)">
                 <input type="text" id="login-username" placeholder="Username" required class="input-field">
                 <input type="password" id="login-password" placeholder="Password" required class="input-field">
                 <button type="submit" class="btn-primary w-full py-3 mt-2">SIGN IN</button>
             </form>
-
-            <form id="form-register" class="space-y-4 hidden relative z-10" onsubmit="handleRegister(event)">
+            <form id="form-register" class="space-y-4 hidden" onsubmit="handleRegister(event)">
                 <input type="text" id="reg-username" placeholder="New Username" required class="input-field">
                 <input type="password" id="reg-password" placeholder="New Password" required class="input-field">
                 <button type="submit" class="btn-primary w-full py-3 mt-2">CREATE ACCOUNT</button>
@@ -135,68 +116,52 @@
         </div>
     </div>
 
-    <!-- ==================== MAIN APP SCREEN ==================== -->
+    <!-- MAIN APP -->
     <div id="app-screen" class="hidden h-full w-full relative z-10 flex">
-        
-        <!-- SIDEBAR (INBOX) -->
-        <div id="sidebar" class="w-full md:w-[350px] glass-panel flex flex-col h-full absolute md:relative z-30 transition-transform duration-300">
-            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-black/40 relative backdrop-blur-md">
-                <!-- 3-Dot triggers the Drawer now -->
-                <button onclick="toggleDrawer()" class="w-10 h-10 rounded-lg bg-black/40 border border-[var(--border)] flex items-center justify-center text-gray-400 hover:text-[var(--primary)] transition">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-full md:w-[320px] glass-panel flex flex-col h-full absolute md:relative z-30 transition-transform">
+            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-black/40">
+                <button onclick="toggleDrawer()" class="w-10 h-10 rounded-lg bg-black/40 border border-[var(--border)] flex items-center justify-center text-[var(--primary)]">
                     <i class="fa-solid fa-bars text-lg"></i>
                 </button>
-                
                 <h2 class="font-bold text-lg text-white absolute left-1/2 -translate-x-1/2" style="font-family: 'Orbitron', sans-serif;">Inbox</h2>
-                
-                <div class="w-10 h-10 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] shadow-[0_0_10px_var(--primary-glow)]" id="my-avatar">U</div>
+                <div id="my-avatar-header" class="w-10 h-10 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)]">U</div>
             </div>
-
-            <!-- Search -->
             <div class="p-3 border-b border-[var(--border)] bg-black/20">
-                <div class="relative">
-                    <i class="fa-solid fa-search absolute left-3 top-3.5 text-[var(--text-muted)] text-sm"></i>
-                    <input type="text" id="search-input" placeholder="Search ID to message..." oninput="searchUsers(this.value)" class="input-field pl-9 py-3 text-sm">
-                </div>
+                <input type="text" id="search-input" placeholder="Search ID to message..." oninput="searchUsers(this.value)" class="input-field py-2.5 text-sm">
             </div>
-
-            <!-- User List -->
             <div class="flex-1 overflow-y-auto">
-                <div class="px-4 py-3 text-[10px] font-bold text-[var(--primary)] uppercase tracking-widest mt-2 hidden" id="search-title">Search Results</div>
-                <div id="search-results" class="space-y-1 px-2 pb-4"></div>
-
-                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest" id="recent-title">Recent Chats</div>
-                <div id="recent-chats-list" class="space-y-1 px-2 pb-4"></div>
-
-                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mt-2">Active Now</div>
-                <div id="user-list" class="space-y-1 px-2 pb-4"></div>
+                <div id="search-title" class="px-4 py-2 text-[10px] font-bold text-[var(--primary)] uppercase hidden">Search Results</div>
+                <div id="search-results" class="px-2 space-y-1"></div>
+                <div id="recent-title" class="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase mt-2">Recent Chats</div>
+                <div id="recent-chats-list" class="px-2 space-y-1"></div>
             </div>
         </div>
 
-        <!-- MAIN CHAT AREA -->
-        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-black/30 backdrop-blur-sm absolute md:relative w-full z-20">
+        <!-- Chat Area (Transparent Background to show animation) -->
+        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full absolute md:relative w-full z-20 bg-transparent">
             <div id="empty-chat" class="flex-1 flex flex-col items-center justify-center h-full opacity-60">
-                <div class="w-24 h-24 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center mb-4 shadow-[0_0_30px_var(--primary-glow)] backdrop-blur-md">
-                    <i class="fa-solid fa-satellite-dish text-4xl text-[var(--primary)] animate-pulse"></i>
-                </div>
-                <h2 class="text-xl font-bold text-white mb-2" style="font-family: 'Orbitron', sans-serif;">FUNKOT Web</h2>
-                <p class="text-sm text-gray-400">Select a secure connection to start.</p>
+                <i class="fa-solid fa-satellite-dish text-5xl text-[var(--primary)] mb-4 animate-pulse"></i>
+                <h2 class="text-xl font-bold text-white" style="font-family: 'Orbitron', sans-serif;">FUNKOT</h2>
+                <p class="text-sm text-gray-400 mt-1">Select a secure connection.</p>
             </div>
 
-            <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-black/60 z-10 shadow-sm backdrop-blur-md">
+            <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-black/60 backdrop-blur-md">
                 <div class="flex items-center gap-3">
-                    <button onclick="closeChatMobile()" class="md:hidden text-gray-400 hover:text-white mr-1"><i class="fa-solid fa-arrow-left text-lg"></i></button>
-                    <div class="w-10 h-10 rounded-full bg-[var(--bg-card)] border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] text-sm" id="chat-avatar">?</div>
+                    <button onclick="closeChatMobile()" class="md:hidden text-gray-400 mr-1"><i class="fa-solid fa-arrow-left text-lg"></i></button>
+                    <div class="w-10 h-10 rounded-full bg-[var(--bg-card)] border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)]" id="chat-avatar">?</div>
                     <div>
                         <h2 class="font-bold text-white text-sm" id="chat-with">User</h2>
-                        <p class="text-[10px] text-[var(--primary)] font-medium" id="chat-status">Online</p>
+                        <p class="text-[10px] text-[var(--primary)] font-medium">Online</p>
                     </div>
                 </div>
-                <button onclick="clearChat()" class="text-gray-500 hover:text-red-500 transition p-2"><i class="fa-solid fa-trash-can"></i></button>
+                <button onclick="clearChat()" class="text-gray-500 hover:text-red-500"><i class="fa-solid fa-trash-can"></i></button>
             </div>
 
+            <!-- Chat Messages (No background blur here so animation is visible) -->
             <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
 
-            <div id="input-area" class="hidden p-3 bg-black/60 border-t border-[var(--border)]">
+            <div id="input-area" class="hidden p-3 bg-black/60 border-t border-[var(--border)] backdrop-blur-md">
                 <form onsubmit="sendMessage(event)" class="flex gap-2 items-center">
                     <input type="text" id="message-input" placeholder="Type secure message..." class="input-field flex-1 py-3 rounded-full px-5">
                     <button type="submit" class="w-10 h-10 flex items-center justify-center bg-[var(--primary)] text-black rounded-full hover:bg-[var(--primary-hover)] shadow-[0_0_15px_var(--primary-glow)]"><i class="fa-solid fa-paper-plane text-sm"></i></button>
@@ -205,9 +170,8 @@
         </div>
     </div>
 
-    <!-- ==================== SYSTEM DRAWER (JIBON MODZ STYLE) ==================== -->
+    <!-- PREMIUM SYSTEM DRAWER -->
     <div id="drawer-overlay" onclick="toggleDrawer()"></div>
-    
     <div id="system-drawer">
         <div class="drawer-header">
             <div class="drawer-logo">
@@ -217,58 +181,85 @@
                     <p>CLIENT CONSOLE</p>
                 </div>
             </div>
-            <button onclick="toggleDrawer()" class="w-8 h-8 flex items-center justify-center border border-gray-600 text-gray-400 hover:text-white hover:border-[var(--primary)] transition"><i class="fa-solid fa-xmark"></i></button>
+            <button onclick="toggleDrawer()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
         </div>
 
-        <div class="welcome-box">
-            <h3>WELCOME</h3>
-            <p>Connected as <span id="drawer-username" class="text-[var(--primary)] font-bold"></span></p>
-        </div>
-
-        <div class="metric-section">
-            <div class="metric-header"><span>SERVER METRICS</span><div></div></div>
+        <!-- User Profile Section -->
+        <div class="profile-section">
+            <div class="profile-avatar-container">
+                <img id="drawer-profile-pic" class="profile-avatar hidden" src="" alt="Profile">
+                <div id="drawer-profile-placeholder" class="profile-avatar-placeholder">U</div>
+                <label class="upload-btn" title="Upload Profile Picture">
+                    <i class="fa-solid fa-camera"></i>
+                    <input type="file" id="profile-pic-input" class="hidden" accept="image/*" onchange="handleProfilePicUpload(event)">
+                </label>
+            </div>
+            <h3 class="profile-name" id="drawer-username">User</h3>
+            <p class="profile-country" id="drawer-country">Loading Location...</p>
             
-            <div class="metric-row">
-                <div class="label"><i class="fa-solid fa-circle text-green-500 text-[8px]"></i> STATUS</div>
-                <div class="value text-green-500" id="sys-status">ONLINE</div>
-            </div>
-            <div class="metric-row">
-                <div class="label"><i class="fa-solid fa-bolt text-yellow-500"></i> PING</div>
-                <div class="value" id="sys-ping">-- ms</div>
-            </div>
-            <div class="metric-row">
-                <div class="label"><i class="fa-solid fa-chart-line text-blue-400"></i> TRAFFIC</div>
-                <div class="value" id="sys-traffic">-- Mbps</div>
-            </div>
-            <div class="metric-row">
-                <div class="label"><i class="fa-solid fa-memory text-purple-400"></i> RAM</div>
-                <div class="value" id="sys-ram">-- GB</div>
-            </div>
-            <div class="metric-row">
-                <div class="label"><i class="fa-solid fa-hard-drive text-orange-400"></i> STORAGE</div>
-                <div class="value" id="sys-storage">-- GB</div>
-            </div>
+            <button onclick="openSettingsModal()" class="mt-4 w-full py-2 bg-[#1a2e27] border border-[#2a4a40] text-xs font-bold text-[var(--primary)] hover:bg-[var(--primary)] hover:text-black transition rounded">
+                <i class="fa-solid fa-user-gear mr-1"></i> EDIT PROFILE
+            </button>
         </div>
 
+        <!-- Metrics -->
         <div class="metric-section">
-            <div class="metric-header"><span>LIVE JSON DATA</span><div></div></div>
-            <div class="json-console" id="json-console">Waiting for data...</div>
+            <div class="metric-row"><div class="label"><i class="fa-solid fa-bolt text-yellow-500"></i> PING</div><div class="value" id="sys-ping">-- ms</div></div>
+            <div class="metric-row"><div class="label"><i class="fa-solid fa-chart-line text-blue-400"></i> TRAFFIC</div><div class="value" id="sys-traffic">--</div></div>
+            <div class="metric-row"><div class="label"><i class="fa-solid fa-memory text-purple-400"></i> RAM</div><div class="value" id="sys-ram">--</div></div>
+            <div class="metric-row"><div class="label"><i class="fa-solid fa-hard-drive text-orange-400"></i> STORAGE</div><div class="value" id="sys-storage">--</div></div>
         </div>
+
+        <div class="json-console" id="json-console">Waiting for data...</div>
 
         <div class="drawer-footer">
-            <p>SECURE SESSION • ENCRYPTED</p>
-            <button onclick="logout()" class="w-full py-2 bg-red-500/10 border border-red-500/50 text-red-500 font-bold text-xs hover:bg-red-500 hover:text-white transition uppercase tracking-widest mt-2">
+            <button onclick="logout()" class="w-full py-2 bg-red-500/10 border border-red-500/50 text-red-500 font-bold text-xs hover:bg-red-500 hover:text-white transition rounded">
                 <i class="fa-solid fa-power-off mr-1"></i> DISCONNECT
             </button>
         </div>
     </div>
 
-    <!-- ==================== SCRIPTS ==================== -->
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] hidden items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-sm rounded-xl p-6 relative border border-[var(--primary)]">
+            <button onclick="closeSettingsModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="text-lg font-bold text-[var(--primary)] mb-4" style="font-family: 'Orbitron', sans-serif;">SETTINGS</h2>
+            
+            <!-- Edit Profile -->
+            <div class="space-y-3 mb-6 border-b border-[#1a2e27] pb-4">
+                <div>
+                    <label class="text-[10px] text-gray-400 uppercase tracking-widest block mb-1">New Username</label>
+                    <input type="text" id="set-username" class="input-field py-2 text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 uppercase tracking-widest block mb-1">Recovery Email</label>
+                    <input type="email" id="set-email" placeholder="example@mail.com" class="input-field py-2 text-sm">
+                </div>
+                <button onclick="updateProfile()" class="w-full py-2 bg-[#1a2e27] text-[var(--primary)] text-xs font-bold hover:bg-[var(--primary)] hover:text-black transition rounded">UPDATE PROFILE</button>
+            </div>
+
+            <!-- Change Password -->
+            <div class="space-y-3">
+                <div>
+                    <label class="text-[10px] text-gray-400 uppercase tracking-widest block mb-1">Current Password</label>
+                    <input type="password" id="set-old-pass" class="input-field py-2 text-sm">
+                </div>
+                <div>
+                    <label class="text-[10px] text-gray-400 uppercase tracking-widest block mb-1">New Password</label>
+                    <input type="password" id="set-new-pass" class="input-field py-2 text-sm">
+                </div>
+                <button onclick="changePassword()" class="w-full py-2 bg-[#1a2e27] text-[var(--primary)] text-xs font-bold hover:bg-[var(--primary)] hover:text-black transition rounded">CHANGE PASSWORD</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
     <script>
-        // === 3D CYBERPUNK GRID ANIMATION ===
+        // === FALLING GLOWING LINES ANIMATION ===
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         let width, height;
+        let lasers = [];
 
         function resize() {
             width = canvas.width = window.innerWidth;
@@ -277,59 +268,42 @@
         window.addEventListener('resize', resize);
         resize();
 
-        let offset = 0;
-        let particles = [];
-        for(let i=0; i<50; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                speed: Math.random() * 2 + 1,
-                size: Math.random() * 2 + 1
-            });
-        }
-
-        function drawGrid() {
-            ctx.clearRect(0, 0, width, height);
-            
-            // Draw moving grid
-            ctx.strokeStyle = 'rgba(21, 191, 160, 0.15)';
-            ctx.lineWidth = 1;
-            const gridSize = 60;
-            
-            // Horizontal lines moving down
-            offset = (offset + 1) % gridSize;
-            for (let y = offset; y < height; y += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(width, y);
-                ctx.stroke();
+        class Laser {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * -height;
+                this.length = Math.random() * 150 + 100;
+                this.speed = Math.random() * 4 + 4;
+                this.color = '#15BFA0';
             }
-            
-            // Vertical lines
-            for (let x = 0; x < width; x += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, height);
-                ctx.stroke();
+            update() {
+                this.y += this.speed;
+                if (this.y > height + this.length) {
+                    this.y = -this.length;
+                    this.x = Math.random() * width;
+                }
             }
-
-            // Draw floating nodes
-            particles.forEach(p => {
-                p.y -= p.speed;
-                if(p.y < 0) { p.y = height; p.x = Math.random() * width; }
-                
-                ctx.fillStyle = 'rgba(21, 191, 160, 0.6)';
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = 'rgba(21, 191, 160, 1)';
+            draw() {
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = this.color;
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 1.5;
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x, this.y + this.length);
+                ctx.stroke();
                 ctx.shadowBlur = 0;
-            });
-
-            requestAnimationFrame(drawGrid);
+            }
         }
-        drawGrid();
+
+        for(let i=0; i<3; i++) lasers.push(new Laser());
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, width, height);
+            lasers.forEach(l => { l.update(); l.draw(); });
+        }
+        animate();
 
 
         // === APP LOGIC ===
@@ -337,6 +311,7 @@
         let currentUser = null;
         let selectedUser = null;
         let recentChats = [];
+        let userProfilePic = "";
 
         function showToast(msg, type = 'success') {
             const container = document.getElementById('toast-container');
@@ -347,33 +322,107 @@
             setTimeout(() => toast.remove(), 3000);
         }
 
-        // Drawer Logic
+        // Drawer & Modals
         function toggleDrawer() {
-            const drawer = document.getElementById('system-drawer');
-            const overlay = document.getElementById('drawer-overlay');
-            drawer.classList.toggle('open');
-            overlay.classList.toggle('show');
+            document.getElementById('system-drawer').classList.toggle('open');
+            document.getElementById('drawer-overlay').classList.toggle('show');
+        }
+        function openSettingsModal() {
+            document.getElementById('set-username').value = currentUser;
+            document.getElementById('settings-modal').classList.remove('hidden');
+            document.getElementById('settings-modal').classList.add('flex');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+            document.getElementById('settings-modal').classList.remove('flex');
         }
 
-        // Real-time Metrics
+        // Profile Pic Upload
+        async function handleProfilePicUpload(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(event) {
+                const base64 = event.target.result;
+                userProfilePic = base64;
+                
+                // Update DB
+                const res = await fetch('/api/update-profile', {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ currentUsername: currentUser, newProfilePic: base64 })
+                });
+                if(res.ok) {
+                    showToast('Profile picture updated!');
+                    document.getElementById('drawer-profile-pic').src = base64;
+                    document.getElementById('drawer-profile-pic').classList.remove('hidden');
+                    document.getElementById('drawer-profile-placeholder').classList.add('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Update Profile (Username/Email)
+        async function updateProfile() {
+            const newUsername = document.getElementById('set-username').value.trim();
+            const newEmail = document.getElementById('set-email').value.trim();
+            if(!newUsername) return showToast('Username cannot be empty', 'error');
+
+            const res = await fetch('/api/update-profile', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ currentUsername: currentUser, newUsername, newEmail })
+            });
+            const data = await res.json();
+            if(res.ok) {
+                showToast(data.message);
+                if(data.newUsername !== currentUser) {
+                    localStorage.setItem('username', data.newUsername);
+                    location.reload();
+                }
+                closeSettingsModal();
+            } else showToast(data.error, 'error');
+        }
+
+        async function changePassword() {
+            const oldPass = document.getElementById('set-old-pass').value;
+            const newPass = document.getElementById('set-new-pass').value;
+            if(!oldPass || !newPass) return showToast('Fill both fields', 'error');
+
+            const res = await fetch('/api/change-password', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ username: currentUser, oldPassword: oldPass, newPassword: newPass })
+            });
+            const data = await res.json();
+            if(res.ok) { showToast(data.message); closeSettingsModal(); } else showToast(data.error, 'error');
+        }
+
+        // Realtime Metrics
         socket.on('systemMetrics', (data) => {
-            document.getElementById('sys-status').innerText = data.status;
             document.getElementById('sys-ping').innerText = data.ping + ' ms';
             document.getElementById('sys-traffic').innerText = data.traffic;
             document.getElementById('sys-ram').innerText = data.ramStr;
             document.getElementById('sys-storage').innerText = data.storage;
-            
-            // JSON Console
-            const jsonStr = JSON.stringify(data.json, null, 2);
-            document.getElementById('json-console').innerText = jsonStr;
+            document.getElementById('json-console').innerText = JSON.stringify(data.json, null, 2);
         });
+
+        // Fetch User Country (IP API)
+        async function fetchUserCountry() {
+            try {
+                const res = await fetch('https://ipapi.co/json/');
+                const data = await res.json();
+                if(data.country_name) {
+                    document.getElementById('drawer-country').innerText = `Connected from ${data.country_name}`;
+                }
+            } catch(e) {
+                document.getElementById('drawer-country').innerText = "Location Unknown";
+            }
+        }
 
         // Auth
         function switchLoginTab(tab) {
             document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
             document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
-            document.getElementById('tab-login').className = tab === 'login' ? 'flex-1 pb-3 text-[var(--primary)] font-black text-sm tracking-widest transition border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-black text-sm tracking-widest transition border-b-2 border-transparent';
-            document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 pb-3 text-[var(--primary)] font-black text-sm tracking-widest transition border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-black text-sm tracking-widest transition border-b-2 border-transparent';
+            document.getElementById('tab-login').className = tab === 'login' ? 'flex-1 pb-3 text-[var(--primary)] font-black text-sm tracking-widest border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-black text-sm tracking-widest border-b-2 border-transparent';
+            document.getElementById('tab-register').className = tab === 'register' ? 'flex-1 pb-3 text-[var(--primary)] font-black text-sm tracking-widest border-b-2 border-[var(--primary)]' : 'flex-1 pb-3 text-gray-500 font-black text-sm tracking-widest border-b-2 border-transparent';
         }
 
         async function handleRegister(e) {
@@ -390,6 +439,7 @@
             if(res.ok) {
                 localStorage.setItem('token', data.token); localStorage.setItem('username', data.username);
                 currentUser = data.username;
+                userProfilePic = data.profilePic;
                 showToast('Login Successful');
                 setTimeout(() => initApp(data.username), 500);
             } else showToast(data.error, 'error');
@@ -400,8 +450,19 @@
         async function initApp(username) {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            document.getElementById('my-avatar').innerText = username.charAt(0).toUpperCase();
             document.getElementById('drawer-username').innerText = username;
+            
+            if(userProfilePic) {
+                document.getElementById('drawer-profile-pic').src = userProfilePic;
+                document.getElementById('drawer-profile-pic').classList.remove('hidden');
+                document.getElementById('drawer-profile-placeholder').classList.add('hidden');
+                document.getElementById('my-avatar-header').innerHTML = `<img src="${userProfilePic}" class="w-full h-full rounded-full object-cover">`;
+            } else {
+                document.getElementById('drawer-profile-placeholder').innerText = username.charAt(0).toUpperCase();
+                document.getElementById('my-avatar-header').innerText = username.charAt(0).toUpperCase();
+            }
+
+            fetchUserCountry();
             await fetchRecentChats();
             socket.emit('userConnected', username);
         }
@@ -417,20 +478,13 @@
 
         function renderRecentChats() {
             const list = document.getElementById('recent-chats-list');
-            if(recentChats.length === 0) {
-                list.innerHTML = '<p class="text-xs text-[var(--text-muted)] px-3 py-2">No recent chats.</p>';
-                return;
-            }
+            if(recentChats.length === 0) return;
             list.innerHTML = recentChats.map(chat => `
-                <div onclick="selectUser('${chat.username}')" class="flex flex-col p-3 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-transparent hover:border-[var(--border)]">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-[var(--primary)]/10 border border-[var(--primary)]/30 rounded-full flex items-center justify-center font-bold text-[var(--primary)] relative">
-                            ${chat.username.charAt(0).toUpperCase()}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <h3 class="text-sm font-semibold text-white">${chat.username}</h3>
-                            <p class="text-[11px] text-[var(--text-muted)] truncate">${chat.lastMessage}</p>
-                        </div>
+                <div onclick="selectUser('${chat.username}')" class="flex items-center gap-3 p-3 bg-black/30 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-[var(--border)]">
+                    ${chat.profilePic ? `<img src="${chat.profilePic}" class="w-10 h-10 rounded-full border border-[var(--primary)]">` : `<div class="w-10 h-10 bg-[var(--primary)]/10 rounded-full flex items-center justify-center font-bold text-[var(--primary)]">${chat.username.charAt(0).toUpperCase()}</div>`}
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-sm font-semibold text-white">${chat.username}</h3>
+                        <p class="text-[11px] text-[var(--text-muted)] truncate">${chat.lastMessage}</p>
                     </div>
                 </div>
             `).join('');
@@ -441,93 +495,47 @@
             const searchContainer = document.getElementById('search-results');
             const searchTitle = document.getElementById('search-title');
             
-            if(query.length < 1) { 
-                searchContainer.innerHTML = ''; 
-                searchTitle.classList.add('hidden'); 
-                return; 
-            }
-            
+            if(query.length < 1) { searchContainer.innerHTML = ''; searchTitle.classList.add('hidden'); return; }
             searchTitle.classList.remove('hidden');
-            searchContainer.innerHTML = '<p class="text-xs text-gray-500 px-3 py-2"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Searching...</p>';
             
-            try {
-                const res = await fetch(`/api/search-users?q=${query}`);
-                const users = await res.json();
-                const filteredUsers = users.filter(u => u.username !== currentUser);
+            const res = await fetch(`/api/search-users?q=${query}`);
+            const users = await res.json();
+            const filteredUsers = users.filter(u => u.username !== currentUser);
 
-                if(filteredUsers.length === 0) {
-                    searchContainer.innerHTML = '<p class="text-xs text-gray-500 px-3 py-2">No users found.</p>';
-                    return;
-                }
-
-                searchContainer.innerHTML = filteredUsers.map(user => `
-                    <div onclick="selectUser('${user.username}')" class="flex items-center gap-3 p-3 bg-black/30 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-[var(--border)] mb-2">
-                        <div class="w-10 h-10 bg-[var(--primary)]/10 rounded-full flex items-center justify-center font-bold text-[var(--primary)]">${user.username.charAt(0).toUpperCase()}</div>
-                        <div>
-                            <h3 class="text-sm font-semibold text-white">${user.username}</h3>
-                            <p class="text-[11px] text-[var(--text-muted)]">${user.bio || 'Available'}</p>
-                        </div>
-                    </div>
-                `).join('');
-            } catch (err) {
-                searchContainer.innerHTML = '<p class="text-xs text-red-500 px-3 py-2">Search failed.</p>';
+            if(filteredUsers.length === 0) {
+                searchContainer.innerHTML = '<p class="text-xs text-gray-500 px-3">No users found.</p>';
+                return;
             }
-        }
 
-        socket.on('updateUserList', (users) => {
-            const list = document.getElementById('user-list');
-            const others = users.filter(u => u !== currentUser);
-            
-            if(others.length === 0) { list.innerHTML = '<p class="text-xs text-[var(--text-muted)] px-3 py-2">No users online.</p>'; return; }
-            
-            list.innerHTML = others.map(user => `
-                <div onclick="selectUser('${user}')" class="flex items-center gap-3 p-3 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-transparent hover:border-[var(--border)]">
-                    <div class="w-10 h-10 bg-[var(--primary)]/10 border border-[var(--primary)]/30 rounded-full flex items-center justify-center font-bold text-[var(--primary)] relative">
-                        ${user.charAt(0).toUpperCase()}
-                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-[var(--primary)] border-2 border-[var(--bg-panel)] rounded-full"></span>
-                    </div>
-                    <div class="flex-1">
-                        <h3 class="text-sm font-semibold text-white">${user}</h3>
-                        <p class="text-[11px] text-[var(--primary)]">Online</p>
-                    </div>
+            searchContainer.innerHTML = filteredUsers.map(user => `
+                <div onclick="selectUser('${user.username}')" class="flex items-center gap-3 p-3 bg-black/30 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer border border-[var(--border)] mb-1">
+                    ${user.profilePic ? `<img src="${user.profilePic}" class="w-10 h-10 rounded-full border border-[var(--primary)]">` : `<div class="w-10 h-10 bg-[var(--primary)]/10 rounded-full flex items-center justify-center font-bold text-[var(--primary)]">${user.username.charAt(0).toUpperCase()}</div>`}
+                    <h3 class="text-sm font-semibold text-white">${user.username}</h3>
                 </div>
             `).join('');
-        });
+        }
 
         // Chat Logic
         async function selectUser(user) {
             selectedUser = user;
             document.getElementById('chat-with').innerText = user;
-            document.getElementById('chat-avatar').innerText = user.charAt(0).toUpperCase();
-            
             document.getElementById('empty-chat').classList.add('hidden');
             document.getElementById('chat-header').classList.remove('hidden');
             document.getElementById('chat-header').classList.add('flex');
             document.getElementById('input-area').classList.remove('hidden');
             
-            document.getElementById('search-input').value = '';
-            document.getElementById('search-results').innerHTML = '';
-            document.getElementById('search-title').classList.add('hidden');
-
             if(window.innerWidth < 768) {
                 document.getElementById('sidebar').classList.add('hidden');
                 document.getElementById('chat-area').classList.remove('hidden');
                 document.getElementById('chat-area').classList.add('flex');
             }
 
-            document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">Loading secure chat...</span></div>`;
+            document.getElementById('messages-container').innerHTML = '<div class="text-center text-xs text-gray-500 my-4">Loading chat...</div>';
             
-            try {
-                const res = await fetch(`/api/messages?user1=${currentUser}&user2=${user}`);
-                const msgs = await res.json();
-                document.getElementById('messages-container').innerHTML = '';
-                
-                if(msgs.length === 0) {
-                    document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">Channel opened. Say hi!</span></div>`;
-                } else {
-                    msgs.forEach(msg => appendMessage(msg, msg.sender === currentUser));
-                }
-            } catch (err) { showToast('Failed to load chat', 'error'); }
+            const res = await fetch(`/api/messages?user1=${currentUser}&user2=${user}`);
+            const msgs = await res.json();
+            document.getElementById('messages-container').innerHTML = '';
+            msgs.forEach(msg => appendMessage(msg, msg.sender === currentUser));
         }
 
         function closeChatMobile() {
@@ -543,20 +551,14 @@
             const input = document.getElementById('message-input');
             const text = input.value.trim();
             if (!text || !selectedUser) return;
-            
             socket.emit('sendMessage', { sender: currentUser, receiver: selectedUser, text: text, type: 'text' });
             input.value = '';
         }
 
         socket.on('receiveMessage', (msg) => {
-            if (msg.sender === selectedUser) {
-                appendMessage(msg, false);
-            } else {
-                showToast(`New message from ${msg.sender}`);
-            }
+            if (msg.sender === selectedUser) appendMessage(msg, false);
             updateRecentChats(msg.sender, msg.text || 'New message');
         });
-
         socket.on('messageSent', (msg) => {
             appendMessage(msg, true);
             updateRecentChats(msg.receiver, msg.text);
@@ -575,7 +577,7 @@
             const bubbleClass = isSent ? 'chat-sent' : 'chat-rec';
             const time = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             
-            const msgHtml = `
+            container.innerHTML += `
                 <div class="flex ${alignment} w-full mb-2">
                     <div class="max-w-[80%] md:max-w-[60%] px-4 py-2 ${bubbleClass} shadow-sm">
                         <p class="text-sm">${msg.text}</p>
@@ -583,7 +585,6 @@
                     </div>
                 </div>
             `;
-            container.innerHTML += msgHtml;
             container.scrollTop = container.scrollHeight;
         }
 
@@ -597,4 +598,4 @@
         };
     </script>
 </body>
-                    </html>
+    </html>
