@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>FUNKOT AUTH</title>
+    <title>FUNKOT MESSENGER</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/socket.io/socket.io.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
         /* === TEAL THEME VARIABLES === */
@@ -24,7 +24,7 @@
         }
 
         html, body { 
-            height: 100dvh; width: 100vw; overflow-x: hidden; margin: 0; padding: 0; 
+            height: 100dvh; width: 100vw; overflow: hidden; margin: 0; padding: 0; 
             font-family: 'Inter', sans-serif; 
             background-color: var(--bg-base); color: var(--text-main); 
             touch-action: pan-x pan-y; 
@@ -34,29 +34,20 @@
         .bg-pattern { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 0%, #0d1f1a 0%, var(--bg-base) 80%); }
         .bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(21, 191, 160, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(21, 191, 160, 0.03) 1px, transparent 1px); background-size: 40px 40px; }
 
-        /* UI Elements */
+        /* Common UI */
         .glass-panel { background: var(--bg-panel); backdrop-filter: blur(12px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        
         .input-field { background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); color: #fff; border-radius: 6px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; }
         .input-field:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
-        
         .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 6px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 15px var(--primary-glow); color: #fff; }
 
-        /* Tables (Responsive) */
-        .data-table { width: 100%; border-collapse: collapse; }
-        .data-table th { text-align: left; padding: 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); border-bottom: 1px solid var(--border); font-weight: 700; white-space: nowrap; }
-        .data-table td { padding: 12px; border-bottom: 1px solid #14201D; font-size: 13px; vertical-align: middle; }
-        .data-table tr:hover td { background: rgba(21, 191, 160, 0.05); }
-
-        /* Status Badges */
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
-        .badge-active { background: rgba(21, 191, 160, 0.15); color: var(--primary); border: 1px solid rgba(21, 191, 160, 0.3); }
-        .badge-unused { background: rgba(234, 179, 8, 0.1); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.2); }
-        .badge-expired { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.2); }
+        /* Chat Bubbles */
+        .chat-sent { background: var(--primary); color: #000; border-radius: 12px 12px 0 12px; }
+        .chat-rec { background: var(--bg-card); border: 1px solid var(--border); color: #fff; border-radius: 12px 12px 12px 0; }
+        .chat-img { max-width: 200px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; }
 
         /* Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #1C332D; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
@@ -66,6 +57,10 @@
         .toast { background: var(--bg-card); border-left: 4px solid var(--primary); color: #fff; padding: 14px 20px; border-radius: 6px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: slideIn 0.3s ease; border: 1px solid var(--border); }
         .toast.error { border-left-color: #ef4444; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Hide Scrollbar for Clean Look */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body>
@@ -79,10 +74,10 @@
             
             <div class="text-center mb-8">
                 <div class="w-16 h-16 mx-auto rounded bg-[var(--primary)] flex items-center justify-center mb-4 shadow-[0_0_20px_var(--primary-glow)]">
-                    <i class="fa-solid fa-shield-halved text-2xl text-black"></i>
+                    <i class="fa-solid fa-comments text-2xl text-black"></i>
                 </div>
-                <h2 class="text-2xl font-bold tracking-wider text-white">FUNKOT AUTH</h2>
-                <p class="text-xs text-[var(--text-muted)] mt-1 uppercase tracking-widest">System Access</p>
+                <h2 class="text-2xl font-bold tracking-wider text-white">FUNKOT</h2>
+                <p class="text-xs text-[var(--text-muted)] mt-1 uppercase tracking-widest">Messenger</p>
             </div>
 
             <div class="flex border-b border-[var(--border)] mb-6">
@@ -104,120 +99,126 @@
         </div>
     </div>
 
-    <!-- ==================== MAIN DASHBOARD ==================== -->
-    <div id="app-screen" class="hidden flex-col h-full w-full relative z-10 overflow-y-auto">
+    <!-- ==================== MAIN APP SCREEN ==================== -->
+    <div id="app-screen" class="hidden flex h-full w-full relative z-10">
         
-        <!-- TOP NAVBAR -->
-        <div class="glass-panel border-b border-[var(--border)] px-4 py-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4 sticky top-0 z-50">
-            <div class="flex items-center gap-3 w-full md:w-auto">
-                <div class="w-10 h-10 rounded bg-[var(--primary)] flex items-center justify-center">
-                    <i class="fa-solid fa-shield-halved text-black"></i>
-                </div>
-                <h1 class="text-xl font-bold text-white tracking-wide">FUNKOT</h1>
-            </div>
+        <!-- ===== SIDEBAR (INBOX) ===== -->
+        <div id="sidebar" class="w-full md:w-[350px] glass-panel border-r border-[var(--border)] flex flex-col h-full absolute md:relative z-20 transition-transform duration-300">
             
-            <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-                <div class="flex items-center gap-2 bg-black/50 border border-[var(--border)] rounded-lg px-3 py-2 flex-1 md:flex-none">
-                    <span class="text-[10px] text-[var(--text-muted)] font-bold uppercase hidden sm:block">Owner ID:</span>
-                    <input type="text" id="disp-owner-id" readonly class="bg-transparent text-[var(--primary)] font-mono text-xs outline-none w-full md:w-40">
-                    <button onclick="copyText('disp-owner-id')" class="text-gray-400 hover:text-white transition"><i class="fa-regular fa-copy"></i></button>
+            <!-- Header -->
+            <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-[#0F1614]">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-[var(--primary)] flex items-center justify-center font-bold text-black border border-[#11A68B] shadow-[0_0_10px_var(--primary-glow)]" id="my-avatar">U</div>
+                    <h2 class="font-bold text-lg text-white">Chats</h2>
                 </div>
-                <button onclick="logout()" class="text-gray-400 hover:text-red-500 transition p-2 border border-[var(--border)] rounded-lg bg-black/50"><i class="fa-solid fa-power-off"></i></button>
+                <button onclick="logout()" class="text-gray-400 hover:text-red-500 transition p-2 rounded-lg bg-black/30 border border-[var(--border)]"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+
+            <!-- Search -->
+            <div class="p-3 border-b border-[var(--border)] bg-[#0F1614]">
+                <div class="relative">
+                    <i class="fa-solid fa-search absolute left-3 top-3 text-[var(--text-muted)] text-sm"></i>
+                    <input type="text" id="search-input" placeholder="Search users..." oninput="searchUsers(this.value)" class="input-field pl-9 py-2.5 text-sm">
+                </div>
+            </div>
+
+            <!-- User List -->
+            <div class="flex-1 overflow-y-auto no-scrollbar">
+                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Active Now</div>
+                <div id="user-list" class="space-y-1 px-2"></div>
+                
+                <div class="px-4 py-3 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mt-2 hidden" id="search-title">Search Results</div>
+                <div id="search-results" class="space-y-1 px-2"></div>
             </div>
         </div>
 
-        <!-- DASHBOARD CONTENT -->
-        <div class="p-4 md:p-8 max-w-[1400px] mx-auto w-full flex-1">
+        <!-- ===== MAIN CHAT AREA ===== -->
+        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-[#080C0B]/80 backdrop-blur-md absolute md:relative w-full z-30 transition-transform duration-300 translate-x-full md:translate-x-0">
             
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 md:gap-8">
+            <!-- Empty State (Desktop) -->
+            <div id="empty-chat" class="flex-1 flex flex-col items-center justify-center h-full opacity-50">
+                <div class="w-20 h-20 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-comments text-3xl text-[var(--primary)]"></i>
+                </div>
+                <h2 class="text-xl font-bold text-white mb-2">Your Messages</h2>
+                <p class="text-sm text-gray-400">Select a user to start chatting</p>
+            </div>
+
+            <!-- Chat Header -->
+            <div id="chat-header" class="hidden h-16 border-b border-[var(--border)] items-center px-4 justify-between bg-[#0F1614] z-10 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button onclick="closeChatMobile()" class="md:hidden text-gray-400 hover:text-white mr-1"><i class="fa-solid fa-arrow-left text-lg"></i></button>
+                    <div class="w-10 h-10 rounded-full bg-[var(--bg-card)] border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] text-sm" id="chat-avatar">?</div>
+                    <div>
+                        <h2 class="font-bold text-white text-sm" id="chat-with">User</h2>
+                        <p class="text-[10px] text-[var(--primary)] font-medium" id="chat-status">Online</p>
+                    </div>
+                </div>
+                <button onclick="clearChat()" class="text-gray-500 hover:text-red-500 transition p-2" title="Clear Chat">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+
+            <!-- Messages -->
+            <div id="messages-container" class="flex-1 p-4 overflow-y-auto space-y-3 no-scrollbar">
+                <!-- Messages will appear here -->
+            </div>
+
+            <!-- Typing Indicator -->
+            <div id="typing-indicator" class="hidden px-6 py-1 text-[11px] text-[var(--primary)] font-medium animate-pulse">
+                Typing...
+            </div>
+
+            <!-- Input Area -->
+            <div id="input-area" class="hidden p-3 bg-[#0F1614] border-t border-[var(--border)] relative">
+                <!-- Recording UI -->
+                <div id="recording-ui" class="hidden items-center justify-between bg-red-500/10 border border-red-500/50 p-2 rounded-lg mb-2">
+                    <div class="flex items-center gap-2 text-red-500 animate-pulse font-bold text-xs"><i class="fa-solid fa-circle text-[8px]"></i> Recording...</div>
+                    <button onclick="stopRecording()" class="text-white bg-red-600 px-3 py-1 text-xs rounded transition">Send</button>
+                </div>
+
+                <form onsubmit="sendMessage(event)" class="flex gap-2 items-center">
+                    <!-- Emoji -->
+                    <button type="button" onclick="toggleEmoji()" class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--primary)] transition"><i class="fa-regular fa-face-smile text-xl"></i></button>
+                    
+                    <!-- Image Upload -->
+                    <label class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--primary)] cursor-pointer transition">
+                        <i class="fa-solid fa-image text-lg"></i>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    </label>
+
+                    <!-- Text Input -->
+                    <input type="text" id="message-input" placeholder="Type a message..." oninput="handleTyping()" class="input-field flex-1 py-2.5 rounded-full px-5 bg-black/40">
+                    
+                    <!-- Voice -->
+                    <button type="button" id="mic-btn" onclick="startRecording()" class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-500 transition"><i class="fa-solid fa-microphone text-lg"></i></button>
+                    
+                    <!-- Send -->
+                    <button type="submit" class="w-10 h-10 flex items-center justify-center bg-[var(--primary)] text-black rounded-full hover:bg-[var(--primary-hover)] hover:text-white transition shadow-[0_0_15px_var(--primary-glow)]"><i class="fa-solid fa-paper-plane text-sm"></i></button>
+                </form>
                 
-                <!-- ==================== LEFT COLUMN: APPS ==================== -->
-                <div class="space-y-6">
-                    <!-- Create App Card -->
-                    <div class="glass-panel p-4 md:p-6 rounded-xl border-t-2 border-t-[var(--primary)]">
-                        <h2 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-plus-circle text-[var(--primary)] mr-2"></i> Create Application</h2>
-                        <form onsubmit="createApp(event)" class="flex flex-col sm:flex-row gap-3">
-                            <input type="text" id="new-app-name" placeholder="Enter app name..." required class="input-field flex-1">
-                            <button type="submit" class="btn-primary whitespace-nowrap py-3 sm:py-2">Create</button>
-                        </form>
-                    </div>
-
-                    <!-- App List -->
-                    <div class="glass-panel rounded-xl overflow-hidden">
-                        <div class="px-4 py-3 md:px-6 md:py-4 border-b border-[var(--border)] bg-[#0F1614]">
-                            <h2 class="text-sm font-bold text-white uppercase tracking-wider">Your Applications</h2>
-                        </div>
-                        <div id="app-list" class="p-3 md:p-4 space-y-3">
-                            <!-- Apps populated here -->
-                        </div>
-                    </div>
+                <!-- Emoji Picker -->
+                <div id="emoji-picker" class="hidden absolute bottom-16 left-4 bg-[var(--bg-panel)] border border-[var(--border)] p-3 rounded-xl flex gap-3 flex-wrap max-w-[250px] z-50 shadow-2xl">
+                    <span onclick="addEmoji('😀')" class="cursor-pointer text-2xl hover:scale-125 transition">😀</span>
+                    <span onclick="addEmoji('😂')" class="cursor-pointer text-2xl hover:scale-125 transition">😂</span>
+                    <span onclick="addEmoji('❤️')" class="cursor-pointer text-2xl hover:scale-125 transition">❤️</span>
+                    <span onclick="addEmoji('🔥')" class="cursor-pointer text-2xl hover:scale-125 transition">🔥</span>
+                    <span onclick="addEmoji('👍')" class="cursor-pointer text-2xl hover:scale-125 transition">👍</span>
                 </div>
-
-                <!-- ==================== RIGHT COLUMN: LICENSES ==================== -->
-                <div class="space-y-6">
-                    <!-- Generate Keys Card -->
-                    <div class="glass-panel p-4 md:p-6 rounded-xl border-t-2 border-t-[var(--primary)]">
-                        <h2 class="text-lg font-bold text-white mb-4"><i class="fa-solid fa-key text-[var(--primary)] mr-2"></i> Generate Keys</h2>
-                        
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-                            <div class="sm:col-span-5">
-                                <label class="text-[10px] text-[var(--text-muted)] font-bold uppercase mb-1 block">Select App</label>
-                                <select id="license-app-select" class="input-field bg-[#080C0B]" onchange="loadKeys(this.value)">
-                                    <option value="">-- Choose --</option>
-                                </select>
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label class="text-[10px] text-[var(--text-muted)] font-bold uppercase mb-1 block">Qty</label>
-                                <input type="number" id="gen-qty" value="1" min="1" class="input-field text-center">
-                            </div>
-                            <div class="sm:col-span-3">
-                                <label class="text-[10px] text-[var(--text-muted)] font-bold uppercase mb-1 block">Duration</label>
-                                <select id="gen-duration" class="input-field bg-[#080C0B]">
-                                    <option value="1">1 Day</option>
-                                    <option value="7">7 Days</option>
-                                    <option value="30" selected>30 Days</option>
-                                    <option value="365">1 Year</option>
-                                </select>
-                            </div>
-                            <div class="sm:col-span-2">
-                                <button onclick="generateKeys()" class="btn-primary w-full py-3 sm:py-2" title="Generate"><i class="fa-solid fa-bolt"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Keys List -->
-                    <div class="glass-panel rounded-xl overflow-hidden flex flex-col h-[450px]">
-                        <div class="px-4 py-3 md:px-6 md:py-4 border-b border-[var(--border)] bg-[#0F1614] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                            <h2 class="text-sm font-bold text-white uppercase tracking-wider">License Keys</h2>
-                            <input type="text" id="key-search" placeholder="Search..." oninput="renderKeys()" class="bg-black/50 border border-[var(--border)] rounded px-3 py-1.5 text-xs text-white outline-none w-full sm:w-40 focus:border-[var(--primary)]">
-                        </div>
-                        
-                        <div class="flex-1 overflow-x-auto">
-                            <table class="data-table">
-                                <thead class="sticky top-0 bg-[#0F1614] z-10">
-                                    <tr>
-                                        <th>Key</th>
-                                        <th>Status</th>
-                                        <th class="text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="keys-table-body">
-                                    <!-- Keys populated here -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
             </div>
         </div>
     </div>
 
     <!-- ==================== SCRIPTS ==================== -->
     <script>
-        let currentOwnerId = null;
-        let allApps = [];
-        let allKeys = [];
+        const socket = io();
+        let currentUser = null;
+        let selectedUser = null;
+        let mediaRecorder;
+        let audioChunks = [];
+        let typingTimeout = null;
+        let unreadCounts = {}; 
+        let onlineUsersList = [];
 
         // Toast
         function showToast(msg, type = 'success') {
@@ -228,15 +229,6 @@
             toast.innerHTML = `<i class="fa-solid ${icon} mr-2"></i> ${msg}`;
             container.appendChild(toast);
             setTimeout(() => toast.remove(), 3000);
-        }
-
-        function copyText(id) {
-            const text = document.getElementById(id).value || document.getElementById(id).innerText;
-            navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
-        }
-
-        function copyRaw(text) {
-            navigator.clipboard.writeText(text).then(() => showToast('Secret copied!'));
         }
 
         // Auth Tabs
@@ -263,9 +255,8 @@
             if(res.ok) {
                 localStorage.setItem('token', data.token); 
                 localStorage.setItem('username', data.username);
-                localStorage.setItem('ownerId', data.ownerId);
-                currentOwnerId = data.ownerId;
-                showToast('Login Successful');
+                currentUser = data.username;
+                showToast('Authentication Successful');
                 setTimeout(() => initApp(data.username), 500);
             } else showToast(data.error, 'error');
         }
@@ -275,144 +266,224 @@
         function initApp(username) {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
-            document.getElementById('app-screen').classList.add('flex');
-            document.getElementById('disp-owner-id').value = currentOwnerId;
-            loadApps();
+            
+            document.getElementById('my-avatar').innerText = username.charAt(0).toUpperCase();
+            socket.emit('userConnected', username);
         }
 
-        // App Management
-        async function loadApps() {
-            if (!currentOwnerId) return;
-            const res = await fetch(`/api/auth/apps/${currentOwnerId}`);
-            allApps = await res.json();
+        // Search & Users
+        async function searchUsers(query) {
+            const searchContainer = document.getElementById('search-results');
+            const searchTitle = document.getElementById('search-title');
             
-            const appList = document.getElementById('app-list');
-            if(allApps.length === 0) {
-                appList.innerHTML = '<div class="text-center text-gray-500 text-sm py-4">No apps created yet.</div>';
-            } else {
-                appList.innerHTML = allApps.map(a => `
-                    <div class="bg-[#14201D] border border-[var(--border)] p-3 md:p-4 rounded-lg flex flex-col gap-3">
-                        <div class="flex justify-between items-start">
-                            <h3 class="text-white font-bold text-sm"><i class="fa-solid fa-cube text-[var(--primary)] mr-2"></i>${a.appName}</h3>
-                            <button onclick="deleteApp('${a.appName}')" class="text-gray-500 hover:text-red-500 transition" title="Delete App"><i class="fa-solid fa-trash text-sm"></i></button>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-[10px] text-gray-400 uppercase">Secret:</span>
-                            <div class="flex items-center gap-2 bg-black/40 px-2 py-1 rounded border border-[#1C332D] flex-1 min-w-0">
-                                <span class="font-mono text-xs text-[var(--primary)] truncate">${a.appSecret}</span>
-                                <button onclick="copyRaw('${a.appSecret}')" class="text-gray-400 hover:text-white shrink-0"><i class="fa-regular fa-copy text-xs"></i></button>
-                            </div>
-                        </div>
+            if(query.length < 1) { searchContainer.innerHTML = ''; searchTitle.classList.add('hidden'); return; }
+            searchTitle.classList.remove('hidden');
+            
+            const res = await fetch(`/api/search-users?q=${query}`);
+            const users = await res.json();
+            
+            searchContainer.innerHTML = users.filter(u => u.username !== currentUser).map(user => `
+                <div onclick="selectUser('${user.username}')" class="flex items-center gap-3 p-2.5 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition border border-transparent hover:border-[var(--border)]">
+                    <div class="w-10 h-10 bg-[var(--bg-card)] rounded-full flex items-center justify-center font-bold text-[var(--primary)] border border-[var(--border)]">${user.username.charAt(0).toUpperCase()}</div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">${user.username}</h3>
+                        <p class="text-[11px] text-[var(--text-muted)] truncate w-40">${user.bio || 'Available'}</p>
                     </div>
-                `).join('');
-            }
-
-            const select = document.getElementById('license-app-select');
-            select.innerHTML = '<option value="">-- Choose --</option>' + allApps.map(a => `<option value="${a.appName}">${a.appName}</option>`).join('');
+                </div>
+            `).join('');
         }
 
-        async function createApp(e) {
-            e.preventDefault();
-            const appName = document.getElementById('new-app-name').value;
-            if (!currentOwnerId) return showToast('Relogin required', 'error');
-
-            const res = await fetch('/api/auth/create-app', { 
-                method: 'POST', headers: {'Content-Type':'application/json'}, 
-                body: JSON.stringify({ appName, ownerId: currentOwnerId }) 
-            });
-            const data = await res.json();
+        socket.on('updateUserList', (users) => {
+            onlineUsersList = users;
+            const list = document.getElementById('user-list');
+            const others = users.filter(u => u !== currentUser);
             
-            if(res.ok) {
-                showToast(`App '${appName}' created!`);
-                document.getElementById('new-app-name').value = '';
-                loadApps();
-            } else {
-                showToast(data.error, 'error');
-            }
-        }
-
-        async function deleteApp(appName) {
-            if(!confirm(`Delete ${appName}?`)) return;
-            showToast('API not implemented for delete.', 'error');
-        }
-
-        // Key Management
-        async function loadKeys(appName) {
-            if (!appName) { document.getElementById('keys-table-body').innerHTML = ''; return; }
-            const res = await fetch(`/api/auth/keys/${appName}`);
-            allKeys = await res.json();
-            renderKeys();
-        }
-
-        function renderKeys() {
-            const query = document.getElementById('key-search').value.toLowerCase();
-            const tbody = document.getElementById('keys-table-body');
+            if(others.length === 0) { list.innerHTML = '<p class="text-xs text-[var(--text-muted)] px-3 py-2">No users online.</p>'; return; }
             
-            let filtered = allKeys.filter(k => k.key.toLowerCase().includes(query) || (k.hwid && k.hwid.toLowerCase().includes(query)));
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" class="text-center text-gray-500 py-6">No keys found.</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(k => {
-                let statusBadge = `<span class="badge badge-unused">Unused</span>`;
-                if (k.status === 'active') statusBadge = `<span class="badge badge-active">Active</span>`;
-                if (k.expiresAt && new Date(k.expiresAt) < new Date()) statusBadge = `<span class="badge badge-expired">Expired</span>`;
-
+            list.innerHTML = others.map(user => {
+                const unread = unreadCounts[user] || 0;
+                const badge = unread > 0 ? `<span class="absolute right-3 top-1/2 -translate-y-1/2 bg-[var(--primary)] text-black text-[10px] font-bold px-2 py-0.5 rounded-full">${unread}</span>` : '';
+                
                 return `
-                <tr>
-                    <td>
-                        <div class="font-mono text-xs text-white break-all">${k.key}</div>
-                        <div class="text-[10px] text-gray-500 mt-1">${k.hwid ? 'HWID Locked' : 'No HWID'}</div>
-                    </td>
-                    <td>${statusBadge}</td>
-                    <td class="text-right">
-                        <div class="flex justify-end gap-2">
-                            <button onclick="resetHwid('${k.key}')" class="text-gray-400 hover:text-yellow-500 transition bg-black/30 p-1.5 rounded" title="Reset HWID"><i class="fa-solid fa-rotate-right text-xs"></i></button>
-                            <button onclick="deleteKey('${k.key}')" class="text-gray-400 hover:text-red-500 transition bg-black/30 p-1.5 rounded" title="Delete"><i class="fa-solid fa-trash text-xs"></i></button>
-                        </div>
-                    </td>
-                </tr>
+                <div onclick="selectUser('${user}')" class="flex items-center gap-3 p-2.5 hover:bg-[var(--bg-card)] rounded-lg cursor-pointer transition relative border border-transparent hover:border-[var(--border)] ${selectedUser === user ? 'bg-[var(--bg-card)] border-[var(--border)]' : ''}">
+                    <div class="w-10 h-10 bg-[var(--primary)]/10 border border-[var(--primary)]/30 rounded-full flex items-center justify-center font-bold text-[var(--primary)] relative">
+                        ${user.charAt(0).toUpperCase()}
+                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-[var(--primary)] border-2 border-[var(--bg-panel)] rounded-full"></span>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-sm font-semibold text-white">${user}</h3>
+                        <p class="text-[11px] text-[var(--primary)]">Online</p>
+                    </div>
+                    ${badge}
+                </div>
             `}).join('');
+        });
+
+        // Chat Logic
+        async function selectUser(user) {
+            selectedUser = user;
+            document.getElementById('chat-with').innerText = user;
+            document.getElementById('chat-avatar').innerText = user.charAt(0).toUpperCase();
+            
+            document.getElementById('empty-chat').classList.add('hidden');
+            document.getElementById('chat-header').classList.remove('hidden');
+            document.getElementById('chat-header').classList.add('flex');
+            document.getElementById('input-area').classList.remove('hidden');
+            
+            // Reset unread
+            unreadCounts[user] = 0;
+            if(onlineUsersList.length > 0) socket.emit('userConnected', currentUser); 
+
+            // Slide in chat area on mobile
+            document.getElementById('chat-area').classList.remove('translate-x-full');
+            
+            document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">Loading history...</span></div>`;
+            
+            // Fetch History
+            try {
+                const res = await fetch(`/api/messages?user1=${currentUser}&user2=${user}`);
+                const msgs = await res.json();
+                document.getElementById('messages-container').innerHTML = '';
+                
+                if(msgs.length === 0) {
+                    document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">No messages yet. Say hi!</span></div>`;
+                } else {
+                    msgs.forEach(msg => appendMessage(msg, msg.sender === currentUser));
+                }
+            } catch (err) { showToast('Failed to load chat', 'error'); }
         }
 
-        async function generateKeys() {
-            const appName = document.getElementById('license-app-select').value;
-            if (!appName) return showToast('Select an app first', 'error');
-            const qty = parseInt(document.getElementById('gen-qty').value);
-            const dur = parseInt(document.getElementById('gen-duration').value);
-
-            const res = await fetch('/api/auth/generate-keys', { 
-                method: 'POST', headers: {'Content-Type':'application/json'}, 
-                body: JSON.stringify({ appName, quantity: qty, durationDays: dur }) 
-            });
-            if(res.ok) {
-                showToast(`${qty} Keys Generated!`);
-                loadKeys(appName);
+        function closeChatMobile() {
+            if(window.innerWidth < 768) {
+                document.getElementById('chat-area').classList.add('translate-x-full');
             }
         }
 
-        async function resetHwid(key) {
-            const appName = document.getElementById('license-app-select').value;
-            const res = await fetch('/api/auth/reset-hwid', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ key }) });
-            if(res.ok) { showToast('HWID Reset Done'); loadKeys(appName); }
+        function toggleEmoji() { document.getElementById('emoji-picker').classList.toggle('hidden'); }
+        function addEmoji(emoji) { document.getElementById('message-input').value += emoji; toggleEmoji(); }
+
+        // Typing Indicator
+        function handleTyping() {
+            if (!selectedUser) return;
+            socket.emit('typing', { sender: currentUser, receiver: selectedUser });
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                socket.emit('stopTyping', { sender: currentUser, receiver: selectedUser });
+            }, 2000);
         }
 
-        async function deleteKey(key) {
-            const appName = document.getElementById('license-app-select').value;
-            if(!confirm('Delete this key?')) return;
-            const res = await fetch('/api/auth/delete-key', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ key }) });
-            if(res.ok) { showToast('Key Deleted'); loadKeys(appName); }
+        socket.on('userTyping', (user) => {
+            if (user === selectedUser) document.getElementById('typing-indicator').classList.remove('hidden');
+        });
+        socket.on('userStoppedTyping', (user) => {
+            if (user === selectedUser) document.getElementById('typing-indicator').classList.add('hidden');
+        });
+
+        // Send / Receive
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text || !selectedUser) return;
+            
+            socket.emit('sendMessage', { sender: currentUser, receiver: selectedUser, text: text, type: 'text' });
+            input.value = '';
+            socket.emit('stopTyping', { sender: currentUser, receiver: selectedUser });
         }
 
-        // On Load
+        socket.on('receiveMessage', (msg) => {
+            if (msg.sender === selectedUser) {
+                appendMessage(msg, false);
+            } else {
+                unreadCounts[msg.sender] = (unreadCounts[msg.sender] || 0) + 1;
+                socket.emit('userConnected', currentUser); 
+            }
+        });
+        socket.on('messageSent', (msg) => appendMessage(msg, true));
+
+        function appendMessage(msg, isSent) {
+            const container = document.getElementById('messages-container');
+            const alignment = isSent ? 'justify-end' : 'justify-start';
+            const bubbleClass = isSent ? 'chat-sent' : 'chat-rec';
+            const time = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            let contentHtml = '';
+            if(msg.type === 'text') contentHtml = `<p class="text-sm">${msg.text}</p>`;
+            else if(msg.type === 'image') contentHtml = `<img src="${msg.mediaUrl}" class="chat-img" onclick="window.open(this.src)">`;
+            else if(msg.type === 'audio') contentHtml = `<audio controls src="${msg.mediaUrl}" class="mt-1 h-8"></audio>`;
+
+            const msgHtml = `
+                <div class="flex ${alignment} w-full mb-1">
+                    <div class="max-w-[80%] md:max-w-[60%] px-4 py-2 ${bubbleClass} shadow-sm">
+                        ${contentHtml}
+                        <p class="text-[9px] text-right mt-1 opacity-60">${time}</p>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += msgHtml;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Media Handling
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                socket.emit('sendMessage', { sender: currentUser, receiver: selectedUser, text: '', type: 'image', mediaUrl: event.target.result });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = event => audioChunks.push(event.data);
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        socket.emit('sendMessage', { sender: currentUser, receiver: selectedUser, text: '', type: 'audio', mediaUrl: reader.result });
+                    };
+                    reader.readAsDataURL(audioBlob);
+                };
+                mediaRecorder.start();
+                document.getElementById('recording-ui').classList.remove('hidden');
+                document.getElementById('recording-ui').classList.add('flex');
+                document.getElementById('mic-btn').classList.add('text-red-500', 'animate-pulse');
+            } catch (err) { showToast("Microphone access denied.", 'error'); }
+        }
+
+        function stopRecording() {
+            if(mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                document.getElementById('recording-ui').classList.add('hidden');
+                document.getElementById('recording-ui').classList.remove('flex');
+                document.getElementById('mic-btn').classList.remove('text-red-500', 'animate-pulse');
+            }
+        }
+
+        async function clearChat() {
+            if (!selectedUser) return;
+            if (!confirm("Clear all messages with " + selectedUser + "?")) return;
+            try {
+                const res = await fetch('/api/clear-chat', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ user1: currentUser, user2: selectedUser }) });
+                if (res.ok) {
+                    document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">Chat Cleared</span></div>`;
+                    showToast('Chat cleared');
+                }
+            } catch (err) { showToast('Failed to clear chat', 'error'); }
+        }
+
+        // Auto Login
         window.onload = () => {
             const token = localStorage.getItem('token');
             const username = localStorage.getItem('username');
-            const ownerId = localStorage.getItem('ownerId');
             if (token && username) {
-                currentOwnerId = ownerId;
+                currentUser = username;
                 initApp(username);
             }
         };
