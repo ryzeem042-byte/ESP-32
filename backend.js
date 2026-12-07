@@ -159,5 +159,35 @@ io.on('connection', (socket) => {
     });
 });
 
+// Recent Chats API (ইনবক্সে রাখার জন্য)
+app.get('/api/recent-chats/:username', async (req, res) => {
+    try {
+        const user = req.params.username;
+        // ইউজারের সব মেসেজ খুঁজে বের করা (নতুনগুলো আগে)
+        const messages = await Message.find({
+            $or: [{ sender: user }, { receiver: user }]
+        }).sort({ createdAt: -1 });
+
+        const uniqueUsers = new Set();
+        const recentChats = [];
+
+        messages.forEach(msg => {
+            const otherUser = msg.sender === user ? msg.receiver : msg.sender;
+            if (!uniqueUsers.has(otherUser)) {
+                uniqueUsers.add(otherUser);
+                recentChats.push({
+                    username: otherUser,
+                    lastMessage: msg.text || (msg.type === 'image' ? '📷 Image' : '🎤 Audio'),
+                    timestamp: msg.createdAt
+                });
+            }
+        });
+
+        res.json(recentChats);
+    } catch (err) {
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log(`🚀 SERVER on port ${PORT}`));
