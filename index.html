@@ -14,10 +14,11 @@
             --primary: #15BFA0; 
             --primary-hover: #11A68B;
             --primary-glow: rgba(21, 191, 160, 0.6);
-            --bg-base: #050807; 
-            --bg-panel: rgba(10, 15, 14, 0.75); 
-            --bg-card: #14201D;
-            --border: #1C332D;
+            --bg-base: #030605; 
+            /* Transparent panels to see animation */
+            --bg-panel: rgba(10, 15, 14, 0.65); 
+            --bg-card: rgba(20, 32, 29, 0.8);
+            --border: rgba(28, 51, 45, 0.8);
             --text-main: #ffffff;
             --text-muted: #8B9E99;
         }
@@ -29,19 +30,19 @@
             touch-action: pan-x pan-y; 
         }
 
-        /* Canvas Background - Transparent to show animation */
-        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        /* Canvas Background */
+        #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 0%, #061410 0%, var(--bg-base) 100%); }
 
         /* Common UI */
-        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .glass-panel { background: var(--bg-panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
         .input-field { background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none; transition: 0.3s; width: 100%; }
         .input-field:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
         .btn-primary { background: var(--primary); color: #000; font-weight: 600; border-radius: 8px; padding: 10px 20px; transition: 0.3s; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
         .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 0 15px var(--primary-glow); color: #fff; }
 
         /* Chat Bubbles */
-        .chat-sent { background: var(--primary); color: #000; border-radius: 14px 14px 0 14px; }
-        .chat-rec { background: var(--bg-card); border: 1px solid var(--border); color: #fff; border-radius: 14px 14px 14px 0; }
+        .chat-sent { background: var(--primary); color: #000; border-radius: 14px 14px 0 14px; box-shadow: 0 4px 15px rgba(21, 191, 160, 0.2); }
+        .chat-rec { background: var(--bg-card); border: 1px solid var(--border); color: #fff; border-radius: 14px 14px 14px 0; backdrop-filter: blur(10px); }
         .chat-img { max-width: 200px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; }
 
         /* Scrollbar */
@@ -52,7 +53,7 @@
 
         /* Toast */
         #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
-        .toast { background: var(--bg-card); border-left: 4px solid var(--primary); color: #fff; padding: 14px 20px; border-radius: 6px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: slideIn 0.3s ease; border: 1px solid var(--border); }
+        .toast { background: var(--bg-card); border-left: 4px solid var(--primary); color: #fff; padding: 14px 20px; border-radius: 6px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: slideIn 0.3s ease; border: 1px solid var(--border); backdrop-filter: blur(10px); }
         .toast.error { border-left-color: #ef4444; }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
@@ -63,22 +64,21 @@
             100% { filter: drop-shadow(0 0 25px var(--primary)); transform: scale(1.05); }
         }
 
-        /* 3-Dot Menu Dropdown */
-        #main-menu { position: absolute; top: 60px; left: 20px; width: 220px; background: var(--bg-panel); backdrop-filter: blur(20px); border: 1px solid var(--primary); border-radius: 12px; z-index: 100; display: none; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.8); overflow: hidden; }
+        /* FIXED: 3-Dot Menu Dropdown */
+        #main-menu { position: absolute; top: 60px; left: 10px; width: 220px; background: #0a1210; border: 1px solid var(--primary); border-radius: 12px; z-[999]; display: none; flex-direction: column; box-shadow: 0 15px 40px rgba(0,0,0,0.9); overflow: hidden; }
         #main-menu.open { display: flex; animation: slideDown 0.2s ease; }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-        .menu-item { padding: 12px 16px; font-size: 13px; font-weight: 500; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.2s; border-bottom: 1px solid var(--border); }
-        .menu-item:hover { background: rgba(21, 191, 160, 0.1); color: var(--primary); }
+        .menu-item { padding: 14px 16px; font-size: 13px; font-weight: 500; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.2s; border-bottom: 1px solid var(--border); }
+        .menu-item:hover { background: rgba(21, 191, 160, 0.15); color: var(--primary); }
         .menu-item i { width: 16px; text-align: center; }
 
         /* Modals */
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
         .modal.open { display: flex; }
-        .modal-content { background: var(--bg-panel); border: 1px solid var(--primary); border-radius: 12px; width: 100%; max-width: 400px; padding: 24px; position: relative; box-shadow: 0 0 30px rgba(21,191,160,0.2); }
+        .modal-content { background: var(--bg-panel); border: 1px solid var(--primary); border-radius: 12px; width: 100%; max-width: 400px; padding: 24px; position: relative; box-shadow: 0 0 30px rgba(21,191,160,0.2); backdrop-filter: blur(20px); }
     </style>
 </head>
 <body>
-    <!-- Canvas Background -->
     <canvas id="bg-canvas"></canvas>
     
     <div id="toast-container"></div>
@@ -89,7 +89,6 @@
             <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent"></div>
             
             <div class="text-center mb-8">
-                <!-- Unique Animated Symbol -->
                 <div class="w-20 h-20 mx-auto mb-4 pulse-symbol flex items-center justify-center">
                     <svg viewBox="0 0 100 100" class="w-full h-full text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="4">
                         <path d="M50 10 L85 30 L85 70 L50 90 L15 70 L15 30 Z" stroke-linejoin="round" />
@@ -128,11 +127,12 @@
             
             <!-- Header -->
             <div class="p-4 border-b border-[var(--border)] flex justify-between items-center bg-[#0F1614]/80 relative backdrop-blur-md">
-                <button onclick="toggleMainMenu()" class="w-10 h-10 rounded-lg bg-black/40 border border-[var(--border)] flex items-center justify-center text-gray-400 hover:text-[var(--primary)] hover:border-[var(--primary)] transition">
+                <!-- 3-Dot Button -->
+                <button onclick="toggleMainMenu(event)" class="w-10 h-10 rounded-lg bg-black/40 border border-[var(--border)] flex items-center justify-center text-gray-400 hover:text-[var(--primary)] hover:border-[var(--primary)] transition z-50">
                     <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
                 </button>
                 
-                <h2 class="font-bold text-lg text-white absolute left-1/2 -translate-x-1/2">Chats</h2>
+                <h2 class="font-bold text-lg text-white absolute left-1/2 -translate-x-1/2 pointer-events-none">Chats</h2>
                 
                 <div class="w-10 h-10 rounded-full bg-[var(--primary)]/10 border border-[var(--primary)] flex items-center justify-center font-bold text-[var(--primary)] shadow-[0_0_10px_var(--primary-glow)]" id="my-avatar">U</div>
 
@@ -149,7 +149,7 @@
             <div class="p-3 border-b border-[var(--border)] bg-[#0F1614]/50">
                 <div class="relative">
                     <i class="fa-solid fa-search absolute left-3 top-3.5 text-[var(--text-muted)] text-sm"></i>
-                    <input type="text" id="search-input" placeholder="Search by username..." oninput="searchUsers(this.value)" class="input-field pl-9 py-3 text-sm bg-black/50 border-[#1C332D]">
+                    <input type="text" id="search-input" placeholder="Search by username..." oninput="searchUsers(this.value)" class="input-field pl-9 py-3 text-sm bg-black/50 border-[var(--border)]">
                 </div>
             </div>
 
@@ -164,11 +164,11 @@
         </div>
 
         <!-- ===== MAIN CHAT AREA ===== -->
-        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-[#050807]/60 backdrop-blur-sm absolute md:relative w-full z-20 transition-transform duration-300 translate-x-full md:translate-x-0">
+        <div id="chat-area" class="hidden md:flex flex-1 flex-col h-full bg-[#050807]/40 backdrop-blur-sm absolute md:relative w-full z-20 transition-transform duration-300 translate-x-full md:translate-x-0">
             
             <!-- Empty State (Desktop) -->
             <div id="empty-chat" class="flex-1 flex flex-col items-center justify-center h-full opacity-50 relative z-10">
-                <div class="w-24 h-24 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center mb-4 shadow-[0_0_30px_var(--primary-glow)]">
+                <div class="w-24 h-24 rounded-full bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-center mb-4 shadow-[0_0_30px_var(--primary-glow)] backdrop-blur-md">
                     <i class="fa-solid fa-comments text-4xl text-[var(--primary)]"></i>
                 </div>
                 <h2 class="text-xl font-bold text-white mb-2">FUNKOT Web</h2>
@@ -216,7 +216,7 @@
                         <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
                     </label>
 
-                    <input type="text" id="message-input" placeholder="Type a message..." oninput="handleTyping()" class="input-field flex-1 py-3 rounded-full px-5 bg-black/50">
+                    <input type="text" id="message-input" placeholder="Type a message..." oninput="handleTyping()" class="input-field flex-1 py-3 rounded-full px-5 bg-black/50 border-[var(--border)]">
                     
                     <button type="button" id="mic-btn" onclick="startRecording()" class="w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-red-500 transition"><i class="fa-solid fa-microphone text-lg"></i></button>
                     
@@ -236,8 +236,6 @@
     </div>
 
     <!-- ==================== MODALS ==================== -->
-    
-    <!-- Settings Modal -->
     <div id="settings-modal" class="modal">
         <div class="modal-content">
             <div class="flex justify-between items-center mb-6">
@@ -262,7 +260,6 @@
         </div>
     </div>
 
-    <!-- Live JSON Modal -->
     <div id="json-modal" class="modal">
         <div class="modal-content max-w-2xl">
             <div class="flex justify-between items-center mb-4">
@@ -275,7 +272,6 @@
         </div>
     </div>
 
-    <!-- Server Status Modal -->
     <div id="status-modal" class="modal">
         <div class="modal-content">
             <div class="flex justify-between items-center mb-6">
@@ -294,16 +290,15 @@
 
     <!-- ==================== SCRIPTS ==================== -->
     <script>
-        // === ADVANCED GLOWING PARTICLE ANIMATION ===
+        // === SCATTER LINE GLOW ANIMATION ===
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
         let mouse = { x: null, y: null, radius: 150 };
 
-        // Track mouse/touch for interaction
         window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
         window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
-        window.addEventListener('touchmove', (e) => { if(e.touches.length > 0) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; } });
+        window.addEventListener('touchmove', (e) => { if(e.touches.length > 0) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; } }, {passive: true});
         window.addEventListener('touchend', () => { mouse.x = null; mouse.y = null; });
 
         function resizeCanvas() {
@@ -317,19 +312,18 @@
             constructor() {
                 this.x = Math.random() * canvas.width;
                 this.y = Math.random() * canvas.height;
-                this.vx = (Math.random() - 0.5) * 1;
-                this.vy = (Math.random() - 0.5) * 1;
+                this.vx = (Math.random() - 0.5) * 1.5;
+                this.vy = (Math.random() - 0.5) * 1.5;
                 this.size = Math.random() * 2 + 1;
             }
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
 
-                // Bounce off walls
                 if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
                 if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
 
-                // Mouse repelling effect
+                // Mouse interaction
                 if (mouse.x != null) {
                     let dx = mouse.x - this.x;
                     let dy = mouse.y - this.y;
@@ -338,51 +332,44 @@
                         let forceDirectionX = dx / distance;
                         let forceDirectionY = dy / distance;
                         let force = (mouse.radius - distance) / mouse.radius;
-                        this.x -= forceDirectionX * force * 3;
-                        this.y -= forceDirectionY * force * 3;
+                        this.x -= forceDirectionX * force * 5;
+                        this.y -= forceDirectionY * force * 5;
                     }
                 }
             }
             draw() {
-                // Glowing effect
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = 'rgba(21, 191, 160, 0.8)'; // Teal glow
-                ctx.fillStyle = 'rgba(21, 191, 160, 0.6)';
+                ctx.fillStyle = 'rgba(21, 191, 160, 0.8)';
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.shadowBlur = 0; // Reset shadow for lines
             }
         }
 
         function initParticles() {
             particles = [];
-            let count = Math.floor((canvas.width * canvas.height) / 10000); // Responsive count
+            let count = Math.floor((canvas.width * canvas.height) / 9000);
             for (let i = 0; i < count; i++) particles.push(new Particle());
         }
 
         function animate() {
             requestAnimationFrame(animate);
-            
-            // Trail effect (instead of clearRect)
-            ctx.fillStyle = 'rgba(5, 8, 7, 0.15)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear for sharp look
             
             particles.forEach(p => {
                 p.update();
                 p.draw();
             });
             
-            // Draw lines between particles
+            // Draw Scatter Lines
             for (let i = 0; i < particles.length; i++) {
                 for (let j = i + 1; j < particles.length; j++) {
                     let dx = particles[i].x - particles[j].x;
                     let dy = particles[i].y - particles[j].y;
                     let dist = Math.sqrt(dx*dx + dy*dy);
                     
-                    if (dist < 120) {
-                        let opacity = 1 - (dist / 120);
-                        ctx.strokeStyle = `rgba(21, 191, 160, ${opacity * 0.5})`;
+                    if (dist < 130) {
+                        let opacity = 1 - (dist / 130);
+                        ctx.strokeStyle = `rgba(21, 191, 160, ${opacity * 0.8})`; // Brighter lines
                         ctx.lineWidth = 1;
                         ctx.beginPath();
                         ctx.moveTo(particles[i].x, particles[i].y);
@@ -417,14 +404,19 @@
             setTimeout(() => toast.remove(), 3000);
         }
 
-        // Menu & Modals
-        function toggleMainMenu() {
-            document.getElementById('main-menu').classList.toggle('open');
+        // Menu & Modals (FIXED)
+        function toggleMainMenu(e) {
+            if(e) e.stopPropagation();
+            const menu = document.getElementById('main-menu');
+            menu.classList.toggle('open');
         }
+
         document.addEventListener('click', (e) => {
             const menu = document.getElementById('main-menu');
-            const btn = e.target.closest('button[onclick="toggleMainMenu()"]');
-            if (menu && !menu.contains(e.target) && !btn) menu.classList.remove('open');
+            const btn = e.target.closest('button[onclick^="toggleMainMenu"]');
+            if (menu && !menu.contains(e.target) && !btn) {
+                menu.classList.remove('open');
+            }
         });
 
         function openModal(id) {
@@ -521,7 +513,6 @@
                 const res = await fetch(`/api/search-users?q=${query}`);
                 const users = await res.json();
                 
-                // Filter out current user
                 const filteredUsers = users.filter(u => u.username !== currentUser);
 
                 if(filteredUsers.length === 0) {
@@ -539,7 +530,7 @@
                     </div>
                 `).join('');
             } catch (err) {
-                searchContainer.innerHTML = '<p class="text-xs text-red-500 px-3 py-2">Search failed. Check connection.</p>';
+                searchContainer.innerHTML = '<p class="text-xs text-red-500 px-3 py-2">Search failed.</p>';
             }
         }
 
@@ -569,7 +560,7 @@
             `}).join('');
         });
 
-        // Chat Logic
+        // Chat Logic (Fixed for Mobile)
         async function selectUser(user) {
             selectedUser = user;
             document.getElementById('chat-with').innerText = user;
@@ -583,7 +574,12 @@
             unreadCounts[user] = 0;
             if(onlineUsersList.length > 0) socket.emit('userConnected', currentUser); 
 
-            document.getElementById('chat-area').classList.remove('translate-x-full');
+            // FIX: Force chat area to show on mobile
+            const chatArea = document.getElementById('chat-area');
+            chatArea.classList.remove('hidden');
+            chatArea.classList.add('flex');
+            chatArea.classList.remove('translate-x-full');
+
             document.getElementById('messages-container').innerHTML = `<div class="text-center text-[10px] text-[var(--text-muted)] my-2"><span class="bg-[var(--bg-card)] px-3 py-1 rounded-full border border-[var(--border)]">Loading history...</span></div>`;
             
             try {
@@ -600,13 +596,16 @@
         }
 
         function closeChatMobile() {
-            if(window.innerWidth < 768) document.getElementById('chat-area').classList.add('translate-x-full');
+            if(window.innerWidth < 768) {
+                const chatArea = document.getElementById('chat-area');
+                chatArea.classList.add('translate-x-full');
+                setTimeout(() => chatArea.classList.add('hidden'), 300); // Hide after animation
+            }
         }
 
         function toggleEmoji() { document.getElementById('emoji-picker').classList.toggle('hidden'); }
         function addEmoji(emoji) { document.getElementById('message-input').value += emoji; toggleEmoji(); }
 
-        // Typing
         function handleTyping() {
             if (!selectedUser) return;
             socket.emit('typing', { sender: currentUser, receiver: selectedUser });
@@ -616,7 +615,6 @@
         socket.on('userTyping', (user) => { if (user === selectedUser) document.getElementById('typing-indicator').classList.remove('hidden'); });
         socket.on('userStoppedTyping', (user) => { if (user === selectedUser) document.getElementById('typing-indicator').classList.add('hidden'); });
 
-        // Send / Receive
         function sendMessage(e) {
             e.preventDefault();
             const input = document.getElementById('message-input');
@@ -661,7 +659,6 @@
             container.scrollTop = container.scrollHeight;
         }
 
-        // Media Handling
         function handleImageUpload(e) {
             const file = e.target.files[0];
             if(!file) return;
@@ -715,7 +712,6 @@
             } catch (err) { showToast('Failed to clear chat', 'error'); }
         }
 
-        // On Load
         window.onload = () => {
             const token = localStorage.getItem('token');
             const username = localStorage.getItem('username');
